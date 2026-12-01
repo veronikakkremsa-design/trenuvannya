@@ -427,7 +427,7 @@ async function saveL(l,opt={}){
 const isPast=l=>l.date<today()||(l.date===today()&&mins(l.time)+num(l.dur)<=nowMin());
 const waiting=()=>lessonsIn(addD(today(),-45),today()).filter(l=>l.status==='planned'&&isPast(l));
 const payPill=l=>l.pack&&l.paid?'<span class="pill p-ok">абонемент</span>':counts(l)?'<span class="pill p-ok">оплачено</span>':owe(l)&&isSch(l)?'<span class="pill p-warn">у зарплату</span>':owe(l)?'<span class="pill p-bad">не оплачено</span>':'';
-const stPill=l=>l.status==='done'?'<span class="pill p-ok">проведено</span>':l.status==='cancelled'?`<span class="pill ${l.cancel&&l.cancel.charge?'p-warn':'p-mut'}">скасовано${l.cancel&&l.cancel.charge?' · платне':''}</span>`:l.status==='missed'?'<span class="pill p-warn">пропуск</span>':isPast(l)?'<span class="pill p-warn">чекає звіту</span>':'';
+const stPill=l=>l.status==='done'?'<span class="pill p-ok">проведено</span>':l.status==='cancelled'?`<span class="pill ${l.cancel&&l.cancel.charge?'p-warn':'p-mut'}">скасовано${l.cancel&&l.cancel.charge?' · платне':''}</span>`:l.status==='missed'?'<span class="pill p-warn">пропуск</span>':isPast(l)?'<span class="pill p-warn">чекає звіту</span>':l.moved?'<span class="pill p-mut">перенесено</span>':'';
 const nextWd=d=>{let x=today();while(wday(x)!==+d)x=addD(x,1);return x};
 const slotMe=(s,sl)=>{const z=sl.z==='stu'?stz(s):myTz(),d=nextWd(sl.d),m=conv(d,sl.t,z,myTz()),o=conv(d,sl.t,z,stz(s));return {me:WD[wday(m.date)-1]+' '+m.time,st:WD[wday(o.date)-1]+' '+o.time}};
 const schedText=s=>s.sched==='fixed'&&(s.slots||[]).length?s.slots.slice().sort((a,b)=>a.d-b.d).map(x=>{const v=slotMe(s,x);return v.me+(stz(s)!==myTz()?' ('+zn(stz(s))+' '+v.st.split(' ')[1]+')':'')}).join(', '):'гнучкий графік';
@@ -660,11 +660,22 @@ function shLesson(){
   ${l.status==='cancelled'&&c?`<div class="row"><span>Скасування</span><span class="v">${c.by==='student'?'скасував учень':'скасувала я'}${c.at?', '+nice(c.at):''} · ${c.charge?'платне':'безкоштовне'}${c.reason?'<br>'+esc(c.reason):''}</span></div>`:''}</div>
   <label>${isSch(l)?'Зарплата від '+CATS[w.cat].n+' · до '+payday(w.cat)+' числа наступного місяця':'Статус оплати'}</label><div class="seg"><button class="${l.paid?'on':''}" data-act="lpay" data-v="1">${isSch(l)?'Отримано':'Оплачено'}</button><button class="${l.paid?'':'on'}" data-act="lpay" data-v="0">${isSch(l)?'Очікується':'Не оплачено'}</button></div>
   ${owe(l)&&p?`<button class="ghost wide" data-act="usePack">Списати з абонемента (залишилось ${packLeft(p)})</button>`:''}
-  <label>Статус проведення</label><div class="seg">${['planned','done','missed','cancelled'].map(k=>`<button class="${l.status===k?'on':''}" data-act="lst" data-v="${k}" style="font-size:13px">${{planned:'План',done:'Проведено',missed:'Пропуск',cancelled:'Скасовано'}[k]}</button>`).join('')}</div>
+  <label>Статус проведення</label><div class="seg">${['planned','done','missed'].map(k=>`<button class="${l.status===k&&!(k==='planned'&&l.moved)?'on':''}" data-act="lst" data-v="${k}" style="font-size:13px">${{planned:'План',done:'Проведено',missed:'Пропуск'}[k]}</button>`).join('')}<button class="${l.status==='planned'&&l.moved?'on':''}" data-act="resched" style="font-size:13px">Перенесено</button></div>
+  ${l.moved?`<p class="hint">Перенесено з ${niceW(l.moved.from)}${l.moved.ft?', '+esc(l.moved.ft):''} · ${l.moved.by==='student'?'попросив учень':'перенесла я'}${l.moved.at?' ('+nice(l.moved.at)+')':''}</p>`:''}
+  ${l.status==='cancelled'?`<p class="hint">Заняття скасоване. Щоб повернути його, натисніть «План» або «Перенесено».</p>`:''}
   ${l.report?`<div class="box" style="padding:10px 14px">${l.report.covered?`<p style="margin:4px 0"><span class="mut">Пройдено:</span> ${esc(l.report.covered)}</p>`:''}${l.report.work?`<p style="margin:4px 0"><span class="mut">Попрацювати:</span> ${esc(l.report.work)}</p>`:''}${l.report.notes?`<p style="margin:4px 0"><span class="mut">Нотатки:</span> ${esc(l.report.notes)}</p>`:''}</div>`:''}
   <button class="primary" data-act="report" data-id="${esc(l.id)}">${l.report?'Редагувати звіт':'Заповнити звіт'}</button>
   <div class="inl" style="margin-top:10px"><button class="ghost" data-act="editL">Змінити</button>${stu(l.studentId)?`<button class="ghost" data-act="openS" data-id="${esc(l.studentId)}">Профіль учня</button>`:''}</div>
   ${l.virtual?'':`<button class="ghost wide danger" data-act="delL">${S.confirm==='L'?'Натисніть ще раз, щоб видалити':l.rk?'Прибрати з розкладу':'Видалити заняття'}</button>`}`;
+}
+function shMove(){
+  const l=findL(S.cur),f=S.form;if(!l)return '';
+  return `<div class="sheet-h"><h2>Перенести заняття</h2>${X}</div><p class="mut" style="margin:4px 0 0">${esc(who(l).name)} · зараз ${niceW(l.date)}${l.time?', '+esc(l.time):''}</p>
+  <div class="inl"><div><label for="mv-date">Нова дата</label><input type="date" id="mv-date" value="${esc(f.date)}"></div><div><label for="mv-time">Новий час</label><input type="time" id="mv-time" value="${esc(f.time||'')}"></div></div>
+  <p class="hint" id="mv-alt">${lfAlt(l.studentId,f.date,f.time)}</p>
+  <label>Хто попросив</label><div class="seg"><button class="${f.by==='student'?'on':''}" data-act="mby" data-v="student">Учень</button><button class="${f.by==='teacher'?'on':''}" data-act="mby" data-v="teacher">Я</button></div>
+  <button class="primary" data-act="saveMove">Перенести</button>
+  <button class="lnk" data-act="toCancel">Заняття не відбудеться — скасувати</button>`;
 }
 function shCancel(){
   const l=findL(S.cur),f=S.form;if(!l)return '';
@@ -758,7 +769,7 @@ function shSettings(){
   <button class="ghost wide" data-act="backup">Завантажити резервну копію</button><button class="ghost wide" data-act="imp">Відновити з копії (.json)</button>
   <h3>На iPhone</h3><p style="margin:0 2px" class="mut">Safari → «Поділитися» → «На початковий екран». Застосунок відкриватиметься як окрема іконка. Нагадування про заняття й завдання видно на головному екрані застосунку.</p>${S.mode==='cloud'?'<button class="ghost wide danger" data-act="logout">Вийти з акаунта</button>':''}`;
 }
-const SH={lesson:shLesson,cancel:shCancel,lform:shLForm,report:shReport,sform:shSForm,pack:shPack,iform:shIForm,cats:shCats,settings:shSettings};
+const SH={lesson:shLesson,move:shMove,cancel:shCancel,lform:shLForm,report:shReport,sform:shSForm,pack:shPack,iform:shIForm,cats:shCats,settings:shSettings};
 function openSheet(k){S.sh=k;renderSheet();$('#sheet').hidden=false;$('#sheetIn').scrollTop=0}
 function renderSheet(){if(!S.sh)return;const st=$('#sheetIn').scrollTop;$('#sheetIn').innerHTML=SH[S.sh]();$('#sheetIn').scrollTop=st}
 function closeSheet(){$('#sheet').hidden=true;S.sh=null;S.form=null;S.confirm=null}
@@ -828,6 +839,13 @@ const A={
   lesson:b=>{S.cur=b.dataset.id;S.confirm=null;openSheet('lesson')},
   lpay:async b=>{const l=findL(S.cur);if(l&&await saveL({...l,paid:b.dataset.v==='1'})){renderSheet();if(S.packMsg)toast('Оплату змінено')}},
   usePack:async()=>{const l=findL(S.cur);if(l&&await saveL({...l,paid:false},{pack:true})){renderSheet();toast('Готово')}},
+  resched:()=>{const l=findL(S.cur);if(!l)return;S.form={date:l.date,time:l.time||'',by:'student'};openSheet('move')},
+  mby:b=>{S.form.date=fv('mv-date');S.form.time=fv('mv-time');S.form.by=b.dataset.v;renderSheet()},
+  saveMove:async()=>{const l=findL(S.cur),f=S.form;if(!l)return;const d=fv('mv-date'),t=fv('mv-time');if(!d){toast('Вкажіть дату');return}
+    if(d===l.date&&t===(l.time||'')){toast('Виберіть інші дату або час');return}
+    const moved={from:l.moved?l.moved.from:l.date,ft:l.moved?l.moved.ft:(l.time||''),by:f.by,at:today()};
+    if(await saveL({...l,date:d,time:t,status:'planned',cancel:null,moved},{pack:true})){S.form=null;if(S.view==='cal')S.sel=d;openSheet('lesson');render();toast('Перенесено на '+nice(d)+(t?', '+t:''))}},
+  toCancel:()=>{const l=findL(S.cur);if(!l)return;const st=D(l.date).getTime()+mins(l.time)*60000;S.form={by:S.form?S.form.by:'student',charge:(st-Date.now())<24*36e5,reason:''};openSheet('cancel')},
   lst:async b=>{const l=findL(S.cur);if(!l)return;const v=b.dataset.v;
     if(v==='cancelled'){const st=D(l.date).getTime()+mins(l.time)*60000;S.form={by:'student',charge:(st-Date.now())<24*36e5,reason:''};openSheet('cancel');return}
     if(await saveL({...l,status:v,cancel:null},{pack:true})){renderSheet();toast('Статус: '+ST_NAME[v])}},
@@ -898,6 +916,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(
 document.addEventListener('input',e=>{if(e.target.id==='q'){S.q=e.target.value;$('#slist').innerHTML=sList()}if(e.target.id==='iq'){S.iq=e.target.value;$('#ilist').innerHTML=iList()}});
 document.addEventListener('change',e=>{const t=e.target;
   if(t.id==='lf-stu'){const s=stu(t.value);if(s){$('#lf-dur').value=s.dur||60;$('#lf-price').value=s.price??''}}
+  if(/^mv-(date|time)$/.test(t.id)&&$('#mv-alt')){const l=findL(S.cur);if(l)$('#mv-alt').textContent=lfAlt(l.studentId,fv('mv-date'),fv('mv-time'))}
   if(/^lf-(stu|date|time)$/.test(t.id)&&$('#lf-alt'))$('#lf-alt').textContent=lfAlt(fv('lf-stu'),fv('lf-date'),fv('lf-time'));
   if(S.sh==='sform'&&(t.id==='sf-tz'||/^sl-/.test(t.id))){syncS();renderSheet()}
   if(t.id==='rstu'){S.rstu=t.value;t.blur();render()}
