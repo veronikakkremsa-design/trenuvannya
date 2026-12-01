@@ -5,7 +5,8 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" id="sbs">
+<script>try{if((localStorage.getItem('ts-theme')||'zebra')==='std'){document.documentElement.classList.add('std');document.getElementById('sbs').content='default'}}catch(e){}</script>
 <meta name="apple-mobile-web-app-title" content="teacher's space">
 <meta name="theme-color" content="#171313">
 <link rel="manifest" href="manifest.webmanifest">
@@ -491,6 +492,87 @@ h1{font-weight:600;letter-spacing:-.02em}
 .p-warn{background:rgba(250,232,170,.9);color:#6b4d00}
 .p-bad{background:rgba(246,200,200,.9);color:#8f2424}
 .p-mut{background:rgba(255,255,255,.55)}
+/* ================= STANDARD THEME (the first version): html.std ================= */
+html.std{color-scheme:light dark;--bg:light-dark(#f2f2f7,#000);--card:light-dark(#fff,#1c1c1e);--card2:var(--card);--ink:light-dark(#111114,#f5f5f7);--mut:light-dark(#6b6b73,#9a9aa1);--line:light-dark(#e3e3e8,#2e2e33);--field:light-dark(#f2f2f7,#2a2a2e);--acc:light-dark(#1c1c1e,#f5f5f7);--acc-ink:light-dark(#fff,#111);--ok:light-dark(#1f7a44,#5ccf86);--bad:light-dark(#b3372f,#ff8a80);--warn:light-dark(#9a6200,#f5b94a);--now:#e5484d;--shadow:none;
+--gold-bg:light-dark(#fcefb4,#3b3317);--gold-ink:light-dark(#5e4a0c,#f5dc86);--rose-bg:light-dark(#f3d5d5,#3a2121);--rose-ink:light-dark(#8a2a2a,#f4a7a7);--lilac-bg:light-dark(#efd7ee,#33213a);--lilac-ink:light-dark(#6a2d5d,#e8b3e0);--sand-bg:light-dark(#e6d9c8,#30291f);--sand-ink:light-dark(#5b4530,#e0c8a8)}
+html.std[data-theme=light]{color-scheme:light}
+html.std[data-theme=dark]{color-scheme:dark}
+html.std,html.std body{background:var(--bg)!important}
+html.std body::before,html.std body::after{display:none}
+html.std body{font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,sans-serif;color:var(--ink)}
+html.std .sbar{background:var(--bg);-webkit-backdrop-filter:none;backdrop-filter:none}
+html.std h1{font-weight:700}
+html.std #view>.head h1,html.std #view>.head p,html.std #view>h3,html.std #view>.back,html.std #view>.legend,html.std #view>.legend span,html.std #view>.note,html.std #view>.hint,html.std #view>p.mut{color:var(--ink);text-shadow:none}
+html.std #view>.head p,html.std #view>.legend,html.std #view>.legend span,html.std #view>.note,html.std #view>.hint,html.std #view>p.mut,html.std #view>.back{color:var(--mut)}
+html.std :is(.glass,.box,.fig,.ag,.rep,.task,.empty,.add,.tg,.mgrid,.donut-w,.bars,.ideas,.pack,.search input,.auth,.kpi,.today,.nowc,.rrow,.chip,.ibtn,.tabs,#view>.ghost,#view>.inl .ghost){background:var(--card);-webkit-backdrop-filter:none;backdrop-filter:none;border:0;box-shadow:none}
+html.std :is(.seg,.ghost,.sheet .seg){background:var(--field);-webkit-backdrop-filter:none;backdrop-filter:none;border:0;box-shadow:none}
+html.std .seg button{color:var(--mut)}
+html.std :is(.dmk,.primary,.ibtn.dark,.fill,.go,.ihero){background:var(--acc)!important;background-image:none!important;color:var(--acc-ink)!important;-webkit-backdrop-filter:none;backdrop-filter:none;border:0!important;box-shadow:none!important}
+html.std .ihero p,html.std .ihero b{color:var(--acc-ink)}
+html.std .ihero .ibtn{background:var(--acc-ink);color:var(--acc)}
+html.std .go{border-radius:14px!important}
+html.std :is(.attn,.secbar,.calbar){background:var(--card)!important;background-image:none!important;color:var(--ink)!important;-webkit-backdrop-filter:none;backdrop-filter:none;border:0!important}
+html.std .calbar{background:transparent!important}
+html.std .attn.dmk,html.std .secbar.dmk{background:var(--card)!important;color:var(--ink)!important}
+html.std .hero.dmk.hero{background:var(--rose-bg)!important;color:var(--rose-ink)!important}
+html.std :is(.attn-h h2,.secbar h2,.calbar h2,#view>.calbar h2){color:var(--ink)!important}
+html.std .calbar .ibtn{background:var(--card);color:var(--ink)}
+html.std .attn .att,html.std .attn .att b{color:var(--ink)}
+html.std .attn .att{border-color:var(--line)}
+html.std .attn .att small{color:var(--mut)!important}
+html.std .attn .att>svg{color:var(--mut)}
+html.std .attn .att .ii{background:var(--field)!important;color:var(--ink)!important}
+html.std .attn .att .ii.badge{background:var(--cb)!important;color:var(--ci)!important}
+html.std .attn-p{color:var(--mut)}
+html.std .cnt{background:var(--field);color:var(--ink)}
+html.std .hero.dmk{background:var(--rose-bg)!important;color:var(--rose-ink)!important}
+html.std :is(.tab.on){background:none!important;color:var(--ink)!important;box-shadow:none!important}
+html.std :is(.seg button.on){background:var(--card)!important;color:var(--ink)!important;box-shadow:0 1px 4px rgba(0,0,0,.14)!important}
+html.std :is(.chip.on,.md.sel,.ychips .chip.on,.rate button.on,.sheet .chip.on){background:var(--acc)!important;background-image:none!important;color:var(--acc-ink)!important;box-shadow:none!important}
+html.std .md.sel b{color:var(--acc-ink)!important}
+html.std .tab{color:var(--mut)}
+html.std .tabs{left:0;right:0;bottom:0;max-width:none;border-radius:0;padding:6px max(10px,env(safe-area-inset-right,0px)) calc(6px + env(safe-area-inset-bottom,0px)) max(10px,env(safe-area-inset-left,0px));background:color-mix(in srgb,var(--bg) 86%,transparent);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);border-top:1px solid var(--line)}
+html.std .tab{flex:0 1 110px}
+html.std .c-gold{--c:light-dark(#ad231c,#e5524a);--bar:#ad231c;--bt:#fff;--cb:#f9e38c;--ci:#ad231c}
+html.std .c-pink{--c:light-dark(#7e1f3a,#d98bb5);--bar:#7e1f3a;--bt:#fff;--cb:#e2b8e0;--ci:#7e1f3a}
+html.std .c-brown{--c:light-dark(#5c3420,#c99a6c);--bar:#fcf6bd;--bt:#1c1a14;--cb:#5c3420;--ci:#f8e48a}
+html.std .srow{background:var(--bar)!important;color:var(--bt);-webkit-backdrop-filter:none;backdrop-filter:none;border:0;border-radius:6px}
+html.std .ev{background:var(--bar)!important;color:var(--bt)!important;border-left:5px solid var(--cb)!important;-webkit-backdrop-filter:none;backdrop-filter:none}
+html.std .hero:not(.dmk){background:var(--bar)!important;color:var(--bt)!important;-webkit-backdrop-filter:none;backdrop-filter:none;border:0}
+html.std .kpi::after{display:none}
+html.std .kpi[data-v=students]{background:var(--gold-bg);color:var(--gold-ink)}
+html.std .kpi[data-v=cal]{background:var(--lilac-bg);color:var(--lilac-ink)}
+html.std .kpi[data-v=fin]{background:var(--rose-bg);color:var(--rose-ink)}
+html.std .kpi[data-v=reports]{background:var(--sand-bg);color:var(--sand-ink)}
+html.std .kpi .kpi-i,html.std .kpi .kpi-t small{color:inherit}
+html.std .kpi .kpi-t small{opacity:.8}
+html.std .p-ok{color:var(--ok);background:color-mix(in srgb,var(--ok) 14%,transparent)}
+html.std .p-bad{color:var(--bad);background:color-mix(in srgb,var(--bad) 14%,transparent)}
+html.std .p-warn{color:var(--warn);background:color-mix(in srgb,var(--warn) 16%,transparent)}
+html.std .p-mut{color:var(--mut);background:var(--field)}
+html.std .prog{background:var(--field)}
+html.std .prog i{background:var(--acc)}
+html.std .live{background:var(--field);color:var(--ink)}
+html.std .live:not(.soon):not(.off){background:color-mix(in srgb,var(--now) 16%,transparent);color:var(--now)}
+html.std .qn{background:var(--acc);color:var(--acc-ink)}
+html.std .ring{border-color:var(--line)}
+html.std .ring.on{background:var(--ok);border-color:var(--ok);color:#fff}
+html.std .tg-h{background:var(--card)}
+html.std .nowl,html.std .nowl::before{background:var(--now)}
+html.std .md.today b,html.std .tg-h div.today b{color:var(--now)}
+html.std .stars i{background:var(--field)}
+html.std .stars i.on{background:var(--ink)}
+html.std .tot{border-top-color:var(--ink)}
+html.std .sheet{background:var(--card);-webkit-backdrop-filter:none;backdrop-filter:none}
+html.std .sheet .box{background:var(--field);border:0}
+html.std .sheet label{color:var(--mut)}
+html.std :is(input,select,textarea),html.std .sheet :is(input,select,textarea){background:var(--field);border:1px solid var(--line);color:var(--ink)}
+html.std .close{background:var(--field);color:var(--mut)}
+html.std .rate button{background:var(--field);border:0;color:var(--ink)}
+html.std .bell i{background:#e5484d;box-shadow:0 0 0 2px var(--card)}
+html.std #toast{background:var(--ink);color:var(--bg)}
+html.std .bar .stk{background:repeating-linear-gradient(135deg,var(--field) 0 4px,transparent 4px 8px)}
+html.std .spark i{background:var(--acc)}
 </style>
 <script src="../supabase.js"></script>
 <script src="../config.js"></script>
@@ -1048,6 +1130,8 @@ function shCats(){
 }
 function shSettings(){
   return `<div class="sheet-h"><h2>Налаштування</h2>${X}</div>
+  <label style="margin-top:6px">Тема додатка</label><div class="seg" style="margin:0"><button class="${theme()==='std'?'on':''}" data-act="setTheme" data-v="std">Стандартна</button><button class="${theme()==='zebra'?'on':''}" data-act="setTheme" data-v="zebra">Зебра</button></div>
+  <p class="hint">Стандартна — перша версія: світла або темна, як на телефоні. Зебра — хутро зебри й рожеве скло.</p>
   <label>Валюта</label><div class="chips" style="margin:0">${['₴','$','€','zł','£'].map(c=>`<button class="chip${cur()===c?' on':''}" data-act="setcur" data-v="${c}" style="${cur()===c?'':'background:var(--field)'}">${c}</button>`).join('')}</div>
   <h3>Правила нарахування доходу</h3><p class="hint" style="margin-top:0">Яку частку від суми заняття ви отримуєте. Наприклад, якщо Golden Staff платить вам 60% від того, що сплачує учень, — вкажіть 60.</p>
   <div class="box">${Object.entries(CATS).map(([k,v])=>`<div class="row ${v.c}" style="align-items:center"><span style="display:flex;align-items:center;gap:8px"><span class="dot"></span>${v.n}</span><span style="display:flex;align-items:center;gap:6px;flex:0 0 110px"><input type="number" inputmode="decimal" id="rule-${k}" value="${esc(rule(k))}" style="text-align:right;padding:8px 10px">%</span></div>`).join('')}</div>
@@ -1059,7 +1143,7 @@ function shSettings(){
   <p class="hint">Календар показує ваш час, а поруч — час учня і другий годинник. Новим учням за замовчуванням ставиться другий пояс.</p><button class="ghost wide" data-act="saveTz">Зберегти часові пояси</button>
   <h3>Дані</h3><p style="margin:0 2px">${S.mode==='cloud'?'Дані зберігаються у вашому акаунті ('+esc(S.email||'')+') і синхронізуються між телефоном і компʼютером. Бачите їх тільки ви. Вхід той самий, що в «Моїх тренуваннях».':'Дані зберігаються лише на цьому пристрої.'}</p>
   <button class="ghost wide" data-act="backup">Завантажити резервну копію</button><button class="ghost wide" data-act="imp">Відновити з копії (.json)</button>
-  <p class="hint" style="text-align:right">Версія 1 грудня · 5</p><h3>На iPhone</h3><p style="margin:0 2px" class="mut">Safari → «Поділитися» → «На початковий екран». Застосунок відкриватиметься як окрема іконка. Нагадування про заняття й завдання видно на головному екрані застосунку.</p>${S.mode==='cloud'?'<button class="ghost wide danger" data-act="logout">Вийти з акаунта</button>':''}`;
+  <p class="hint" style="text-align:right">Версія 1 грудня · 6</p><h3>На iPhone</h3><p style="margin:0 2px" class="mut">Safari → «Поділитися» → «На початковий екран». Застосунок відкриватиметься як окрема іконка. Нагадування про заняття й завдання видно на головному екрані застосунку.</p>${S.mode==='cloud'?'<button class="ghost wide danger" data-act="logout">Вийти з акаунта</button>':''}`;
 }
 const SH={notif:shNotif,lesson:shLesson,move:shMove,cancel:shCancel,lform:shLForm,report:shReport,sform:shSForm,pack:shPack,iform:shIForm,cats:shCats,settings:shSettings};
 function openSheet(k){S.sh=k;renderSheet();$('#sheet').hidden=false;$('#sheetIn').scrollTop=0}
@@ -1067,6 +1151,9 @@ function renderSheet(){if(!S.sh)return;const st=$('#sheetIn').scrollTop;$('#shee
 function closeSheet(){$('#sheet').hidden=true;S.sh=null;S.form=null;S.confirm=null}
 
 /* ---------- render ---------- */
+const theme=()=>document.documentElement.classList.contains('std')?'std':'zebra';
+function applyTheme(v){const std=v==='std';document.documentElement.classList.toggle('std',std);try{localStorage.setItem('ts-theme',std?'std':'zebra')}catch(e){}
+  document.querySelectorAll('meta[name=theme-color]').forEach(m=>m.content=std?(matchMedia('(prefers-color-scheme: dark)').matches?'#000000':'#f2f2f7'):'#171313')}
 function vAuth(){
   const A=S.auth||{},mode=A.mode||'login',up=mode==='signup';
   const msg=`${A.err?`<p class="err">${esc(A.err)}</p>`:''}${A.ok?`<p class="okmsg">${esc(A.ok)}</p>`:''}`;
@@ -1191,6 +1278,7 @@ const A={
     if(await put('settings',{...S.settings,id:'main',icats:[...icats(),n]})){S.settings.icats=[...icats(),n];renderSheet();render()}},
   delCat:async b=>{const i=+b.dataset.i,k='c'+i;if(S.confirm!==k){S.confirm=k;renderSheet();return}S.confirm=null;const n=icats().filter((_,j)=>j!==i);
     if(await put('settings',{...S.settings,id:'main',icats:n})){S.settings.icats=n;if(!n.includes(S.icat))S.icat='all';renderSheet();render()}},
+  setTheme:async b=>{applyTheme(b.dataset.v);renderSheet();render();await put('settings',{...S.settings,id:'main',theme:b.dataset.v});S.settings.theme=b.dataset.v},
   setcur:async b=>{if(await put('settings',{...S.settings,id:'main',cur:b.dataset.v})){S.settings.cur=b.dataset.v;renderSheet();render()}},
   saveRules:async()=>{const r={};const pd={};for(const k in CATS){const v=fv('rule-'+k).trim();r[k]=v===''?100:Math.max(0,Math.min(100,num(v)));const d=fv('pd-'+k).trim();pd[k]=d===''?0:Math.max(1,Math.min(31,Math.round(num(d))))}
     if(await put('settings',{...S.settings,id:'main',rules:r,paydays:pd})){S.settings.rules=r;S.settings.paydays=pd;toast('Правила збережено');render()}},
@@ -1237,7 +1325,7 @@ let wired=false;
 function wire(){if(wired)return;wired=true;const got={};const upd=k=>{got[k]=1;if(got.s&&got.l)S.ready=true;refresh()};
   store.sub('students',a=>{S.students=a;upd('s')});store.sub('lessons',a=>{S.lessons=a;upd('l')});
   store.sub('packs',a=>{S.packs=a;refresh()});store.sub('ideas',a=>{S.ideas=a;refresh()});
-  store.sub('settings',a=>{S.settings=a.find(x=>x.id==='main')||{};refresh()})}
+  store.sub('settings',a=>{S.settings=a.find(x=>x.id==='main')||{};if(S.settings.theme&&S.settings.theme!==theme())applyTheme(S.settings.theme);refresh()})}
 async function startUser(user){UID=user.id;S.email=user.email;S.mode='cloud';store=supa;S.auth=null;S.view='home';S.ready=false;wire();render();
   try{await supa.load();S.ready=true;render();supa.live();autoDone()}catch(e){S.ready=true;S.note='Немає доступу до даних ('+(e.message||e.code||'error')+')';render()}}
 (async()=>{
