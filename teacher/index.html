@@ -425,6 +425,18 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 .bar .stk{background:repeating-linear-gradient(135deg,rgba(74,17,23,.12) 0 4px,transparent 4px 8px)}
 .tot{border-top-color:#4A1117}
 @media(prefers-reduced-motion:reduce){.prog i{transition:none}}
+.mny{filter:blur(7px);-webkit-user-select:none;user-select:none;cursor:pointer;transition:filter .25s;display:inline-block}
+html.showm .mny{filter:none}
+@media(prefers-reduced-motion:reduce){.mny{transition:none}}
+/* matte, flat surfaces: no raised or bevelled shapes */
+:root,:root[data-theme=dark],:root[data-theme=light]{--card:rgba(243,227,216,.5);--card2:rgba(243,227,216,.78);--shadow:0 6px 20px -12px rgba(0,0,0,.55)}
+.glass,.box,.fig,.ag,.rep,.task,.empty,.add,.tg,.mgrid,.donut-w,.bars,.ideas,.pack,.search input,.auth,.kpi,.srow,.debt-w,.seg,.chip,.ibtn,.tabs,#view>.ghost,#view>.inl .ghost{-webkit-backdrop-filter:blur(26px) saturate(1.05);backdrop-filter:blur(26px) saturate(1.05);border:1px solid rgba(255,255,255,.28);box-shadow:var(--shadow)}
+.dmk,.primary,.seg button.on,.tab.on,.chip.on,.ibtn.dark,.calbar,.md.sel,.secbar,.ychips .chip.on,.ihero,.attn,.fill,.go,.rate button.on{box-shadow:none!important;border:0!important;text-shadow:none!important}
+.chip,.seg button,.ev,.ghost,.close{box-shadow:none}
+.sheet .chip{background:rgba(255,255,255,.55);-webkit-backdrop-filter:none;backdrop-filter:none;border:1px solid var(--line);box-shadow:none}
+.tg-h{background:rgba(243,227,216,.7)}
+.sheet{background:rgba(243,227,216,.94);-webkit-backdrop-filter:blur(24px);backdrop-filter:blur(24px)}
+
 </style>
 <script src="../supabase.js"></script>
 <script src="../config.js"></script>
@@ -505,7 +517,8 @@ const tzOpts=sel=>TZS.map(([z,n])=>`<option value="${z}"${z===sel?' selected':''
 
 const S={view:'home',ready:false,mode:'',note:'',students:[],lessons:[],ideas:[],packs:[],settings:{},q:'',fcat:'all',stu:null,hist:false,cv:'week',sel:today(),fp:'month',fref:today(),f1:addD(today(),-30),f2:today(),rstu:'all',rym:today().slice(0,7),sym:today().slice(0,7),itab:'tasks',tfil:'open',isort:'prio',icat:'all',iq:'',sh:null,form:null,confirm:null,packMsg:''};
 const cur=()=>S.settings.cur||'₴';
-const money=n=>{const v=Math.round(num(n)*100)/100;return v.toLocaleString('uk-UA')+' '+cur()};
+const moneyT=n=>{const v=Math.round(num(n)*100)/100;return v.toLocaleString('uk-UA')+' '+cur()};
+const money=n=>'<span class="mny">'+moneyT(n)+'</span>';
 
 /* ---------- storage: Supabase when signed in, otherwise this device ---------- */
 const KEY='teachers-space-v1';
@@ -654,12 +667,12 @@ function vHome(){
     ${kpi('fin','<path d="M4 7a2 2 0 012-2h11v4"/><rect x="3" y="7" width="18" height="13" rx="2.5"/><path d="M16 13.5h2"/>','Фінанси','Дохід за '+MN[D(t).getMonth()].toLowerCase(),money(inc))}
     ${kpi('reports','<path d="M5 20V12M10 20V6M15 20V9M20 20V14"/>','Звіти','Очікують заповнення',wt)}
   </div>
+  <button class="ideas glass" data-act="tab" data-v="ideas">${BULB}<span><b>my ideas & tasks</b><small>${tToday?'Сьогодні '+tToday+' '+pl(tToday,'завдання','завдання','завдань'):'Особистий простір для ідей, завдань та нагадувань'}</small></span><span>${CH}</span></button>
   ${att.length?`<section class="attn dmk"><div class="attn-h"><h2>Потребує уваги</h2><span class="cnt">${att.length} ${pl(att.length,'пункт','пункти','пунктів')}</span></div>${att.join('')}
     ${heldToday.length?`<div class="attn-p"><div><span>Звіти за сьогодні</span><span>${repToday} / ${heldToday.length}</span></div><div class="prog light"><i style="width:${repToday/heldToday.length*100}%"></i></div></div>`:''}</section>`:''}
   <section class="today glass"><div class="today-h"><h2>Сьогодні</h2><button data-act="tab" data-v="cal">Дивитись календар →</button></div>
     ${tl.length?tl.map(l=>{const w=who(l);return `<button class="trow ${cc(w.cat)}${l.status==='cancelled'?' x':''}" data-act="lesson" data-id="${esc(l.id)}"><span class="bar"></span><span class="tt"><b>${esc(l.time||'—')}</b><small>${esc(l.dur)} хв</small></span><span class="tn"><b>${esc(w.name)}</b><small>${altOf(l)?esc(altOf(l))+' · ':''}${money(l.price)}</small></span><span class="tp">${stPill(l)}${payPill(l)}</span></button>`}).join(''):'<p class="mut" style="margin:6px 0 10px">На сьогодні занять немає</p>'}
     <button class="ghost wide" data-act="newL" data-d="${t}">+ Додати заняття</button></section>
-  <button class="ideas glass" data-act="tab" data-v="ideas">${BULB}<span><b>my ideas & tasks</b><small>${tToday?'Сьогодні '+tToday+' '+pl(tToday,'завдання','завдання','завдань'):'Особистий простір для ідей, завдань та нагадувань'}</small></span><span>${CH}</span></button>
   ${S.note?`<p class="note">${esc(S.note)}</p>`:''}`;
 }
 const agRow=l=>{const w=who(l);return `<button class="ag ${cc(w.cat)}${l.status==='cancelled'?' x':''}" data-act="lesson" data-id="${esc(l.id)}"><span class="t">${esc(l.time||'—')}<small>${esc(l.dur)} хв</small></span><span><b>${esc(w.name)}</b><small>${altOf(l)?esc(altOf(l))+' · ':''}${money(l.price)}</small></span><span class="r">${stPill(l)}${payPill(l)}</span></button>`};
@@ -810,7 +823,7 @@ function vFin(){
    <div class="tot"><span>Разом</span><span>${money(tot)}</span></div>${schExp?`<div class="row" style="border:0;padding:4px 0 0;color:var(--warn);font-weight:600"><span>Очікується від шкіл</span><span style="white-space:nowrap">${money(schExp)}</span></div>`:''}</div></div>
   <p class="hint">Частку й дату виплати для кожної категорії задайте в налаштуваннях (шестерня).</p>
   <h3>Останні 6 місяців</h3>
-  <div class="bars">${months.map(m=>`<div class="bar${m.k===ck?' cur':''}">${m.t?`<em>${m.t>=1000?Math.round(m.t/100)/10+'k':Math.round(m.t)}</em>`:''}<div class="stk" style="height:${Math.max(m.t/bm*100,4)}%">${m.c.map((v,i)=>v?`<i class="${CATS[Object.keys(CATS)[i]].c}" style="height:${v/m.t*100}%"></i>`:'').join('')}</div>${MS[m.m]}</div>`).join('')}</div>
+  <div class="bars">${months.map(m=>`<div class="bar${m.k===ck?' cur':''}">${m.t?`<em class="mny">${m.t>=1000?Math.round(m.t/100)/10+'k':Math.round(m.t)}</em>`:''}<div class="stk" style="height:${Math.max(m.t/bm*100,4)}%">${m.c.map((v,i)=>v?`<i class="${CATS[Object.keys(CATS)[i]].c}" style="height:${v/m.t*100}%"></i>`:'').join('')}</div>${MS[m.m]}</div>`).join('')}</div>
   <h3>Борги учнів${debtors.length?' · '+money(debtors.reduce((t,x)=>t+x.d,0)):''}</h3>
   ${debtors.length?`<div class="box">${debtors.map(x=>`<button class="debt ${cc(x.s.cat)}" data-act="openS" data-id="${esc(x.s.id)}"><span class="badge">${CI[x.s.cat]||CI.brown}</span><span><b>${esc(x.s.name)}</b><small>${x.n} ${pl(x.n,'неоплачене заняття','неоплачені заняття','неоплачених занять')}</small></span><span class="s">${money(x.d)}</span></button>`).join('')}</div>`:`<div class="empty">Боргів немає</div>`}
   <h3>Історія занять та оплат</h3>
@@ -992,7 +1005,7 @@ function shSettings(){
   <p class="hint">Календар показує ваш час, а поруч — час учня і другий годинник. Новим учням за замовчуванням ставиться другий пояс.</p><button class="ghost wide" data-act="saveTz">Зберегти часові пояси</button>
   <h3>Дані</h3><p style="margin:0 2px">${S.mode==='cloud'?'Дані зберігаються у вашому акаунті ('+esc(S.email||'')+') і синхронізуються між телефоном і компʼютером. Бачите їх тільки ви. Вхід той самий, що в «Моїх тренуваннях».':'Дані зберігаються лише на цьому пристрої.'}</p>
   <button class="ghost wide" data-act="backup">Завантажити резервну копію</button><button class="ghost wide" data-act="imp">Відновити з копії (.json)</button>
-  <p class="hint" style="text-align:right">Версія 1 грудня · 3</p><h3>На iPhone</h3><p style="margin:0 2px" class="mut">Safari → «Поділитися» → «На початковий екран». Застосунок відкриватиметься як окрема іконка. Нагадування про заняття й завдання видно на головному екрані застосунку.</p>${S.mode==='cloud'?'<button class="ghost wide danger" data-act="logout">Вийти з акаунта</button>':''}`;
+  <p class="hint" style="text-align:right">Версія 1 грудня · 4</p><h3>На iPhone</h3><p style="margin:0 2px" class="mut">Safari → «Поділитися» → «На початковий екран». Застосунок відкриватиметься як окрема іконка. Нагадування про заняття й завдання видно на головному екрані застосунку.</p>${S.mode==='cloud'?'<button class="ghost wide danger" data-act="logout">Вийти з акаунта</button>':''}`;
 }
 const SH={notif:shNotif,lesson:shLesson,move:shMove,cancel:shCancel,lform:shLForm,report:shReport,sform:shSForm,pack:shPack,iform:shIForm,cats:shCats,settings:shSettings};
 function openSheet(k){S.sh=k;renderSheet();$('#sheet').hidden=false;$('#sheetIn').scrollTop=0}
@@ -1142,6 +1155,13 @@ const A={
     if(error){S.auth={...S.auth,busy:false,err:error.message};render();return}history.replaceState(null,'',location.pathname);startUser(data.user)},
   logout:async()=>{await SB.auth.signOut();location.reload()}
 };
+/* amounts stay blurred; a double tap on any amount shows them all, another double tap hides them */
+let mnyT=0;
+document.addEventListener('click',e=>{const m=e.target.closest('.mny');if(!m)return;const now=Date.now(),shown=document.documentElement.classList.contains('showm');
+  if(now-mnyT<380){const on=document.documentElement.classList.toggle('showm');clearTimeout(window._mh);if(on)window._mh=setTimeout(()=>document.documentElement.classList.remove('showm'),60000);mnyT=0;e.preventDefault();e.stopPropagation();return}
+  mnyT=now;if(!shown){e.preventDefault();e.stopPropagation()}},true);
+document.addEventListener('dblclick',e=>{if(e.target.closest('.mny'))e.preventDefault()});
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')document.documentElement.classList.remove('showm')});
 document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b)return;const f=A[b.dataset.act];if(f){if(b.tagName==='BUTTON')e.preventDefault();f(b,e)}});
 document.addEventListener('input',e=>{if(e.target.id==='q'){S.q=e.target.value;$('#slist').innerHTML=sList()}if(e.target.id==='iq'){S.iq=e.target.value;$('#ilist').innerHTML=iList()}});
 document.addEventListener('change',e=>{const t=e.target;
