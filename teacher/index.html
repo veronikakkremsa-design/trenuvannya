@@ -273,7 +273,7 @@ h3{font-size:17px;margin:24px 2px 10px}
 html{background:#171313}
 html body{background:transparent}
 body{font-family:"Manrope",-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:var(--ink);font-feature-settings:"tnum" 1}
-body::before{content:"";position:fixed;inset:0;z-index:-2;background:#171313 url(img/zebra.jpg) center top/cover no-repeat}
+body::before{content:"";position:fixed;inset:0;z-index:-2;background:#171313 url(img/zebra-fur.jpg) center top/cover no-repeat}
 body::after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(120% 70% at 50% 0%,rgba(23,19,19,.35),transparent 60%),linear-gradient(180deg,rgba(23,19,19,.25),rgba(23,19,19,.05) 40%,rgba(23,19,19,.3))}
 .sbar{background:rgba(23,19,19,.55);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
 #view{max-width:640px}
@@ -289,7 +289,7 @@ h2,h3,b,strong{font-weight:700}
 .glass,.box,.fig,.ag,.rep,.task,.empty,.add,.tg,.mgrid,.donut-w,.bars,.ideas,.pack,.search input,.auth,.kpi,.srow,.debt-w{background:var(--card);-webkit-backdrop-filter:blur(18px) saturate(1.2);backdrop-filter:blur(18px) saturate(1.2);border:1px solid rgba(255,255,255,.55);box-shadow:var(--shadow),inset 0 1px 0 rgba(255,255,255,.7)}
 .box,.donut-w,.bars,.tg,.mgrid,.today,.rep,.pack{border-radius:16px}
 .fig,.ag,.task,.empty,.add,.ideas,.kpi,.search input{border-radius:14px}
-.dmk,.primary,.seg button.on,.tab.on,.chip.on,.ibtn.dark,.calbar,.md.sel,.secbar,.ychips .chip.on,.ihero,.attn{background:#4A1117 url(img/damask.jpg) center/150px;color:var(--ivory);border:1px solid rgba(0,0,0,.35);box-shadow:inset 0 1px 0 rgba(255,220,220,.18),inset 0 -3px 8px rgba(0,0,0,.35),0 10px 22px -10px rgba(0,0,0,.75);text-shadow:0 1px 1px rgba(0,0,0,.45)}
+.dmk,.primary,.seg button.on,.tab.on,.chip.on,.ibtn.dark,.calbar,.md.sel,.secbar,.ychips .chip.on,.ihero,.attn{background:#4A1117 url(img/damask.jpg?v=2) center/150px;color:var(--ivory);border:1px solid rgba(0,0,0,.35);box-shadow:inset 0 1px 0 rgba(255,220,220,.18),inset 0 -3px 8px rgba(0,0,0,.35),0 10px 22px -10px rgba(0,0,0,.75);text-shadow:0 1px 1px rgba(0,0,0,.45)}
 .primary{border-radius:12px;color:var(--ivory)}
 .primary:active,.dmk:active,.fill:active{filter:brightness(1.15)}
 .ghost{background:var(--field);border:1px solid var(--line);border-radius:10px}
@@ -325,7 +325,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 .c-pink{--c:#c46d90;--bar:#b9617f;--bt:#fff;--cb:#E2B8E0;--ci:#7e1f3a}
 .c-brown{--c:#C99B70;--bar:#F7EBDD;--bt:#171313;--cb:#5c3420;--ci:#F8E48A}
 .srow{border-radius:12px;border:1px solid rgba(255,255,255,.35)}
-.srow.c-gold,.ev.c-gold,.hero.c-gold{background-image:url(img/damask.jpg);background-size:150px;background-color:#4A1117}
+.srow.c-gold,.ev.c-gold,.hero.c-gold{background-image:url(img/damask.jpg?v=2);background-size:150px;background-color:#4A1117}
 .ev{border-radius:7px;box-shadow:0 4px 10px -4px rgba(0,0,0,.45)}
 .ag{border-left:5px solid var(--c)}
 .hero{border-radius:16px;box-shadow:var(--shadow)}
@@ -401,7 +401,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 .sheet label{color:var(--ink);font-weight:600}
 .rate{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
 .rate button{text-align:center;height:46px;border-radius:10px;border:1px solid var(--line);background:rgba(255,255,255,.6);font-weight:700;font-size:17px}
-.rate button.on{background:#4A1117 url(img/damask.jpg) center/150px;color:var(--ivory)}
+.rate button.on{background:#4A1117 url(img/damask.jpg?v=2) center/150px;color:var(--ivory)}
 .stars{display:inline-flex;gap:3px}
 .stars i{width:9px;height:9px;transform:rotate(45deg);border-radius:2px;background:rgba(74,17,23,.18)}
 .stars i.on{background:#4A1117}
@@ -992,7 +992,7 @@ function shSettings(){
   <p class="hint">Календар показує ваш час, а поруч — час учня і другий годинник. Новим учням за замовчуванням ставиться другий пояс.</p><button class="ghost wide" data-act="saveTz">Зберегти часові пояси</button>
   <h3>Дані</h3><p style="margin:0 2px">${S.mode==='cloud'?'Дані зберігаються у вашому акаунті ('+esc(S.email||'')+') і синхронізуються між телефоном і компʼютером. Бачите їх тільки ви. Вхід той самий, що в «Моїх тренуваннях».':'Дані зберігаються лише на цьому пристрої.'}</p>
   <button class="ghost wide" data-act="backup">Завантажити резервну копію</button><button class="ghost wide" data-act="imp">Відновити з копії (.json)</button>
-  <h3>На iPhone</h3><p style="margin:0 2px" class="mut">Safari → «Поділитися» → «На початковий екран». Застосунок відкриватиметься як окрема іконка. Нагадування про заняття й завдання видно на головному екрані застосунку.</p>${S.mode==='cloud'?'<button class="ghost wide danger" data-act="logout">Вийти з акаунта</button>':''}`;
+  <p class="hint" style="text-align:right">Версія 1 грудня · 3</p><h3>На iPhone</h3><p style="margin:0 2px" class="mut">Safari → «Поділитися» → «На початковий екран». Застосунок відкриватиметься як окрема іконка. Нагадування про заняття й завдання видно на головному екрані застосунку.</p>${S.mode==='cloud'?'<button class="ghost wide danger" data-act="logout">Вийти з акаунта</button>':''}`;
 }
 const SH={notif:shNotif,lesson:shLesson,move:shMove,cancel:shCancel,lform:shLForm,report:shReport,sform:shSForm,pack:shPack,iform:shIForm,cats:shCats,settings:shSettings};
 function openSheet(k){S.sh=k;renderSheet();$('#sheet').hidden=false;$('#sheetIn').scrollTop=0}
