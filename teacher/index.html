@@ -1,0 +1,932 @@
+<!doctype html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="teacher's space">
+<meta name="theme-color" content="#f2f2f7" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-192.png">
+<title>teacher's space</title>
+<style>
+/* VOICE everyday, personal phone app for a tutor
+   IDEA the Miro mock: four pastel module tiles (yellow students, lilac calendar, rose finance, sand reports) on a calm iOS ground
+   PICTURE the live calendar time grid with lessons coloured by student category
+   COLOUR iOS grey / black ground, Golden Staff yellow, Simple English pink, own students brown, finance rose
+   TYPE system SF for both, lowercase module titles as in the mock
+   LAYOUT one phone column up to 620px with a bottom tab bar; same on laptop, centred */
+:root{color-scheme:light dark;--bg:light-dark(#f2f2f7,#000);--card:light-dark(#fff,#1c1c1e);--ink:light-dark(#111114,#f5f5f7);--mut:light-dark(#6b6b73,#9a9aa1);--line:light-dark(#e3e3e8,#2e2e33);--field:light-dark(#f2f2f7,#2a2a2e);--acc:light-dark(#1c1c1e,#f5f5f7);--acc-ink:light-dark(#fff,#111);--ok:light-dark(#1f7a44,#5ccf86);--bad:light-dark(#b3372f,#ff8a80);--warn:light-dark(#9a6200,#f5b94a);--now:#e5484d;
+--gold-bg:light-dark(#fcefb4,#3b3317);--gold-ink:light-dark(#5e4a0c,#f5dc86);--gold:#d2a22a;
+--pink-bg:light-dark(#f1d6ee,#3a2337);--pink-ink:light-dark(#6e2a62,#f2acdf);--pink:#b85ea3;
+--brown-bg:light-dark(#e7d9c6,#342a20);--brown-ink:light-dark(#553a24,#e3c6a4);--brown:#8a5a3c;
+--rose-bg:light-dark(#f3d5d5,#3a2121);--rose-ink:light-dark(#8a2a2a,#f4a7a7);--lilac-bg:light-dark(#efd7ee,#33213a);--lilac-ink:light-dark(#6a2d5d,#e8b3e0);--sand-bg:light-dark(#e6d9c8,#30291f);--sand-ink:light-dark(#5b4530,#e0c8a8)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html,body{background:var(--bg)}
+body{color:var(--ink);font:16px/1.45 -apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,sans-serif;margin:0;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;text-align:inherit}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid var(--pink);outline-offset:2px}
+input,select,textarea{font:inherit;font-size:16px;color:var(--ink);background:var(--field);border:1px solid var(--line);border-radius:12px;padding:11px 12px;width:100%}
+textarea{min-height:76px;resize:vertical}
+label{display:block;font-size:14px;color:var(--mut);margin:14px 0 6px}
+#view{max-width:620px;margin:0 auto;padding:calc(14px + env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-right,0px)) calc(104px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px))}
+h1{font-size:34px;line-height:1.08;letter-spacing:-.02em;margin:4px 0 4px;font-weight:700}
+h2{font-size:21px;line-height:1.2;margin:0}
+h3{font-size:17px;margin:24px 2px 10px}
+.mut{color:var(--mut)}
+.head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:16px}
+.head p{margin:2px 0 0;color:var(--mut)}
+.ibtn{width:44px;height:44px;flex:none;border-radius:50%;background:var(--card);display:grid;place-items:center}
+.ibtn.dark{background:var(--acc);color:var(--acc-ink)}
+.tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.tile{border-radius:20px;padding:16px 16px 18px;min-height:150px;display:flex;flex-direction:column;justify-content:space-between;gap:12px}
+.tile b{display:block;font-size:20px;line-height:1.15}
+.tile small{display:block;font-size:14px;opacity:.85;margin-top:2px}
+.tile .big{font-size:26px;font-weight:700;font-variant-numeric:tabular-nums;line-height:1}
+.t-stu{background:var(--gold-bg);color:var(--gold-ink)}
+.t-cal{background:var(--lilac-bg);color:var(--lilac-ink)}
+.t-fin{background:var(--rose-bg);color:var(--rose-ink)}
+.t-rep{background:var(--sand-bg);color:var(--sand-ink)}
+.t-top{display:flex;justify-content:space-between;align-items:flex-start}
+.ideas{display:flex;align-items:center;gap:14px;width:100%;background:var(--card);border-radius:20px;padding:16px;margin-top:10px}
+.ideas b{display:block;font-size:18px}
+.ideas small{display:block;color:var(--mut);font-size:14px}
+.ideas>span:last-child{margin-left:auto;color:var(--mut)}
+.box{background:var(--card);border-radius:18px;padding:2px 16px;margin:10px 0}
+.row{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}
+.row:last-child{border:0}
+.row .v{color:var(--mut);text-align:right;overflow-wrap:anywhere}
+.empty{background:var(--card);border-radius:18px;padding:22px 18px;text-align:center;color:var(--mut);margin:10px 0}
+.primary{width:100%;background:var(--acc);color:var(--acc-ink);font-weight:700;border-radius:14px;padding:15px;font-size:17px;margin-top:14px;text-align:center}
+.primary:disabled{opacity:.4}
+.ghost{background:var(--field);border-radius:12px;padding:11px 16px;font-weight:600;white-space:nowrap;text-align:center}
+.wide{display:block;width:100%;margin-top:10px}
+.danger{color:var(--bad)}
+.back{font-weight:600;padding:8px 0;display:inline-flex;align-items:center;gap:2px;color:var(--mut)}
+.seg{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);background:var(--field);border-radius:12px;padding:3px;margin:10px 0}
+.seg button{padding:9px 4px;border-radius:10px;font-weight:600;color:var(--mut);text-align:center;font-size:15px}
+.seg button.on{background:var(--card);color:var(--ink);box-shadow:0 1px 4px rgba(0,0,0,.14)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+.chip{padding:8px 13px;border-radius:999px;background:var(--card);font-weight:600;font-size:14px;display:inline-flex;align-items:center;gap:7px;white-space:nowrap}
+.chip.on{background:var(--acc);color:var(--acc-ink)}
+.dot{width:10px;height:10px;border-radius:50%;flex:none;background:var(--c)}
+.c-gold{--c:light-dark(#ad231c,#e5524a);--bar:#ad231c;--bt:#fff;--cb:#f9e38c;--ci:#ad231c}
+.c-pink{--c:light-dark(#7e1f3a,#d98bb5);--bar:#7e1f3a;--bt:#fff;--cb:#e2b8e0;--ci:#7e1f3a}
+.c-brown{--c:light-dark(#5c3420,#c99a6c);--bar:#fcf6bd;--bt:#1c1a14;--cb:#5c3420;--ci:#f8e48a}
+.badge{width:36px;height:36px;border-radius:8px;background:var(--cb);color:var(--ci);display:grid;place-items:center;flex:none}
+.badge svg{width:64%;height:64%;display:block}
+.search{position:relative;margin:4px 0 2px}
+.search svg{position:absolute;left:12px;top:50%;transform:translateY(-50%);color:var(--mut)}
+.search input{padding-left:40px;background:var(--card);border-color:transparent}
+.srow{display:grid;grid-template-columns:64px minmax(0,1fr) auto;gap:14px;align-items:stretch;width:100%;background:var(--bar);color:var(--bt);border-radius:6px;overflow:hidden;padding:0;margin-bottom:10px;min-height:68px}
+.srow>span{align-self:center}
+.srow>span:last-child{padding-right:14px}
+.srow>.badge{width:auto;height:auto;border-radius:0;align-self:stretch}
+.srow>.badge svg{width:52%;height:auto}
+.srow .pill{background:#fff;color:#ad231c}
+.srow b{display:block;font-size:17px;line-height:1.25;overflow-wrap:anywhere}
+.srow b{font-weight:500;font-size:19px}
+.srow small{display:block;color:inherit;opacity:.78;font-size:14px;line-height:1.3}
+.srow .r{text-align:right;font-size:14px;white-space:nowrap}
+.srow .r b{font-size:15px;font-weight:600;color:inherit}
+.pill{font-size:12px;font-weight:600;padding:3px 9px;border-radius:999px;white-space:nowrap;display:inline-block}
+.p-ok{color:var(--ok);background:color-mix(in srgb,var(--ok) 14%,transparent)}
+.p-bad{color:var(--bad);background:color-mix(in srgb,var(--bad) 14%,transparent)}
+.p-warn{color:var(--warn);background:color-mix(in srgb,var(--warn) 16%,transparent)}
+.p-mut{color:var(--mut);background:var(--field)}
+.hero{border-radius:22px;padding:18px;background:var(--bar,var(--cb));color:var(--bt,var(--ci));margin:6px 0 10px}
+.hero .badge{width:52px;height:52px;border-radius:10px}
+.hero h1{font-size:28px;margin:10px 0 2px;overflow-wrap:anywhere}
+.hero p{margin:0;opacity:.9}
+.figs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:10px 0}
+.fig{background:var(--card);border-radius:16px;padding:12px 14px}
+.fig b{display:block;font-size:clamp(17px,5vw,24px);line-height:1.15;font-variant-numeric:tabular-nums;white-space:nowrap}
+.fig span{font-size:13px;color:var(--mut)}
+.calbar{display:grid;grid-template-columns:44px minmax(0,1fr) 44px;align-items:center;gap:6px;margin:4px 0}
+.calbar h2{text-align:center;font-size:19px}
+.mgrid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:2px;background:var(--card);border-radius:18px;padding:8px 6px}
+.mgrid .wd{font-size:12px;color:var(--mut);text-align:center;padding:2px 0 6px}
+.md{height:54px;border-radius:12px;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;padding-top:7px;gap:5px;font-variant-numeric:tabular-nums}
+.md.out{opacity:.35}
+.md.today b{color:var(--now)}
+.md.sel{background:var(--acc);color:var(--acc-ink)}
+.md.sel.today b{color:var(--acc-ink)}
+.md i{display:flex;gap:3px}
+.md i span{width:6px;height:6px;border-radius:50%;background:var(--c)}
+.tg{position:relative;display:grid;background:var(--card);border-radius:18px;overflow:hidden}
+.tg-h{display:grid;position:sticky;top:0;z-index:3;background:var(--card);border-bottom:1px solid var(--line)}
+.tg-h div{text-align:center;font-size:12px;color:var(--mut);padding:6px 0}
+.tg-h div b{display:block;font-size:16px;color:var(--ink)}
+.tg-h div.today b{color:var(--now)}
+.tg-b{position:relative;display:grid}
+.hrs{position:relative}
+.hrs span{position:absolute;right:6px;font-size:11px;color:var(--mut);transform:translateY(-50%);font-variant-numeric:tabular-nums;text-align:right;line-height:1.15}
+.hrs span i{display:block;font-style:normal;font-size:10px;opacity:.75}
+.col{position:relative;border-left:1px solid var(--line)}
+.hl{position:absolute;left:0;right:0;border-top:1px solid var(--line)}
+.ev{position:absolute;border-radius:8px;padding:3px 6px;background:var(--bar);color:var(--bt);border-left:5px solid var(--cb);overflow:hidden;font-size:13px;line-height:1.2;text-align:left}
+.ev b{display:block;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ev small{display:block;opacity:.8;font-size:12px;white-space:nowrap}
+.ev.x{opacity:.45;text-decoration:line-through}
+.ev.unpaid::after{content:"";position:absolute;top:5px;right:5px;width:8px;height:8px;border-radius:50%;background:#ff5a4f;box-shadow:0 0 0 1.5px #fff}
+.wk .ev{padding:2px 3px;font-size:12px}
+.nowl{position:absolute;left:0;right:0;height:2px;background:var(--now);z-index:2}
+.nowl::before{content:"";position:absolute;left:-4px;top:-4px;width:10px;height:10px;border-radius:50%;background:var(--now)}
+.ag{display:grid;grid-template-columns:58px minmax(0,1fr) auto;gap:12px;align-items:center;width:100%;background:var(--card);border-radius:16px;padding:12px 14px;margin-bottom:8px;border-left:5px solid var(--c)}
+.ag .t{font-size:18px;font-weight:700;font-variant-numeric:tabular-nums}
+.ag .t small{display:block;font-size:12px;font-weight:400;color:var(--mut)}
+.ag b{display:block;overflow-wrap:anywhere}
+.ag small{color:var(--mut);font-size:14px}
+.ag .r{display:flex;flex-direction:column;align-items:flex-end;gap:4px}
+.ag.x{opacity:.5}
+.legend{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:13px;color:var(--mut);margin:10px 2px}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.add{width:100%;background:var(--card);border-radius:16px;padding:14px;font-weight:600;display:flex;justify-content:center;align-items:center;gap:8px;margin-top:4px}
+.bars{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;align-items:end;height:170px;background:var(--card);border-radius:18px;padding:26px 12px 10px}
+.bar{display:flex;flex-direction:column;justify-content:flex-end;align-items:center;height:100%;gap:5px;font-size:12px;color:var(--mut);position:relative}
+.bar .stk{width:100%;max-width:44px;display:flex;flex-direction:column-reverse;border-radius:10px;overflow:hidden;background:repeating-linear-gradient(135deg,var(--field) 0 4px,transparent 4px 8px);min-height:6px}
+.bar .stk i{display:block;background:var(--c)}
+.bar.cur{color:var(--ink);font-weight:700}
+.bar em{position:absolute;top:-20px;font-style:normal;font-size:12px;font-weight:700;color:var(--ink);white-space:nowrap}
+.catrow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;padding:12px 0;border-bottom:1px solid var(--line)}
+.catrow:last-child{border:0}
+.catrow .nm{display:flex;align-items:center;gap:8px;font-weight:600}
+.catrow .sm{font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
+.track{grid-column:1/-1;height:8px;border-radius:4px;background:var(--field);overflow:hidden}
+.track i{display:block;height:100%;background:var(--c);border-radius:4px}
+.catrow small{grid-column:1/-1;color:var(--mut);font-size:13px}
+.tx{display:grid;grid-template-columns:10px minmax(0,1fr) auto;gap:12px;align-items:center;width:100%;padding:11px 0;border-bottom:1px solid var(--line)}
+.tx:last-child{border:0}
+.tx small{display:block;color:var(--mut);font-size:13px}
+.tx .s{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap;font-weight:600}
+.rep{background:var(--card);border-radius:18px;padding:14px 16px;margin-bottom:10px}
+.rep-h{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:6px}
+.rep-h b{display:flex;align-items:center;gap:8px}
+.rep p{margin:6px 0 0;white-space:pre-wrap;overflow-wrap:anywhere}
+.rep p em{font-style:normal;color:var(--mut);font-size:13px;display:block}
+.radio{display:flex;align-items:center;gap:12px;padding:10px 0;font-size:17px;color:var(--ink);margin:0}
+.radio input{width:22px;height:22px;accent-color:var(--pink);margin:0;flex:none}
+.slot{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr) 44px;gap:8px;margin-top:8px}
+.x{width:44px;height:44px;border-radius:12px;color:var(--bad);display:grid;place-items:center}
+.idea{display:grid;grid-template-columns:30px minmax(0,1fr) 40px;gap:10px;align-items:start;padding:12px 0;border-bottom:1px solid var(--line)}
+.idea:last-child{border:0}
+.idea b{font-weight:500;overflow-wrap:anywhere;white-space:pre-wrap}
+.idea.done b{text-decoration:line-through;color:var(--mut)}
+.idea small{display:block;color:var(--mut);font-size:13px;margin-top:2px}
+.cb{width:28px;height:28px;border-radius:50%;border:2px solid var(--line);display:grid;place-items:center;color:transparent}
+.cb.on{background:var(--ok);border-color:var(--ok);color:#fff}
+.inl{display:flex;gap:8px;flex-wrap:wrap}
+.inl>*{flex:1 1 130px}
+.tabs{position:fixed;left:0;right:0;bottom:0;z-index:10;display:flex;justify-content:center;background:color-mix(in srgb,var(--bg) 86%,transparent);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);border-top:1px solid var(--line);padding:6px max(10px,env(safe-area-inset-right,0px)) calc(6px + env(safe-area-inset-bottom,0px)) max(10px,env(safe-area-inset-left,0px))}
+.tab{flex:0 1 120px;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:11px;font-weight:600;color:var(--mut);padding:6px 0}
+.tab.on{color:var(--ink)}
+.shbg{position:fixed;inset:0;z-index:20;background:rgba(0,0,0,.45);display:flex;align-items:flex-end;justify-content:center}
+.sheet{background:var(--card);width:100%;max-width:620px;border-radius:22px 22px 0 0;padding:18px max(16px,env(safe-area-inset-right,0px)) calc(20px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px));max-height:92vh;overflow:auto}
+.sheet input,.sheet select,.sheet textarea{background:var(--field)}
+.sheet .box{background:var(--field)}
+.sheet .seg{background:var(--bg)}
+.sheet-h{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.close{width:40px;height:40px;border-radius:50%;background:var(--field);display:grid;place-items:center;color:var(--mut);flex:none}
+#toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(86px + env(safe-area-inset-bottom,0px));z-index:30;background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:12px;font-size:15px;max-width:calc(100% - 32px)}
+.note{font-size:13px;color:var(--mut);text-align:center;margin-top:24px}
+.scroll{overflow-x:auto}
+.hb{display:flex;gap:8px;flex:none}
+.next{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;align-items:center;width:100%;background:var(--acc);color:var(--acc-ink);border-radius:20px;padding:14px 16px;margin-bottom:10px}
+.next small{display:block;opacity:.7;font-size:13px}
+.next b{display:block;font-size:19px;overflow-wrap:anywhere}
+.next .in{font-size:22px;font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap;text-align:right}
+.att{display:grid;grid-template-columns:34px minmax(0,1fr) 20px;gap:12px;align-items:center;width:100%;padding:12px 0;border-bottom:1px solid var(--line)}
+.att:last-child{border:0}
+.att .ii{width:34px;height:34px;border-radius:10px;display:grid;place-items:center}
+.att small{display:block;color:var(--mut);font-size:13px}
+.att>svg{color:var(--mut)}
+.i-rep{background:var(--sand-bg);color:var(--sand-ink)}.i-debt{background:var(--rose-bg);color:var(--rose-ink)}.i-pack{background:var(--lilac-bg);color:var(--lilac-ink)}.i-task{background:#fde7a6;color:#6b4b00}
+.ytile{background:linear-gradient(135deg,#ffe08a,#f7bd3a);color:#3b2a00}
+.ytile small{color:#5c4300!important}
+.ihero{background:radial-gradient(120% 90% at 85% 0%,#fff1b8 0,transparent 55%),linear-gradient(135deg,#ffd75e,#f5b324);color:#3b2a00;border-radius:22px;padding:18px;margin:4px 0 12px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:center}
+.ihero p{margin:0;font-size:14px;opacity:.85}
+.ihero b{display:block;font-size:22px;line-height:1.2;margin-top:2px}
+.ihero .ibtn{background:#3b2a00;color:#ffd75e}
+.ychips .chip{background:var(--card)}
+.ychips .chip.on{background:#f5b324;color:#3b2a00}
+.task{display:grid;grid-template-columns:34px minmax(0,1fr) auto;gap:12px;align-items:center;width:100%;background:var(--card);border-radius:16px;padding:12px 14px;margin-bottom:8px}
+.task b{display:block;font-weight:600;overflow-wrap:anywhere;white-space:pre-wrap}
+.task small{display:block;color:var(--mut);font-size:13px;margin-top:2px}
+.task.done b{text-decoration:line-through;color:var(--mut)}
+.task .tx2{text-align:left}
+.ring{width:30px;height:30px;border-radius:50%;border:2.5px solid #f5b324;display:grid;place-items:center;color:transparent}
+.ring.on{background:#f5b324;color:#3b2a00}
+.pr-high{color:var(--bad);background:color-mix(in srgb,var(--bad) 14%,transparent)}
+.pr-mid{color:var(--warn);background:color-mix(in srgb,var(--warn) 16%,transparent)}
+.pr-low{color:var(--mut);background:var(--field)}
+.auto{background:var(--sand-bg);color:var(--sand-ink)}
+.auto small{color:inherit;opacity:.8}
+.pack{background:var(--card);border-radius:16px;padding:12px 14px;margin-bottom:8px}
+.pack-h{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+.pack .track{margin:10px 0 6px;height:10px;border-radius:5px;display:grid;gap:3px;background:none}
+.pack .track i{border-radius:3px;background:var(--field)}
+.pack .track i.u{background:var(--c)}
+.tot{display:flex;justify-content:space-between;padding:12px 0 10px;font-weight:700;font-size:17px;border-top:2px solid var(--ink);margin-top:-1px}
+.tot span:last-child{font-variant-numeric:tabular-nums;white-space:nowrap}
+.debt{display:grid;grid-template-columns:34px minmax(0,1fr) auto;gap:12px;align-items:center;width:100%;padding:10px 0;border-bottom:1px solid var(--line)}
+.debt:last-child{border:0}
+.debt small{display:block;color:var(--mut);font-size:13px}
+.debt .s{font-weight:700;color:var(--bad);white-space:nowrap;font-variant-numeric:tabular-nums}
+.link{padding:6px 0}
+.donut-w{display:grid;grid-template-columns:170px minmax(0,1fr);gap:18px;align-items:center;background:var(--card);border-radius:18px;padding:16px}
+.donut{position:relative;width:170px;height:170px}
+.donut svg{width:100%;height:100%;display:block}
+.donut circle{transition:stroke-dasharray .5s}
+.donut-c{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
+.donut-c b{font-size:19px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.donut-c span{font-size:12px;color:var(--mut)}
+.leg-r{display:grid;grid-template-columns:12px minmax(0,1fr) auto;gap:10px;align-items:baseline;padding:9px 0;border-bottom:1px solid var(--line)}
+.leg-r .dot{transform:translateY(1px)}
+.leg-r small{display:block;color:var(--mut);font-size:13px;line-height:1.3}
+.leg-v{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.leg .tot{border-top:0;padding-bottom:0}
+@media(max-width:520px){.donut-w{grid-template-columns:1fr;justify-items:center}.donut-w .leg{width:100%}}
+@media(prefers-reduced-motion:reduce){.donut circle{transition:none}}
+.sbar{position:fixed;top:0;left:0;right:0;height:env(safe-area-inset-top,0px);background:var(--bg);z-index:15;pointer-events:none}
+.auth{max-width:420px;margin:8vh auto 0;background:var(--card);border-radius:22px;padding:22px 18px}
+.auth .logo{width:64px;height:64px;border-radius:16px;display:block;margin-bottom:12px}
+.auth h1{font-size:28px}
+.err{color:var(--bad);font-size:14px;margin:12px 0 0}
+.okmsg{color:var(--ok);font-size:14px;margin:12px 0 0}
+.lnk{display:block;width:100%;text-align:center;color:var(--mut);font-weight:600;padding:12px 0 2px}
+.hint{font-size:13px;color:var(--mut);margin:6px 2px 0}
+</style>
+<script src="../supabase.js"></script>
+<script src="../config.js"></script>
+</head>
+<body>
+<div class="sbar"></div>
+<main id="view"><p class="empty">Завантаження…</p></main>
+<nav class="tabs">
+  <button class="tab" data-act="tab" data-v="students"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.6-3.5 3.2-5.5 6.5-5.5s5.9 2 6.5 5.5"/><circle cx="17" cy="9" r="2.8"/><path d="M17 14.5c2.4 0 4 1.6 4.5 4.5"/></svg>Учні</button>
+  <button class="tab" data-act="tab" data-v="cal"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Календар</button>
+  <button class="tab" data-act="tab" data-v="fin"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7a2 2 0 012-2h11v4"/><rect x="3" y="7" width="18" height="13" rx="2.5"/><path d="M16 13.5h2"/></svg>Фінанси</button>
+  <button class="tab" data-act="tab" data-v="reports"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="4" width="14" height="17" rx="2.5"/><path d="M9 4V3h6v1M9 10h6M9 14h6M9 18h3"/></svg>Звіти</button>
+</nav>
+<div id="sheet" class="shbg" data-act="close" hidden><div class="sheet" data-act="noop" id="sheetIn"></div></div>
+<div id="toast" hidden></div>
+<input type="file" accept="application/json,.json" id="f-imp" hidden>
+
+<script>
+{
+const CATS={gold:{n:'Golden Staff',c:'c-gold'},pink:{n:'Simple English',c:'c-pink'},brown:{n:'Власні учні',c:'c-brown'}};
+const STAR=(n,R,r)=>{let d='';for(let i=0;i<2*n;i++){const a=Math.PI*i/n-Math.PI/2,q=i%2?r:R;d+=(i?'L':'M')+(12+q*Math.cos(a)).toFixed(2)+' '+(12+q*Math.sin(a)).toFixed(2)}return d+'Z'};
+const CI={gold:`<svg viewBox="0 0 24 24" fill="currentColor"><path d="${STAR(12,11.5,7.8)}" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round"/></svg>`,
+ pink:'<svg viewBox="0 0 24 24" fill="currentColor"><ellipse cx="12" cy="12" rx="3" ry="11.2" transform="rotate(45 12 12)"/><ellipse cx="12" cy="12" rx="3" ry="11.2" transform="rotate(-45 12 12)"/></svg>',
+ brown:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 .3C12.8 8.2 15.8 11.2 23.7 12 15.8 12.8 12.8 15.8 12 23.7 11.2 15.8 8.2 12.8.3 12 8.2 11.2 11.2 8.2 12 .3z"/></svg>'};
+const MN=['Січень','Лютий','Березень','Квітень','Травень','Червень','Липень','Серпень','Вересень','Жовтень','Листопад','Грудень'];
+const MG=['січня','лютого','березня','квітня','травня','червня','липня','серпня','вересня','жовтня','листопада','грудня'];
+const MS=['Січ','Лют','Бер','Кві','Тра','Чер','Лип','Сер','Вер','Жов','Лис','Гру'];
+const WD=['Пн','Вт','Ср','Чт','Пт','Сб','Нд'];
+const WDF=['понеділок','вівторок','середа','четвер','пʼятниця','субота','неділя'];
+const PR={high:'Високий',mid:'Середній',low:'Низький'},PRN={high:0,mid:1,low:2};
+const ICATS=['Ідеї для уроків','Цікаві вправи','Ресурси для викладання','Розвиток практики','Майбутні проєкти'];
+const ic=(p,w=20)=>`<svg width="${w}" height="${w}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">${p}</svg>`;
+const CH=ic('<path d="M9 5l7 7-7 7"/>'),CL=ic('<path d="M15 5l-7 7 7 7"/>',22),CR=ic('<path d="M9 5l7 7-7 7"/>',22),PLUS=ic('<path d="M12 5v14M5 12h14"/>'),XI=ic('<path d="M6 6l12 12M18 6L6 18"/>',18),TICK=ic('<path d="M5 12.5l4.5 4.5L19 7.5"/>',16);
+const HOME=ic('<path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/>');
+const BELL=ic('<path d="M6 16V11a6 6 0 0112 0v5l2 2H4z"/><path d="M10 21h4"/>',14);
+const GEAR=ic('<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 00.3 1.8l.1.1a2 2 0 11-2.8 2.8l-.1-.1a1.7 1.7 0 00-1.8-.3 1.7 1.7 0 00-1 1.5V21a2 2 0 01-4 0v-.1a1.7 1.7 0 00-1.1-1.5 1.7 1.7 0 00-1.8.3l-.1.1a2 2 0 11-2.8-2.8l.1-.1a1.7 1.7 0 00.3-1.8 1.7 1.7 0 00-1.5-1H3a2 2 0 010-4h.1a1.7 1.7 0 001.5-1.1 1.7 1.7 0 00-.3-1.8l-.1-.1a2 2 0 112.8-2.8l.1.1a1.7 1.7 0 001.8.3H9a1.7 1.7 0 001-1.5V3a2 2 0 014 0v.1a1.7 1.7 0 001 1.5 1.7 1.7 0 001.8-.3l.1-.1a2 2 0 112.8 2.8l-.1.1a1.7 1.7 0 00-.3 1.8V9a1.7 1.7 0 001.5 1H21a2 2 0 010 4h-.1a1.7 1.7 0 00-1.5 1z"/>');
+const BULB=ic('<path d="M9 18h6M10 21h4M12 3a6 6 0 00-3.6 10.8c.7.6 1.1 1.3 1.1 2.2h5c0-.9.4-1.6 1.1-2.2A6 6 0 0012 3z"/>',24);
+const SRCH=ic('<circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/>',18);
+const HB=`<button class="ibtn" data-act="tab" data-v="home" aria-label="Головна">${HOME}</button>`;
+
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pad=n=>String(n).padStart(2,'0');
+const ds=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const D=s=>{const[y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)};
+const today=()=>ds(new Date());
+const addD=(s,n)=>{const d=D(s);d.setDate(d.getDate()+n);return ds(d)};
+const wday=s=>(D(s).getDay()+6)%7+1;
+const monday=s=>addD(s,1-wday(s));
+const nice=s=>{const d=D(s);return d.getDate()+' '+MG[d.getMonth()]};
+const niceW=s=>nice(s)+', '+WDF[wday(s)-1];
+const mins=t=>{const[h,m]=(t||'00:00').split(':').map(Number);return h*60+(m||0)};
+const hm=m=>pad(Math.floor(m/60)%24)+':'+pad(m%60);
+const nowMin=()=>{const d=new Date();return d.getHours()*60+d.getMinutes()};
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+const num=v=>{const n=parseFloat(String(v??'').replace(',','.'));return isFinite(n)?n:0};
+const pl=(n,a,b,c)=>{const t=n%10,h=n%100;return t===1&&h!==11?a:t>=2&&t<=4&&(h<10||h>=20)?b:c};
+const byDT=(a,b)=>(a.date+(a.time||'99')).localeCompare(b.date+(b.time||'99'));
+/* ---------- time zones: lesson times are stored in my zone ---------- */
+const TZS=[['America/Argentina/Buenos_Aires','Буенос-Айрес'],['Europe/Kyiv','Київ'],['Europe/Warsaw','Варшава'],['Europe/Berlin','Берлін'],['Europe/Prague','Прага'],['Europe/Vienna','Відень'],['Europe/Rome','Рим'],['Europe/Madrid','Мадрид'],['Europe/Paris','Париж'],['Europe/Lisbon','Лісабон'],['Europe/London','Лондон'],['Europe/Dublin','Дублін'],['Europe/Helsinki','Гельсінкі'],['Europe/Tallinn','Таллінн'],['Europe/Chisinau','Кишинів'],['Europe/Istanbul','Стамбул'],['Asia/Tbilisi','Тбілісі'],['Asia/Dubai','Дубай'],['America/Montevideo','Монтевідео'],['America/Sao_Paulo','Сан-Паулу'],['America/Santiago','Сантьяго'],['America/New_York','Нью-Йорк'],['America/Toronto','Торонто'],['America/Chicago','Чикаго'],['America/Los_Angeles','Лос-Анджелес']];
+const TZF={};
+const okTz=z=>{try{new Intl.DateTimeFormat('en-US',{timeZone:z});return z}catch(e){return z==='Europe/Kyiv'?'Europe/Kiev':'UTC'}};
+const fmt=z=>TZF[z]||(TZF[z]=new Intl.DateTimeFormat('en-US',{timeZone:okTz(z),hourCycle:'h23',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit'}));
+const offs=(z,ms)=>{const p=fmt(z).formatToParts(new Date(ms)),g=k=>+p.find(x=>x.type===k).value;return (Date.UTC(g('year'),g('month')-1,g('day'),g('hour')%24,g('minute'))-Math.floor(ms/60000)*60000)/60000};
+const toUTC=(date,time,z)=>{const [y,m,d]=date.split('-').map(Number);let u=Date.UTC(y,m-1,d)+mins(time)*60000;const o=offs(z,u);u-=o*60000;const o2=offs(z,u);if(o2!==o)u+=(o-o2)*60000;return u};
+const fromUTC=(u,z)=>{const t=new Date(u+offs(z,u)*60000).toISOString();return {date:t.slice(0,10),time:t.slice(11,16)}};
+const conv=(date,time,from,to)=>from===to?{date,time}:fromUTC(toUTC(date,time||'00:00',from),to);
+const myTz=()=>S.settings.tz||(()=>{try{return Intl.DateTimeFormat().resolvedOptions().timeZone||'America/Argentina/Buenos_Aires'}catch(e){return 'America/Argentina/Buenos_Aires'}})();
+const tz2=()=>S.settings.tz2||'Europe/Kyiv';
+const zn=z=>(TZS.find(x=>x[0]===z)||[0,String(z||'').split('/').pop().replace(/_/g,' ')])[1];
+const stz=s=>(s&&s.tz)||tz2();
+const nowIn=z=>fromUTC(Date.now(),z).time;
+const clocks=()=>`${nowIn(myTz())} у вас${tz2()!==myTz()?' · '+nowIn(tz2())+' '+zn(tz2()):''}`;
+const dShift=(a,b)=>a===b?'':a>b?' (+1 д)':' (−1 д)';
+const altOf=l=>{const z=stz(stu(l.studentId));if(!l.time||z===myTz())return '';const c=conv(l.date,l.time,myTz(),z);return c.time+dShift(c.date,l.date)+' '+zn(z)};
+const tzOpts=sel=>TZS.map(([z,n])=>`<option value="${z}"${z===sel?' selected':''}>${n} (UTC${(o=>(o>=0?'+':'−')+Math.abs(o/60))(offs(z,Date.now()))})</option>`).join('')+(TZS.some(x=>x[0]===sel)?'':`<option value="${esc(sel)}" selected>${esc(sel)}</option>`);
+
+const S={view:'home',ready:false,mode:'',note:'',students:[],lessons:[],ideas:[],packs:[],settings:{},q:'',fcat:'all',stu:null,hist:false,cv:'week',sel:today(),fp:'month',fref:today(),f1:addD(today(),-30),f2:today(),rstu:'all',rym:today().slice(0,7),sym:today().slice(0,7),itab:'tasks',tfil:'open',isort:'prio',icat:'all',iq:'',sh:null,form:null,confirm:null,packMsg:''};
+const cur=()=>S.settings.cur||'₴';
+const money=n=>{const v=Math.round(num(n)*100)/100;return v.toLocaleString('uk-UA')+' '+cur()};
+
+/* ---------- storage: Supabase when signed in, otherwise this device ---------- */
+const KEY='teachers-space-v1';
+const local={subs:{},
+  read(){try{return JSON.parse(localStorage.getItem(KEY))||{}}catch(e){return {}}},
+  emit(c){const d=this.read()[c]||{};this.subs[c]?.(Object.entries(d).map(([id,v])=>({id,...v})))},
+  sub(c,cb){this.subs[c]=cb;this.emit(c)},
+  async save(c,id,v){const d=this.read();(d[c]=d[c]||{})[id]=v;localStorage.setItem(KEY,JSON.stringify(d));this.emit(c)},
+  async del(c,id){const d=this.read();if(d[c])delete d[c][id];localStorage.setItem(KEY,JSON.stringify(d));this.emit(c)}};
+/* Supabase: same project and table as «Мої тренування»; rows are prefixed ts_ so the apps don't mix */
+const CFG=window.WT_CONFIG||{};
+const SB_ON=!!(CFG.url&&CFG.key&&window.supabase&&!/YOUR_/.test(CFG.url+CFG.key));
+let SB=null,UID=null;
+const COLLS=['students','lessons','packs','ideas','settings'],PFX='ts_';
+const supa={cache:{},subs:{},
+  emit(c){this.subs[c]?.(Object.entries(this.cache[c]||{}).map(([id,v])=>({id,...v})))},
+  sub(c,cb){this.subs[c]=cb;if(this.cache[c])this.emit(c)},
+  async save(c,id,v){(this.cache[c]=this.cache[c]||{})[id]=v;this.emit(c);
+    const {error}=await SB.from('docs').upsert({user_id:UID,coll:PFX+c,id,data:v,updated_at:new Date().toISOString()});if(error)throw {code:error.message}},
+  async del(c,id){if(this.cache[c])delete this.cache[c][id];this.emit(c);
+    const {error}=await SB.from('docs').delete().match({user_id:UID,coll:PFX+c,id});if(error)throw {code:error.message}},
+  async load(){const {data,error}=await SB.from('docs').select('coll,id,data').in('coll',COLLS.map(c=>PFX+c)).limit(20000);if(error)throw error;
+    const c={};COLLS.forEach(k=>c[k]={});data.forEach(r=>{const k=r.coll.slice(PFX.length);(c[k]=c[k]||{})[r.id]=r.data});this.cache=c;COLLS.forEach(k=>this.emit(k));return data.length},
+  live(){SB.channel('ts-'+UID).on('postgres_changes',{event:'*',schema:'public',table:'docs'},p=>{
+      const r=p.eventType==='DELETE'?p.old:p.new;if(!r||!r.coll||!String(r.coll).startsWith(PFX)||(r.user_id&&r.user_id!==UID))return;
+      const k=r.coll.slice(PFX.length),c=this.cache[k]=this.cache[k]||{};if(p.eventType==='DELETE')delete c[r.id];else c[r.id]=r.data;this.emit(k)}).subscribe();
+    document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&UID)this.load().catch(()=>{})})}
+};
+let store=local;
+async function put(c,o){const {id,...rest}=o;try{await store.save(c,id,JSON.parse(JSON.stringify(rest)));return true}catch(e){toast('Не вдалося зберегти'+(e&&e.code?' ('+e.code+')':''));return false}}
+async function drop(c,id){try{await store.del(c,id);return true}catch(e){toast('Не вдалося видалити');return false}}
+let tt;function toast(m){const t=$('#toast');t.textContent=m+(S.packMsg?' · '+S.packMsg:'');S.packMsg='';t.hidden=false;clearTimeout(tt);tt=setTimeout(()=>t.hidden=true,3200)}
+
+/* ---------- data helpers ---------- */
+const stu=id=>S.students.find(s=>s.id===id);
+const who=l=>{const s=stu(l.studentId);return {name:s?s.name:(l.name||'Учень'),cat:s?s.cat:(l.cat||'brown')}};
+const cc=k=>(CATS[k]||CATS.brown).c;
+/* a lesson is charged when held, missed, or cancelled with a fee */
+const bill=l=>l.status==='done'||l.status==='missed'||(l.status==='cancelled'&&!!(l.cancel&&l.cancel.charge));
+const counts=l=>!!l.paid&&(l.status!=='cancelled'||bill(l));
+const owe=l=>bill(l)&&!l.paid;
+const rule=k=>{const r=(S.settings.rules||{})[k];return r==null||r===''?100:num(r)};
+const earn=l=>{const s=stu(l.studentId);if(s&&s.myRate!=null&&s.myRate!=='')return num(s.myRate);return num(l.price)*rule(who(l).cat)/100};
+const packUsed=p=>S.lessons.filter(l=>l.pack===p.id).length;
+const packLeft=p=>num(p.count)-packUsed(p);
+const activePack=sid=>S.packs.filter(p=>p.studentId===sid&&packLeft(p)>0).sort((a,b)=>(a.date||'').localeCompare(b.date||''))[0]||null;
+/* schools (Golden Staff, Simple English) pay a monthly salary by a set day of the next month; only own students can owe */
+const PAYDAY={gold:20,pink:10};
+const payday=k=>{const v=(S.settings.paydays||{})[k];return v===''||v==null?(PAYDAY[k]||0):num(v)};
+const school=k=>payday(k)>0;
+const isSch=l=>school(who(l).cat);
+const ownDebt=l=>owe(l)&&!isSch(l);
+const debtOf=sid=>S.lessons.filter(l=>l.studentId===sid&&ownDebt(l)).reduce((t,l)=>t+num(l.price),0);
+const dueDate=(k,ym)=>{const [y,m]=ym.split('-').map(Number);return ds(new Date(y,m,Math.min(payday(k),new Date(y,m+1,0).getDate())))};
+const salaries=()=>{const map={},t=today();S.lessons.filter(l=>bill(l)&&isSch(l)).forEach(l=>{const k=who(l).cat,ym=l.date.slice(0,7),key=k+'|'+ym;const x=map[key]=map[key]||{k,ym,sum:0,got:0,un:[]};const e=earn(l);x.sum+=e;if(l.paid)x.got+=e;else x.un.push(l)});
+  return Object.values(map).map(x=>{const due=dueDate(x.k,x.ym);return {...x,due,st:!x.un.length?'got':x.ym>=t.slice(0,7)?'acc':t>due?'late':'wait'}}).sort((a,b)=>b.ym.localeCompare(a.ym)||a.k.localeCompare(b.k))};
+const ymName=ym=>{const [y,m]=ym.split('-').map(Number);return MN[m-1].toLowerCase()+(y!==D(today()).getFullYear()?' '+y:'')};
+const SALST={got:['p-ok','отримано'],acc:['p-mut','нараховується'],wait:['p-warn','очікується'],late:['p-bad','прострочено']};
+const kindOf=i=>i.kind||(i.type==='idea'?'idea':'task');
+const dueOf=i=>i.due||i.date||'';
+const icats=()=>S.settings.icats||ICATS;
+function lessonsIn(a,b){
+  const out=S.lessons.filter(l=>l.date>=a&&l.date<=b);
+  const rks=new Set(S.lessons.map(l=>l.rk).filter(Boolean));
+  for(const s of S.students){
+    if(s.sched!=='fixed'||s.archived||!(s.slots||[]).length)continue;
+    const st=s.start||'0000';
+    for(let d=addD(a,-1);d<=addD(b,1);d=addD(d,1)){if(d<st)continue;const w=wday(d);
+      for(const sl of s.slots)if(+sl.d===w&&sl.t){const z=sl.z==='stu'?stz(s):myTz(),c=conv(d,sl.t,z,myTz());
+        if(c.date<a||c.date>b)continue;const rk=s.id+'_'+d+'_'+sl.t;
+        if(!rks.has(rk))out.push({id:'v:'+rk,virtual:1,rk,studentId:s.id,date:c.date,time:c.time,dur:s.dur||60,price:num(s.price),paid:false,status:'planned'})}}
+  }
+  return out.sort(byDT);
+}
+const findL=id=>{if(id.startsWith('v:')){const date=id.slice(2).split('_')[1];return lessonsIn(addD(date,-1),addD(date,1)).find(l=>l.id===id)||null}return S.lessons.find(l=>l.id===id)||null};
+/* save a lesson; opt.pack: try to cover it from the student's active subscription */
+async function saveL(l,opt={}){
+  const o={...l};delete o.virtual;if(String(o.id).startsWith('v:'))o.id=uid();const w=who(o);o.name=w.name;o.cat=w.cat;
+  if(o.pack&&(!o.paid||!bill(o))){o.pack=null;o.paid=false;S.packMsg='заняття повернуто в абонемент'}
+  if(opt.pack&&bill(o)&&!o.pack&&!o.paid){const p=activePack(o.studentId);if(p){const left=packLeft(p)-1;o.pack=p.id;o.paid=true;o.price=Math.round(num(p.price)/Math.max(num(p.count),1)*100)/100;S.packMsg='списано з абонемента, залишилось '+left}}
+  S.cur=o.id;return put('lessons',o);
+}
+const isPast=l=>l.date<today()||(l.date===today()&&mins(l.time)+num(l.dur)<=nowMin());
+const waiting=()=>lessonsIn(addD(today(),-45),today()).filter(l=>l.status==='planned'&&isPast(l));
+const payPill=l=>l.pack&&l.paid?'<span class="pill p-ok">абонемент</span>':counts(l)?'<span class="pill p-ok">оплачено</span>':owe(l)&&isSch(l)?'<span class="pill p-warn">у зарплату</span>':owe(l)?'<span class="pill p-bad">не оплачено</span>':'';
+const stPill=l=>l.status==='done'?'<span class="pill p-ok">проведено</span>':l.status==='cancelled'?`<span class="pill ${l.cancel&&l.cancel.charge?'p-warn':'p-mut'}">скасовано${l.cancel&&l.cancel.charge?' · платне':''}</span>`:l.status==='missed'?'<span class="pill p-warn">пропуск</span>':isPast(l)?'<span class="pill p-warn">чекає звіту</span>':'';
+const nextWd=d=>{let x=today();while(wday(x)!==+d)x=addD(x,1);return x};
+const slotMe=(s,sl)=>{const z=sl.z==='stu'?stz(s):myTz(),d=nextWd(sl.d),m=conv(d,sl.t,z,myTz()),o=conv(d,sl.t,z,stz(s));return {me:WD[wday(m.date)-1]+' '+m.time,st:WD[wday(o.date)-1]+' '+o.time}};
+const schedText=s=>s.sched==='fixed'&&(s.slots||[]).length?s.slots.slice().sort((a,b)=>a.d-b.d).map(x=>{const v=slotMe(s,x);return v.me+(stz(s)!==myTz()?' ('+zn(stz(s))+' '+v.st.split(' ')[1]+')':'')}).join(', '):'гнучкий графік';
+const openTasks=()=>S.ideas.filter(i=>kindOf(i)==='task'&&!i.done);
+const csv=rows=>'﻿'+rows.map(r=>r.map(v=>{v=String(v??'');return /[",;\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v}).join(',')).join('\n');
+async function saveFile(name,data){try{const type=name.endsWith('.csv')?'text/csv':'application/json',blob=new Blob([data],{type});
+  const f=typeof File==='function'?new File([blob],name,{type}):null;
+  if(f&&navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f],title:name});toast('Готово');return}catch(e){if(e&&e.name==='AbortError'){toast('Скасовано');return}}}
+  const u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);toast('Файл збережено')}catch(e){toast('Не вдалося зберегти файл')}}
+
+/* ---------- views ---------- */
+function vHome(){
+  const t=today(),tl=lessonsIn(t,t).filter(l=>l.status!=='cancelled'),nm=nowMin();
+  const next=tl.find(l=>l.time&&mins(l.time)+num(l.dur)>nm&&l.status==='planned');
+  const m1=t.slice(0,8)+'01',inc=S.lessons.filter(l=>l.date>=m1&&l.date<=t.slice(0,8)+'31'&&counts(l)).reduce((a,l)=>a+earn(l),0);
+  const act=S.students.filter(s=>!s.archived).length,wt=waiting().length;
+  const debtors=S.students.map(s=>({s,d:debtOf(s.id)})).filter(x=>x.d>0),dSum=debtors.reduce((a,x)=>a+x.d,0);
+  const low=S.students.filter(s=>!s.archived).map(s=>{const ps=S.packs.filter(p=>p.studentId===s.id);if(!ps.length)return null;const left=ps.reduce((a,p)=>a+Math.max(packLeft(p),0),0);return left<=1?{s,left}:null}).filter(Boolean);
+  const due=openTasks().filter(i=>i.remind!==false&&dueOf(i)&&dueOf(i)<=t).sort((a,b)=>dueOf(a).localeCompare(dueOf(b))||PRN[a.prio||'mid']-PRN[b.prio||'mid']);
+  const tToday=openTasks().filter(i=>dueOf(i)===t).length;
+  let nx='';if(next){const d=mins(next.time)-nm,w=who(next);nx=`<button class="next" data-act="lesson" data-id="${esc(next.id)}"><span><small>${d<=0?'Заняття йде зараз':'Наступне заняття'}</small><b>${esc(w.name)}</b></span><span class="in">${d<=0?'зараз':d<60?'через '+d+' хв':esc(next.time)}</span></button>`}
+  const att=[
+    wt?`<button class="att" data-act="tab" data-v="reports"><span class="ii i-rep">${ic('<rect x="5" y="4" width="14" height="17" rx="2.5"/><path d="M9 10h6M9 14h6"/>',18)}</span><span><b>${wt} ${pl(wt,'заняття чекає','заняття чекають','занять чекають')} звіту</b><small>Заповніть, щоб оновилась статистика</small></span>${CH}</button>`:'',
+    ...salaries().filter(x=>x.st==='late'||(x.st==='wait'&&addD(today(),5)>=x.due)).map(x=>`<button class="att ${cc(x.k)}" data-act="tab" data-v="fin"><span class="ii badge" style="width:34px;height:34px">${CI[x.k]}</span><span><b>Зарплата ${CATS[x.k].n}: ${money(x.sum-x.got)}</b><small style="color:${x.st==='late'?'var(--bad)':'var(--mut)'}">за ${ymName(x.ym)} · ${x.st==='late'?'прострочено, мала бути до ':'до '}${nice(x.due)}</small></span>${CH}</button>`),
+    dSum?`<button class="att" data-act="debts"><span class="ii i-debt">${ic('<path d="M4 7a2 2 0 012-2h11v4"/><rect x="3" y="7" width="18" height="13" rx="2.5"/>',18)}</span><span><b>Борги: ${money(dSum)}</b><small>${debtors.length} ${pl(debtors.length,'учень має','учні мають','учнів мають')} неоплачені заняття</small></span>${CH}</button>`:'',
+    ...low.map(x=>`<button class="att" data-act="openS" data-id="${esc(x.s.id)}"><span class="ii i-pack">${ic('<rect x="3" y="6" width="18" height="12" rx="2"/><path d="M8 6v12"/>',18)}</span><span><b>Абонемент: ${esc(x.s.name)}</b><small>${x.left?'Залишилось 1 заняття':'Заняття закінчились — запропонуйте новий'}</small></span>${CH}</button>`),
+    ...due.slice(0,4).map(i=>`<div class="att"><button class="ring" data-act="itog" data-id="${esc(i.id)}" aria-label="Виконано" style="width:30px;height:30px">${TICK}</button><button data-act="editI" data-id="${esc(i.id)}"><b>${esc(i.text)}</b><small style="color:${dueOf(i)<t?'var(--bad)':'var(--mut)'}">${dueOf(i)<t?'Прострочено · '+nice(dueOf(i)):'Сьогодні'}${i.time?' о '+esc(i.time):''} · ${PR[i.prio||'mid'].toLowerCase()} пріоритет</small></button><span></span></div>`)].filter(Boolean);
+  return `<div class="head"><div><h1>teacher's space</h1><p>${niceW(t)}${tl.length?' · '+tl.length+' '+pl(tl.length,'заняття','заняття','занять'):' · занять немає'}<br>${clocks()}</p></div><button class="ibtn" data-act="settings" aria-label="Налаштування">${GEAR}</button></div>
+  ${nx}
+  <div class="tiles">
+    <button class="tile t-stu" data-act="tab" data-v="students"><div class="t-top">${ic('<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.6-3.5 3.2-5.5 6.5-5.5s5.9 2 6.5 5.5"/><circle cx="17" cy="9" r="2.8"/><path d="M17 14.5c2.4 0 4 1.6 4.5 4.5"/>',26)}<span class="big">${act}</span></div><div><b>учні</b><small>База учнів та їхні профілі</small></div></button>
+    <button class="tile t-cal" data-act="tab" data-v="cal"><div class="t-top">${ic('<rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4M8 14h.01M12 14h.01M16 14h.01M8 17.5h.01M12 17.5h.01"/>',26)}<span class="big">${tl.length||''}</span></div><div><b>календар</b><small>Заняття та розклад</small></div></button>
+    <button class="tile t-fin" data-act="tab" data-v="fin"><div class="t-top">${ic('<path d="M4 7a2 2 0 012-2h11v4"/><rect x="3" y="7" width="18" height="13" rx="2.5"/><path d="M16 13.5h2"/>',26)}</div><div><span class="big">${money(inc)}</span><b style="margin-top:8px">фінанси</b><small>Мій дохід за ${MN[D(t).getMonth()].toLowerCase()}</small></div></button>
+    <button class="tile t-rep" data-act="tab" data-v="reports"><div class="t-top">${ic('<rect x="5" y="4" width="14" height="17" rx="2.5"/><path d="M9 4V3h6v1M9 10h6M9 14h6M9 18h3"/>',26)}<span class="big">${wt||''}</span></div><div><b>звіти</b><small>Результати та аналітика</small></div></button>
+  </div>
+  <button class="ideas ytile" data-act="tab" data-v="ideas">${BULB}<span><b>my ideas & tasks</b><small>${tToday?'Сьогодні '+tToday+' '+pl(tToday,'завдання','завдання','завдань'):'Особистий простір для ідей, завдань та нагадувань'}</small></span><span>${CH}</span></button>
+  ${att.length?`<h3>Потребує уваги</h3><div class="box">${att.join('')}</div>`:''}
+  <h3>Сьогодні</h3>${tl.length?tl.map(agRow).join(''):`<div class="empty">На сьогодні занять немає</div>`}
+  <button class="add" data-act="newL" data-d="${t}">${PLUS}Додати заняття</button>
+  ${S.note?`<p class="note">${esc(S.note)}</p>`:''}`;
+}
+const agRow=l=>{const w=who(l);return `<button class="ag ${cc(w.cat)}${l.status==='cancelled'?' x':''}" data-act="lesson" data-id="${esc(l.id)}"><span class="t">${esc(l.time||'—')}<small>${esc(l.dur)} хв</small></span><span><b>${esc(w.name)}</b><small>${altOf(l)?esc(altOf(l))+' · ':''}${money(l.price)}</small></span><span class="r">${stPill(l)}${payPill(l)}</span></button>`};
+const histRow=l=>{const w=who(l);return `<button class="tx ${cc(w.cat)}" data-act="lesson" data-id="${esc(l.id)}"><span class="dot"></span><span><b>${niceW(l.date)}</b><small>${esc(l.time||'')} · ${esc(l.dur)} хв${l.report&&l.report.covered?' · '+esc(l.report.covered.slice(0,60)):''}</small></span><span class="r" style="display:flex;flex-direction:column;align-items:flex-end;gap:3px">${stPill(l)}${payPill(l)}</span></button>`};
+
+function vStudents(){
+  return `<div class="head"><div><h1>учні</h1><p>${S.students.filter(s=>!s.archived).length} активних</p></div><div class="hb">${HB}<button class="ibtn dark" data-act="newS" aria-label="Додати учня">${PLUS}</button></div></div>
+  <div class="search">${SRCH}<input id="q" type="search" placeholder="Пошук за імʼям або прізвищем" value="${esc(S.q)}" autocomplete="off"></div>
+  <div class="chips">${[['all','Усі'],...Object.entries(CATS).map(([k,v])=>[k,v.n]),['debt','Борги'],['arch','Архів']].map(([k,n])=>`<button class="chip ${CATS[k]?cc(k):''}${S.fcat===k?' on':''}" data-act="fcat" data-v="${k}">${CATS[k]?'<span class="dot"></span>':''}${n}</button>`).join('')}</div>
+  <div id="slist">${sList()}</div>`;
+}
+function sList(){
+  const q=S.q.trim().toLowerCase();
+  let a=S.students.filter(s=>(S.fcat==='arch'?s.archived:S.fcat==='debt'?debtOf(s.id)>0:!s.archived)&&(!CATS[S.fcat]||s.cat===S.fcat)&&(!q||(s.name||'').toLowerCase().includes(q))).sort((x,y)=>(x.name||'').localeCompare(y.name||'','uk'));
+  if(S.fcat==='debt')a.sort((x,y)=>debtOf(y.id)-debtOf(x.id));
+  if(!a.length)return S.fcat==='debt'?`<div class="empty">Боргів немає — усі заняття оплачені</div>`:S.students.length?`<div class="empty">Нікого не знайдено</div>`:`<div class="empty">Учнів ще немає.<br>Натисніть «+», щоб додати першого.</div>`;
+  const tot=S.fcat==='debt'?`<p class="mut" style="margin:0 2px 10px">Разом борг: <b style="color:var(--bad)">${money(a.reduce((t,s)=>t+debtOf(s.id),0))}</b></p>`:'';
+  return tot+a.map(s=>{const debt=debtOf(s.id),p=activePack(s.id);
+    return `<button class="srow ${cc(s.cat)}" data-act="openS" data-id="${esc(s.id)}"><span class="badge">${CI[s.cat]||CI.brown}</span><span><b>${esc(s.name)}</b><small>${esc(schedText(s))} · ${esc(s.dur||60)} хв${p?' · абонемент: '+packLeft(p):''}</small></span><span class="r"><b>${money(s.price)}</b>${debt?`<br><span class="pill p-bad">борг ${money(debt)}</span>`:''}</span></button>`}).join('');
+}
+
+function vStudent(){
+  const s=stu(S.stu);if(!s)return `<button class="back" data-act="tab" data-v="students">${CL}Учні</button><div class="empty">Учня не знайдено</div>`;
+  const all=S.lessons.filter(l=>l.studentId===s.id).sort(byDT).reverse();
+  const done=all.filter(l=>l.status==='done'),paid=all.filter(counts).reduce((t,l)=>t+num(l.price),0);
+  const debtL=all.filter(owe),debt=debtL.reduce((t,l)=>t+num(l.price),0),canc=all.filter(l=>l.status==='cancelled');
+  const t=today(),nx=lessonsIn(t,addD(t,30)).filter(l=>l.studentId===s.id&&l.status==='planned'&&!isPast(l))[0];
+  const [y,m]=S.sym.split('-').map(Number),reps=all.filter(l=>l.report&&l.date.startsWith(S.sym));
+  const packs=S.packs.filter(p=>p.studentId===s.id).sort((a,b)=>(b.date||'').localeCompare(a.date||''));
+  const hist=S.hist?all:all.slice(0,8);
+  return `<button class="back" data-act="tab" data-v="students">${CL}Учні</button>
+  <div class="hero ${cc(s.cat)}"><span class="badge">${CI[s.cat]||CI.brown}</span><h1>${esc(s.name)}</h1><p>${esc((CATS[s.cat]||CATS.brown).n)}${s.archived?' · в архіві':''}${s.goal?' · '+esc(s.goal):''}</p></div>
+  <div class="figs"><div class="fig"><b>${done.length}</b><span>проведено занять</span></div><div class="fig"><b>${money(paid)}</b><span>оплачено всього</span></div><div class="fig"><b style="color:${debt&&!school(s.cat)?'var(--bad)':'inherit'}">${money(debt)}</b><span>${school(s.cat)?'чекає в зарплату':'борг'}</span></div></div>
+  ${nx?`<h3>Наступне заняття</h3>${agRow(nx)}`:''}
+  <div class="box">
+    <div class="row"><span>Графік (ваш час)</span><span class="v">${esc(schedText(s))}</span></div>
+    <div class="row"><span>Часовий пояс</span><span class="v">${esc(zn(stz(s)))} · зараз ${nowIn(stz(s))}</span></div>
+    <div class="row"><span>Тривалість</span><span class="v">${esc(s.dur||60)} хв</span></div>
+    <div class="row"><span>Вартість заняття</span><span class="v">${money(s.price)}</span></div>
+    <div class="row"><span>Мій дохід за заняття</span><span class="v">${s.myRate!=null&&s.myRate!==''?money(s.myRate):money(num(s.price)*rule(s.cat)/100)+' ('+rule(s.cat)+'%)'}</span></div>
+    ${canc.length?`<div class="row"><span>Скасування</span><span class="v">${canc.length}: учень ${canc.filter(l=>l.cancel&&l.cancel.by==='student').length}, я ${canc.filter(l=>!l.cancel||l.cancel.by==='teacher').length}</span></div>`:''}
+    ${s.interests?`<div class="row"><span>Інтереси</span><span class="v">${esc(s.interests)}</span></div>`:''}
+    ${s.notes?`<div class="row"><span>Нотатки</span><span class="v">${esc(s.notes)}</span></div>`:''}
+  </div>
+  <div class="inl"><button class="ghost" data-act="newL" data-s="${esc(s.id)}">+ Заняття</button>${school(s.cat)?'':'<button class="ghost" data-act="newPack">+ Абонемент</button>'}<button class="ghost" data-act="editS">Редагувати</button></div>
+  ${packs.length?`<h3>Абонементи</h3>${packs.map(p=>{const u=packUsed(p),n=num(p.count),left=n-u;return `<div class="pack ${cc(s.cat)}"><div class="pack-h"><b>${n} ${pl(n,'заняття','заняття','занять')} · ${money(p.price)}</b><span class="pill ${left<=0?'p-mut':left<=1?'p-warn':'p-ok'}">${left<=0?'використано':'залишилось '+left}</span></div>
+    <div class="track" style="grid-template-columns:repeat(${Math.min(n,30)},minmax(0,1fr))">${[...Array(Math.min(n,30))].map((_,i)=>`<i class="${i<u?'u':''}"></i>`).join('')}</div>
+    <small class="mut">Куплено ${p.date?nice(p.date):''} · ${money(num(p.price)/Math.max(n,1))} за заняття</small>
+    <button class="link danger" style="float:right;font-size:13px;font-weight:600" data-act="delPack" data-id="${esc(p.id)}">${S.confirm==='p'+p.id?'Точно видалити?':'Видалити'}</button></div>`}).join('')}`:''}
+  ${debtL.length?`<h3>${school(s.cat)?'У зарплату '+CATS[s.cat].n+' · до '+payday(s.cat)+' числа':'Не оплачено'} · ${money(debt)}</h3><div class="box">${debtL.map(l=>`<div class="tx ${cc(s.cat)}"><span class="dot"></span><button data-act="lesson" data-id="${esc(l.id)}" style="text-align:left"><b>${niceW(l.date)}</b><small>${l.status==='cancelled'?'платне скасування':l.status==='missed'?'пропуск':'проведено'} · ${money(l.price)}</small></button><button class="pill p-ok" style="padding:8px 12px;font-size:13px" data-act="markPaid" data-id="${esc(l.id)}">Оплачено</button></div>`).join('')}</div>`:''}
+  <h3>Історія навчання</h3>
+  ${all.length?`<div class="box">${hist.map(histRow).join('')}</div>${all.length>8?`<button class="ghost wide" data-act="hist">${S.hist?'Згорнути':'Показати всі ('+all.length+')'}</button>`:''}`:`<div class="empty">Занять ще не було</div>`}
+  <h3>Звіти за місяць</h3>
+  <div class="calbar"><button class="ibtn" data-act="sym" data-n="-1" aria-label="Попередній місяць">${CL}</button><h2>${MN[m-1]} ${y}</h2><button class="ibtn" data-act="sym" data-n="1" aria-label="Наступний місяць">${CR}</button></div>
+  ${reps.length?reps.map(repCard).join(''):`<div class="empty">За цей місяць звітів немає</div>`}`;
+}
+const repCard=l=>{const w=who(l),r=l.report||{};return `<div class="rep ${cc(w.cat)}"><div class="rep-h"><b><span class="dot"></span>${esc(w.name)}</b>${payPill(l)}</div><span class="mut" style="font-size:14px">${niceW(l.date)}${l.time?', '+esc(l.time):''}</span>
+  ${r.covered?`<p><em>Що пройдено</em>${esc(r.covered)}</p>`:''}${r.work?`<p><em>Над чим попрацювати</em>${esc(r.work)}</p>`:''}${r.notes?`<p><em>Нотатки</em>${esc(r.notes)}</p>`:''}
+  <button class="ghost wide" style="margin-top:10px" data-act="report" data-id="${esc(l.id)}">Редагувати звіт</button></div>`};
+
+/* calendar */
+function calRange(){if(S.cv==='day')return [S.sel,S.sel];if(S.cv==='week'){const a=monday(S.sel);return [a,addD(a,6)]}
+  const d=D(S.sel),a=ds(new Date(d.getFullYear(),d.getMonth(),1));return [monday(a),addD(monday(ds(new Date(d.getFullYear(),d.getMonth()+1,0))),6)]}
+function vCal(){
+  const [a,b]=calRange(),ls=lessonsIn(a,b),d=D(S.sel);
+  let title=S.cv==='month'?MN[d.getMonth()]+' '+d.getFullYear():S.cv==='week'?(D(a).getMonth()===D(b).getMonth()?D(a).getDate()+'–'+nice(b):nice(a)+' – '+nice(b)):niceW(S.sel);
+  let body='';
+  if(S.cv==='month'){
+    const by={};ls.forEach(l=>{if(l.status!=='cancelled')(by[l.date]=by[l.date]||[]).push(l)});
+    let g=WD.map(w=>`<div class="wd">${w}</div>`).join('');
+    for(let x=a;x<=b;x=addD(x,1)){const L=by[x]||[];g+=`<button class="md${D(x).getMonth()!==d.getMonth()?' out':''}${x===today()?' today':''}${x===S.sel?' sel':''}" data-act="pick" data-d="${x}"><b>${D(x).getDate()}</b><i>${L.slice(0,4).map(l=>`<span class="${cc(who(l).cat)}"></span>`).join('')}</i></button>`}
+    const dl=lessonsIn(S.sel,S.sel);
+    body=`<div class="mgrid">${g}</div><h3>${niceW(S.sel)}</h3>${dl.length?dl.map(agRow).join(''):`<div class="empty">Занять немає</div>`}<button class="add" data-act="newL" data-d="${S.sel}">${PLUS}Додати заняття</button>`;
+  }else body=grid(S.cv==='day'?[S.sel]:[...Array(7)].map((_,i)=>addD(a,i)),ls);
+  return `<div class="head" style="margin-bottom:6px"><div><h1>календар</h1><p class="mut" style="margin:2px 0 0">${clocks()}</p></div><div class="hb">${HB}<button class="ibtn dark" data-act="newL" data-d="${S.sel}" aria-label="Додати заняття">${PLUS}</button></div></div>
+  <div class="seg">${[['day','День'],['week','Тиждень'],['month','Місяць']].map(([k,n])=>`<button class="${S.cv===k?'on':''}" data-act="cv" data-v="${k}">${n}</button>`).join('')}</div>
+  <div class="calbar"><button class="ibtn" data-act="cnav" data-n="-1" aria-label="Назад">${CL}</button><button data-act="ctoday" style="text-align:center"><h2>${title}</h2><small class="mut">${S.sel===today()?'':'до сьогодні'}</small></button><button class="ibtn" data-act="cnav" data-n="1" aria-label="Вперед">${CR}</button></div>
+  ${body}
+  <div class="legend">${Object.entries(CATS).map(([k,v])=>`<span class="${v.c}"><span class="dot"></span>${v.n}</span>`).join('')}<span><span class="dot" style="background:var(--bad);width:7px;height:7px"></span>не оплачено</span></div>`;
+}
+function grid(days,ls){
+  const H=56,vis=ls.filter(l=>days.includes(l.date));
+  let h0=8,h1=21;vis.forEach(l=>{if(!l.time)return;h0=Math.min(h0,Math.floor(mins(l.time)/60));h1=Math.max(h1,Math.ceil((mins(l.time)+num(l.dur))/60))});
+  const ht=(h1-h0)*H,cols=`46px repeat(${days.length},minmax(0,1fr))`,t=today();
+  const head=`<div class="tg-h" style="grid-template-columns:${cols}"><div>${tz2()!==myTz()?'<span style="font-size:10px;line-height:1.15;display:block;padding-top:4px">у вас<br>'+esc(zn(tz2()))+'</span>':''}</div>${days.map(x=>`<div class="${x===t?'today':''}">${WD[wday(x)-1]}<b>${D(x).getDate()}</b></div>`).join('')}</div>`;
+  let hrs='',lines='';for(let h=h0;h<=h1;h++){const y=(h-h0)*H;if(h>h0&&h<h1){const o=tz2()!==myTz()?conv(days[0],pad(h)+':00',myTz(),tz2()).time:'';hrs+=`<span style="top:${y}px">${pad(h)}:00${o?'<i>'+o+'</i>':''}</span>`};lines+=`<div class="hl" style="top:${y}px"></div>`}
+  const colsH=days.map(x=>{
+    const L=vis.filter(l=>l.date===x&&l.time).map(l=>({l,s:mins(l.time),e:mins(l.time)+Math.max(num(l.dur),20)})).sort((p,q)=>p.s-q.s);
+    const ends=[];L.forEach(o=>{let k=ends.findIndex(e=>e<=o.s);if(k<0){k=ends.length;ends.push(0)}ends[k]=o.e;o.k=k});
+    L.forEach(o=>{o.n=Math.max(...L.filter(p=>p.s<o.e&&p.e>o.s).map(p=>p.k))+1});
+    const ev=L.map(o=>{const w=who(o.l),top=(o.s-h0*60)/60*H,hh=Math.max((o.e-o.s)/60*H-2,22),pc=100/o.n;
+      return `<button class="ev ${cc(w.cat)}${o.l.status==='cancelled'?' x':''}${ownDebt(o.l)?' unpaid':''}" style="top:${top}px;height:${hh}px;left:calc(${o.k*pc}% + 2px);width:calc(${pc}% - 4px)" data-act="lesson" data-id="${esc(o.l.id)}"><b>${esc(days.length>1?w.name.split(' ')[0]:w.name)}</b>${hh>36?`<small>${esc(o.l.time)}${days.length>1?'':' · '+esc(o.l.dur)+' хв · '+money(o.l.price)}</small>`:''}${hh>50&&altOf(o.l)?`<small>${esc(days.length>1?altOf(o.l).split(' ')[0]:'в учня '+altOf(o.l))}</small>`:''}</button>`}).join('');
+    const nl=x===t&&nowMin()>=h0*60&&nowMin()<=h1*60?`<div class="nowl" style="top:${(nowMin()-h0*60)/60*H}px"></div>`:'';
+    return `<div class="col" data-act="slot" data-d="${x}" data-h0="${h0}" style="height:${ht}px">${lines}${ev}${nl}</div>`}).join('');
+  const untimed=vis.filter(l=>!l.time);
+  return `<div class="tg${days.length>1?' wk':''}">${head}<div class="tg-b" style="grid-template-columns:${cols}"><div class="hrs" style="height:${ht}px">${hrs}</div>${colsH}</div></div>
+  ${untimed.length?`<h3>Без часу</h3>${untimed.map(agRow).join('')}`:''}<p class="note" style="margin-top:8px">Торкніться порожнього місця в сітці, щоб додати заняття на цей час</p>`;
+}
+
+
+/* finance */
+function finRange(){const r=S.fref;if(S.fp==='day')return [r,r];if(S.fp==='week'){const a=monday(r);return [a,addD(a,6)]}
+  if(S.fp==='month'){const d=D(r);return [ds(new Date(d.getFullYear(),d.getMonth(),1)),ds(new Date(d.getFullYear(),d.getMonth()+1,0))]}
+  return S.f1<=S.f2?[S.f1,S.f2]:[S.f2,S.f1]}
+function vFin(){
+  const [a,b]=finRange(),ls=S.lessons.filter(l=>l.date>=a&&l.date<=b);
+  const paid=ls.filter(counts),inc=paid.reduce((t,l)=>t+earn(l),0),gross=paid.reduce((t,l)=>t+num(l.price),0);
+  const unp=ls.filter(ownDebt),uSum=ls.filter(owe).reduce((t,l)=>t+earn(l),0),salP=ls.filter(l=>owe(l)&&isSch(l)).reduce((t,l)=>t+earn(l),0);
+  const sal=salaries(),salShow=sal.filter(x=>x.st!=='got').concat(sal.filter(x=>x.st==='got').slice(0,4));
+  const done=ls.filter(l=>l.status==='done').length;
+  const cats=Object.keys(CATS).map(k=>{const mine=ls.filter(l=>who(l).cat===k),p=mine.filter(counts),o=mine.filter(owe);const got=p.reduce((t,l)=>t+earn(l),0),exp=o.reduce((t,l)=>t+earn(l),0);return {k,got,exp,s:got+exp,n:mine.filter(l=>l.status==='done').length}});
+  const tot=cats.reduce((t,c)=>t+c.s,0),R0=62,CIRC=2*Math.PI*R0;let acc=0;
+  const arcs=cats.filter(c=>c.s>0).map((c,i,arr)=>{const len=c.s/tot*CIRC,gap=arr.length>1?3:0,a=`<circle class="${CATS[c.k].c}" cx="80" cy="80" r="${R0}" fill="none" stroke="var(--c)" stroke-width="26" stroke-dasharray="${Math.max(len-gap,0.01)} ${CIRC}" stroke-dashoffset="${-acc}"/>`;acc+=len;return a}).join('');
+  const title=S.fp==='day'?niceW(a):S.fp==='week'?nice(a)+' – '+nice(b):S.fp==='month'?MN[D(a).getMonth()]+' '+D(a).getFullYear():nice(a)+' – '+nice(b);
+  const ref=D(S.fp==='custom'?b:S.fref),months=[...Array(6)].map((_,i)=>{const d=new Date(ref.getFullYear(),ref.getMonth()-5+i,1),k=ds(d).slice(0,7);
+    const p=S.lessons.filter(l=>counts(l)&&l.date.startsWith(k));return {k,m:d.getMonth(),t:p.reduce((t,l)=>t+earn(l),0),c:Object.keys(CATS).map(c=>p.filter(l=>who(l).cat===c).reduce((t,l)=>t+earn(l),0))}});
+  const bm=Math.max(...months.map(m=>m.t),1),ck=ds(ref).slice(0,7);
+  const tx=ls.filter(l=>counts(l)||owe(l)).sort(byDT).reverse();
+  const debtors=S.students.map(s=>({s,d:debtOf(s.id),n:S.lessons.filter(l=>l.studentId===s.id&&ownDebt(l)).length})).filter(x=>x.d>0).sort((x,y)=>y.d-x.d);
+  return `<div class="head" style="margin-bottom:6px"><div><h1>фінанси</h1></div><div class="hb">${HB}<button class="ibtn" data-act="settings" aria-label="Правила нарахування">${GEAR}</button></div></div>
+  <div class="seg">${[['day','День'],['week','Тиждень'],['month','Місяць'],['custom','Період']].map(([k,n])=>`<button class="${S.fp===k?'on':''}" data-act="fp" data-v="${k}">${n}</button>`).join('')}</div>
+  ${S.fp==='custom'?`<div class="inl"><div><label for="f1">З</label><input type="date" id="f1" value="${S.f1}"></div><div><label for="f2">По</label><input type="date" id="f2" value="${S.f2}"></div></div>`
+  :`<div class="calbar"><button class="ibtn" data-act="fnav" data-n="-1" aria-label="Назад">${CL}</button><h2>${title}</h2><button class="ibtn" data-act="fnav" data-n="1" aria-label="Вперед">${CR}</button></div>`}
+  <div class="hero" style="background:var(--rose-bg);color:var(--rose-ink)"><p>Мій дохід${S.fp==='custom'?' · '+title:''}</p><h1 style="font-size:40px;margin:4px 0 0;font-variant-numeric:tabular-nums">${money(inc)}</h1>
+   ${Math.abs(gross-inc)>.01?`<p style="margin-top:6px">учні сплатили ${money(gross)}</p>`:''}${uSum?`<p style="margin-top:4px">ще очікується ${money(uSum)}${salP?' · з них у зарплату '+money(salP):''}</p>`:''}</div>
+  <div class="figs"><div class="fig"><b>${done}</b><span>проведено занять</span></div><div class="fig"><b style="color:${unp.length?'var(--bad)':'inherit'}">${unp.length}</b><span>борги учнів</span></div><div class="fig"><b>${paid.length?money(inc/paid.length):'—'}</b><span>в середньому</span></div></div>
+  <h3>Зарплата від шкіл</h3>
+  ${salShow.length?`<div class="box">${salShow.map(x=>`<div class="debt ${cc(x.k)}"><span class="badge">${CI[x.k]}</span><span><b>${CATS[x.k].n} · ${ymName(x.ym)}</b><small>${x.st==='acc'?'виплата до '+nice(x.due):x.st==='got'?'отримано':(x.st==='late'?'мала бути до ':'до ')+nice(x.due)}${x.got&&x.un.length?' · отримано '+money(x.got):''}${x.un.length?' · '+x.un.length+' '+pl(x.un.length,'заняття','заняття','занять')+' без оплати':''}</small></span><span style="display:flex;flex-direction:column;align-items:flex-end;gap:5px"><b class="s" style="color:inherit">${money(x.sum)}</b><span class="pill ${SALST[x.st][0]}">${SALST[x.st][1]}</span>${x.un.length?`<button class="pill p-ok" style="padding:7px 11px;font-size:13px" data-act="salGot" data-k="${x.k}" data-ym="${x.ym}">${S.confirm==='s'+x.k+x.ym?'Точно?':'Отримано'}</button>`:''}</span></div>`).join('')}</div>`:`<div class="empty">Тут зʼявляться виплати Golden Staff (до ${payday('gold')} числа) і Simple English (до ${payday('pink')} числа) за проведені заняття</div>`}
+  <h3>Дохід за джерелами</h3>
+  <div class="donut-w"><div class="donut"><svg viewBox="0 0 160 160" role="img" aria-label="Дохід за джерелами"><circle cx="80" cy="80" r="${R0}" fill="none" stroke="var(--field)" stroke-width="26"/><g transform="rotate(-90 80 80)">${arcs}</g></svg><div class="donut-c"><b>${money(tot)}</b><span>${tot?'нараховано':'поки 0'}</span></div></div>
+   <div class="leg">${cats.map(c=>`<div class="leg-r ${CATS[c.k].c}"><span class="dot"></span><span><b>${CATS[c.k].n}</b><small>${c.n} ${pl(c.n,'заняття','заняття','занять')} · частка ${rule(c.k)}%${c.got?' · отримано '+money(c.got):''}${c.exp?' · '+(school(c.k)?'у зарплату ':'борг ')+money(c.exp):''}</small></span><span class="leg-v"><b>${money(c.s)}</b><small>${tot?Math.round(c.s/tot*100):0}%</small></span></div>`).join('')}
+   <div class="tot"><span>Разом</span><span>${money(tot)}</span></div></div></div>
+  <p class="hint">Частку й дату виплати для кожної категорії задайте в налаштуваннях (шестерня).</p>
+  <h3>Останні 6 місяців</h3>
+  <div class="bars">${months.map(m=>`<div class="bar${m.k===ck?' cur':''}">${m.t?`<em>${m.t>=1000?Math.round(m.t/100)/10+'k':Math.round(m.t)}</em>`:''}<div class="stk" style="height:${Math.max(m.t/bm*100,4)}%">${m.c.map((v,i)=>v?`<i class="${CATS[Object.keys(CATS)[i]].c}" style="height:${v/m.t*100}%"></i>`:'').join('')}</div>${MS[m.m]}</div>`).join('')}</div>
+  <h3>Борги учнів${debtors.length?' · '+money(debtors.reduce((t,x)=>t+x.d,0)):''}</h3>
+  ${debtors.length?`<div class="box">${debtors.map(x=>`<button class="debt ${cc(x.s.cat)}" data-act="openS" data-id="${esc(x.s.id)}"><span class="badge">${CI[x.s.cat]||CI.brown}</span><span><b>${esc(x.s.name)}</b><small>${x.n} ${pl(x.n,'неоплачене заняття','неоплачені заняття','неоплачених занять')}</small></span><span class="s">${money(x.d)}</span></button>`).join('')}</div>`:`<div class="empty">Боргів немає</div>`}
+  <h3>Історія занять та оплат</h3>
+  ${tx.length?`<div class="box">${tx.map(l=>{const w=who(l);return `<button class="tx ${cc(w.cat)}" data-act="lesson" data-id="${esc(l.id)}"><span class="dot"></span><span><b>${esc(w.name)}</b><small>${nice(l.date)}${l.time?', '+esc(l.time):''} · ${l.pack?'абонемент':l.paid?(isSch(l)?'зарплату отримано':'оплачено'):(isSch(l)?'у зарплату':'не оплачено')}${l.status==='cancelled'?' · платне скасування':''}</small></span><span class="s" style="color:${counts(l)?'var(--ok)':'var(--mut)'}">${counts(l)?'+':''}${money(earn(l))}</span></button>`}).join('')}</div>`:`<div class="empty">За цей період записів немає</div>`}
+  <button class="ghost wide" data-act="expFin">Експорт фінансів за період (CSV)</button>`;
+}
+
+/* reports */
+function repList(){return S.lessons.filter(l=>l.report&&l.date.startsWith(S.rym)&&(S.rstu==='all'||l.studentId===S.rstu)).sort(byDT).reverse()}
+function vReports(){
+  const w=waiting(),[y,m]=S.rym.split('-').map(Number),reps=repList();
+  const opts=S.students.slice().sort((a,b)=>(a.name||'').localeCompare(b.name||'','uk'));
+  return `<div class="head"><div><h1>звіти</h1><p>Після кожного заняття — короткий звіт</p></div>${HB}</div>
+  ${w.length?`<h3 style="margin-top:6px">Чекають звіту · ${w.length}</h3>${w.slice().reverse().map(l=>{const s=who(l);return `<button class="ag ${cc(s.cat)}" data-act="report" data-id="${esc(l.id)}"><span class="t">${D(l.date).getDate()}<small>${MG[D(l.date).getMonth()]}</small></span><span><b>${esc(s.name)}</b><small>${esc(l.time||'')} · ${esc(l.dur)} хв</small></span><span class="r"><span class="pill p-warn">заповнити</span></span></button>`}).join('')}`:`<div class="empty">Усі проведені заняття мають звіти</div>`}
+  <h3>Архів звітів</h3>
+  <select id="rstu" aria-label="Учень"><option value="all">Усі учні</option>${opts.map(s=>`<option value="${esc(s.id)}"${S.rstu===s.id?' selected':''}>${esc(s.name)}</option>`).join('')}</select>
+  <div class="calbar"><button class="ibtn" data-act="rym" data-n="-1" aria-label="Попередній місяць">${CL}</button><h2>${MN[m-1]} ${y}</h2><button class="ibtn" data-act="rym" data-n="1" aria-label="Наступний місяць">${CR}</button></div>
+  ${reps.length?`<p class="mut" style="margin:0 2px 10px">${reps.length} ${pl(reps.length,'звіт','звіти','звітів')}</p>`+reps.map(repCard).join('')+`<button class="ghost wide" data-act="expRep">Експорт звітів (CSV)</button>`:`<div class="empty">За цей місяць звітів немає</div>`}`;
+}
+
+/* ideas & tasks */
+function vIdeas(){
+  const t=today(),ot=openTasks(),td=ot.filter(i=>dueOf(i)===t).length,od=ot.filter(i=>dueOf(i)&&dueOf(i)<t).length;
+  const isT=S.itab==='tasks';
+  return `<div class="head" style="margin-bottom:6px"><div><h1>ideas & tasks</h1></div>${HB}</div>
+  <div class="ihero"><div><p>Привіт!</p><b>${isT?(td?`Сьогодні у тебе ${td} ${pl(td,'завдання','завдання','завдань')}`:ot.length?`Відкрито ${ot.length} ${pl(ot.length,'завдання','завдання','завдань')}`:'Список завдань порожній'):`${S.ideas.filter(i=>kindOf(i)==='idea'&&!i.done).length} ${pl(S.ideas.filter(i=>kindOf(i)==='idea'&&!i.done).length,'ідея чекає','ідеї чекають','ідей чекають')} на втілення`}</b>${isT&&od?`<p style="margin-top:4px">прострочено: ${od}</p>`:''}</div><button class="ibtn" data-act="newI" aria-label="Додати">${PLUS}</button></div>
+  <div class="seg"><button class="${isT?'on':''}" data-act="itab" data-v="tasks">What I need to do</button><button class="${isT?'':'on'}" data-act="itab" data-v="ideas">My ideas</button></div>
+  <div class="search">${SRCH}<input id="iq" type="search" placeholder="${isT?'Пошук завдань':'Пошук ідей'}" value="${esc(S.iq)}" autocomplete="off"></div>
+  ${isT?`<div class="chips ychips">${[['open','Відкриті'],['today','Сьогодні'],['over','Прострочені'],['done','Виконані']].map(([k,n])=>`<button class="chip${S.tfil===k?' on':''}" data-act="tfil" data-v="${k}">${n}</button>`).join('')}</div>
+   <div class="seg" style="margin-top:0"><button class="${S.isort==='prio'?'on':''}" data-act="isort" data-v="prio">За пріоритетом</button><button class="${S.isort==='due'?'on':''}" data-act="isort" data-v="due">За дедлайном</button></div>`
+  :`<div class="chips ychips">${[['all','Усі'],...icats().map(c=>[c,c]),['done','Реалізовані']].map(([k,n])=>`<button class="chip${S.icat===k?' on':''}" data-act="icat" data-v="${esc(k)}">${esc(n)}</button>`).join('')}<button class="chip" data-act="cats">+ Категорія</button></div>`}
+  <div id="ilist">${iList()}</div>`;
+}
+function iList(){
+  const t=today(),q=S.iq.trim().toLowerCase(),isT=S.itab==='tasks';
+  let a=S.ideas.filter(i=>kindOf(i)===(isT?'task':'idea')&&(!q||((i.text||'')+' '+(i.notes||'')).toLowerCase().includes(q)));
+  if(isT){a=a.filter(i=>S.tfil==='done'?i.done:!i.done&&(S.tfil==='open'||(S.tfil==='today'?dueOf(i)===t:dueOf(i)&&dueOf(i)<t)));
+    a.sort((x,y)=>S.isort==='prio'?(PRN[x.prio||'mid']-PRN[y.prio||'mid'])||(dueOf(x)||'9').localeCompare(dueOf(y)||'9'):(dueOf(x)||'9').localeCompare(dueOf(y)||'9')||(PRN[x.prio||'mid']-PRN[y.prio||'mid']));
+    const w=waiting().length,auto=w&&S.tfil!=='done'&&!q?`<button class="task auto" data-act="tab" data-v="reports"><span class="ring" style="border-color:currentColor"></span><span class="tx2"><b>Заповнити звіти: ${w}</b><small>Створено автоматично з календаря</small></span>${CH}</button>`:'';
+    return auto+(a.length?a.map(i=>{const d=dueOf(i),over=!i.done&&d&&d<t;return `<div class="task${i.done?' done':''}"><button class="ring${i.done?' on':''}" data-act="itog" data-id="${esc(i.id)}" aria-label="Виконано">${TICK}</button><button class="tx2" data-act="editI" data-id="${esc(i.id)}"><b>${esc(i.text)}</b><small>${d?`<span style="color:${over?'var(--bad)':'inherit'}">${over?'прострочено · ':''}${d===t?'сьогодні':niceW(d)}${i.time?' о '+esc(i.time):''}</span>`:'без дедлайну'}${i.remind&&d?' · '+BELL:''}</small></button><span class="pill pr-${i.prio||'mid'}">${PR[i.prio||'mid']}</span></div>`}).join(''):auto?'':`<div class="empty">${S.tfil==='done'?'Виконаних ще немає':'Завдань немає. Натисніть «+», щоб додати.'}</div>`);
+  }
+  a=a.filter(i=>S.icat==='done'?i.done:!i.done&&(S.icat==='all'||i.cat===S.icat)).sort((x,y)=>(y.created||0)-(x.created||0));
+  return a.length?a.map(i=>`<div class="task${i.done?' done':''}"><button class="ring${i.done?' on':''}" data-act="itog" data-id="${esc(i.id)}" aria-label="Реалізовано">${TICK}</button><button class="tx2" data-act="editI" data-id="${esc(i.id)}"><b>${esc(i.text)}</b>${i.notes?`<small>${esc(i.notes.slice(0,120))}</small>`:''}</button><span class="pill p-mut" style="max-width:120px;overflow:hidden;text-overflow:ellipsis">${esc(i.cat||'Без категорії')}</span></div>`).join('')
+    :`<div class="empty">${S.icat==='done'?'Реалізованих ідей ще немає':'Тут порожньо — запишіть першу ідею'}</div>`;
+}
+
+/* ---------- sheets ---------- */
+const X=`<button class="close" data-act="close" aria-label="Закрити">${XI}</button>`;
+function shLesson(){
+  const l=findL(S.cur);if(!l)return '<p class="empty">Заняття не знайдено</p>';const w=who(l),p=activePack(l.studentId),c=l.cancel;
+  return `<div class="sheet-h"><h2>${esc(w.name)}</h2>${X}</div>
+  <p class="mut" style="margin:4px 0 0"><span class="pill ${cc(w.cat)}" style="background:var(--cb);color:var(--ci)">${esc((CATS[w.cat]||CATS.brown).n)}</span>${l.rk?' · за фіксованим графіком':''}</p>
+  <div class="box"><div class="row"><span>Дата та час</span><span class="v">${niceW(l.date)}${l.time?', '+esc(l.time)+'–'+hm(mins(l.time)+num(l.dur)):''}</span></div>${(()=>{const z=stz(stu(l.studentId));if(!l.time||z===myTz())return '';const c=conv(l.date,l.time,myTz(),z);return `<div class="row"><span>Час учня · ${esc(zn(z))}</span><span class="v">${niceW(c.date)}, ${c.time}</span></div>`})()}
+  <div class="row"><span>Тривалість</span><span class="v">${esc(l.dur)} хв</span></div><div class="row"><span>Вартість</span><span class="v">${money(l.price)}${l.pack?' · з абонемента':''}</span></div>
+  <div class="row"><span>Мій дохід</span><span class="v">${money(earn(l))}</span></div>
+  ${l.status==='cancelled'&&c?`<div class="row"><span>Скасування</span><span class="v">${c.by==='student'?'скасував учень':'скасувала я'}${c.at?', '+nice(c.at):''} · ${c.charge?'платне':'безкоштовне'}${c.reason?'<br>'+esc(c.reason):''}</span></div>`:''}</div>
+  <label>${isSch(l)?'Зарплата від '+CATS[w.cat].n+' · до '+payday(w.cat)+' числа наступного місяця':'Статус оплати'}</label><div class="seg"><button class="${l.paid?'on':''}" data-act="lpay" data-v="1">${isSch(l)?'Отримано':'Оплачено'}</button><button class="${l.paid?'':'on'}" data-act="lpay" data-v="0">${isSch(l)?'Очікується':'Не оплачено'}</button></div>
+  ${owe(l)&&p?`<button class="ghost wide" data-act="usePack">Списати з абонемента (залишилось ${packLeft(p)})</button>`:''}
+  <label>Статус проведення</label><div class="seg">${['planned','done','missed','cancelled'].map(k=>`<button class="${l.status===k?'on':''}" data-act="lst" data-v="${k}" style="font-size:13px">${{planned:'План',done:'Проведено',missed:'Пропуск',cancelled:'Скасовано'}[k]}</button>`).join('')}</div>
+  ${l.report?`<div class="box" style="padding:10px 14px">${l.report.covered?`<p style="margin:4px 0"><span class="mut">Пройдено:</span> ${esc(l.report.covered)}</p>`:''}${l.report.work?`<p style="margin:4px 0"><span class="mut">Попрацювати:</span> ${esc(l.report.work)}</p>`:''}${l.report.notes?`<p style="margin:4px 0"><span class="mut">Нотатки:</span> ${esc(l.report.notes)}</p>`:''}</div>`:''}
+  <button class="primary" data-act="report" data-id="${esc(l.id)}">${l.report?'Редагувати звіт':'Заповнити звіт'}</button>
+  <div class="inl" style="margin-top:10px"><button class="ghost" data-act="editL">Змінити</button>${stu(l.studentId)?`<button class="ghost" data-act="openS" data-id="${esc(l.studentId)}">Профіль учня</button>`:''}</div>
+  ${l.virtual?'':`<button class="ghost wide danger" data-act="delL">${S.confirm==='L'?'Натисніть ще раз, щоб видалити':l.rk?'Прибрати з розкладу':'Видалити заняття'}</button>`}`;
+}
+function shCancel(){
+  const l=findL(S.cur),f=S.form;if(!l)return '';
+  const hrs=Math.round((D(l.date).getTime()+mins(l.time)*60000-Date.now())/36e5);
+  return `<div class="sheet-h"><h2>Скасування заняття</h2>${X}</div><p class="mut" style="margin:4px 0 0">${esc(who(l).name)} · ${niceW(l.date)}${l.time?', '+esc(l.time):''}</p>
+  <label>Хто скасував</label><div class="seg"><button class="${f.by==='student'?'on':''}" data-act="cby" data-v="student">Учень</button><button class="${f.by==='teacher'?'on':''}" data-act="cby" data-v="teacher">Я</button></div>
+  <label>Чи потрібно платити</label><div class="seg"><button class="${f.charge?'on':''}" data-act="cch" data-v="1">Платне</button><button class="${f.charge?'':'on'}" data-act="cch" data-v="0">Безкоштовне</button></div>
+  <p class="hint">${hrs<24&&hrs>-48?(hrs>0?`До заняття ${hrs} ${pl(hrs,'година','години','годин')} — пізнє скасування.`:'Заняття вже мало відбутися.'):'Скасування заздалегідь.'} Платне скасування рахується як борг або списується з абонемента.</p>
+  <label for="c-reason">Причина (за бажанням)</label><input id="c-reason" value="${esc(f.reason||'')}" placeholder="Хвороба, поїздка…">
+  <p class="hint">Дата скасування: ${nice(today())}</p>
+  <button class="primary" data-act="saveCancel">Скасувати заняття</button>`;
+}
+const lfAlt=(sid,d,t)=>{const z=stz(stu(sid));if(!t||!d)return 'Час вказуйте свій ('+zn(myTz())+')';if(z===myTz())return 'Час: '+zn(myTz());const c=conv(d,t,myTz(),z);return `Ваш час (${zn(myTz())}). В учня: ${niceW(c.date)}, ${c.time} · ${zn(z)}`};
+function shLForm(){
+  const f=S.form,opts=S.students.filter(s=>!s.archived||s.id===f.studentId).sort((a,b)=>(a.name||'').localeCompare(b.name||'','uk'));
+  if(!opts.length)return `<div class="sheet-h"><h2>Нове заняття</h2>${X}</div><div class="empty">Спершу додайте учня</div><button class="primary" data-act="newS">Додати учня</button>`;
+  return `<div class="sheet-h"><h2>${f.id?'Змінити заняття':'Нове заняття'}</h2>${X}</div>
+  <label for="lf-stu">Учень</label><select id="lf-stu">${opts.map(s=>`<option value="${esc(s.id)}"${f.studentId===s.id?' selected':''}>${esc(s.name)} · ${esc(CATS[s.cat]?.n||'')}</option>`).join('')}</select>
+  <div class="inl"><div><label for="lf-date">Дата</label><input type="date" id="lf-date" value="${esc(f.date)}"></div><div><label for="lf-time">Час</label><input type="time" id="lf-time" value="${esc(f.time||'')}"></div></div><p class="hint" id="lf-alt">${lfAlt(f.studentId,f.date,f.time)}</p>
+  <div class="inl"><div><label for="lf-dur">Тривалість, хв</label><input type="number" inputmode="numeric" id="lf-dur" value="${esc(f.dur)}"></div><div><label for="lf-price">Вартість, ${esc(cur())}</label><input type="number" inputmode="decimal" id="lf-price" value="${esc(f.price)}"></div></div>
+  <button class="primary" data-act="saveL">Зберегти</button>`;
+}
+function shReport(){
+  const l=findL(S.cur);if(!l)return '<p class="empty">Заняття не знайдено</p>';const w=who(l),r=l.report||{},pk=!l.paid&&!l.pack?activePack(l.studentId):null,p=l.paid||!!pk;
+  return `<div class="sheet-h"><h2>Звіт про заняття</h2>${X}</div>
+  <label>Учень</label><div class="box" style="padding:12px 14px;margin:0"><b class="${cc(w.cat)}" style="display:flex;align-items:center;gap:8px"><span class="dot"></span>${esc(w.name)}</b><span class="mut" style="font-size:14px">${niceW(l.date)}${l.time?', '+esc(l.time):''} · ${money(l.price)}</span></div>
+  ${isSch(l)?`<label>Оплата</label><p class="hint" style="font-size:15px">Зарплата від ${CATS[w.cat].n} до ${payday(w.cat)} числа наступного місяця. Позначте отримання у «Фінансах».</p>`:`<label>Оплата</label><label class="radio"><input type="radio" name="rp" value="1"${p?' checked':''}>${pk?'Оплачено абонементом (залишилось '+packLeft(pk)+')':'Оплачено'}</label><label class="radio"><input type="radio" name="rp" value="0"${p?'':' checked'}>Не оплачено</label>`}
+  <label for="r-cov">Що пройдено</label><textarea id="r-cov" placeholder="Наприклад: Present Perfect, vocabulary, speaking…">${esc(r.covered)}</textarea>
+  <label for="r-work">Над чим потрібно попрацювати</label><textarea id="r-work" placeholder="Наприклад: граматика, вимова, аудіювання…">${esc(r.work)}</textarea>
+  <label for="r-notes">Додаткові нотатки</label><textarea id="r-notes" placeholder="Особисті спостереження…">${esc(r.notes)}</textarea>
+  <button class="primary" data-act="saveR">Зберегти звіт</button><p class="note" style="margin-top:10px">Заняття стане «проведеним», оновляться історія учня, фінанси та статистика</p>`;
+}
+const slotHint=(f,sl)=>{const z=f.tz||tz2();if(z===myTz()||!sl.t)return '';const v=slotMe({tz:z},{...sl,z:f.slz==='me'?'me':'stu'});return `<p class="hint">${f.slz==='me'?'В учня ('+esc(zn(z))+'): '+v.st:'У вас: '+v.me}</p>`};
+function shSForm(){
+  const f=S.form;
+  return `<div class="sheet-h"><h2>${f.id?'Редагувати учня':'Новий учень'}</h2>${X}</div>
+  <label for="sf-name">Імʼя та прізвище</label><input id="sf-name" value="${esc(f.name)}" placeholder="Іван Щербина" autocomplete="off">
+  <label for="sf-goal">Ціль</label><input id="sf-goal" value="${esc(f.goal)}" placeholder="Чого учень хоче досягти">
+  <label>Категорія</label><div class="chips" style="margin:0">${Object.entries(CATS).map(([k,v])=>`<button class="chip ${v.c}${f.cat===k?' on':''}" data-act="scat" data-v="${k}" style="background:${f.cat===k?'var(--c)':'var(--field)'};color:${f.cat===k?'#fff':'inherit'}"><span class="dot" style="${f.cat===k?'background:#fff':''}"></span>${v.n}</button>`).join('')}</div>
+  <label>Графік</label><div class="seg" style="margin:0"><button class="${f.sched!=='fixed'?'on':''}" data-act="ssched" data-v="flex">Гнучкий</button><button class="${f.sched==='fixed'?'on':''}" data-act="ssched" data-v="fixed">Фіксований</button></div>
+  <label for="sf-tz">Часовий пояс учня</label><select id="sf-tz">${tzOpts(f.tz||tz2())}</select>
+  ${f.sched==='fixed'?`<div><label>Час у графіку вказую</label><div class="seg" style="margin:0"><button class="${f.slz!=='me'?'on':''}" data-act="slz" data-v="stu">За часом учня</button><button class="${f.slz==='me'?'on':''}" data-act="slz" data-v="me">За моїм часом</button></div>${f.slots.map((s,i)=>`<div class="slot"><select id="sl-d${i}" aria-label="День">${WDF.map((n,j)=>`<option value="${j+1}"${+s.d===j+1?' selected':''}>${n}</option>`).join('')}</select><input type="time" id="sl-t${i}" value="${esc(s.t)}" aria-label="Час"><button class="x" data-act="slDel" data-i="${i}" aria-label="Прибрати">${XI}</button></div>${slotHint(f,s)}`).join('')}
+    <button class="ghost wide" data-act="slAdd">+ День тижня</button>
+    <label for="sf-start">Заняття в календарі з</label><input type="date" id="sf-start" value="${esc(f.start||today())}"><p class="hint">Заняття зʼявляться в календарі автоматично щотижня</p></div>`:'<p class="hint">Заняття додаються в календар вручну</p>'}
+  <div class="inl"><div><label for="sf-dur">Тривалість, хв</label><input type="number" inputmode="numeric" id="sf-dur" value="${esc(f.dur)}"></div><div><label for="sf-price">Сума за заняття, ${esc(cur())}</label><input type="number" inputmode="decimal" id="sf-price" value="${esc(f.price)}"></div></div>
+  <label for="sf-int">Інтереси</label><textarea id="sf-int" placeholder="Хобі, теми, що подобаються">${esc(f.interests)}</textarea>
+  <label for="sf-notes">Нотатки</label><textarea id="sf-notes" placeholder="Рівень, підручник, контакти батьків…">${esc(f.notes)}</textarea>
+  <button class="primary" data-act="saveS">Зберегти</button>
+  ${f.id?`<div class="inl" style="margin-top:10px"><button class="ghost" data-act="archS">${f.archived?'Повернути з архіву':'В архів'}</button><button class="ghost danger" data-act="delS">${S.confirm==='S'?'Точно видалити?':'Видалити учня'}</button></div>`:''}`;
+}
+function shPack(){
+  const s=stu(S.stu),f=S.form;
+  return `<div class="sheet-h"><h2>Новий абонемент</h2>${X}</div><p class="mut" style="margin:4px 0 0">${esc(s?s.name:'')}</p>
+  <div class="inl"><div><label for="pk-n">Кількість занять</label><input type="number" inputmode="numeric" id="pk-n" value="${esc(f.count)}"></div><div><label for="pk-p">Сума абонемента, ${esc(cur())}</label><input type="number" inputmode="decimal" id="pk-p" value="${esc(f.price)}"></div></div>
+  <label for="pk-d">Дата оплати</label><input type="date" id="pk-d" value="${esc(f.date)}">
+  <p class="hint">Після кожного проведеного заняття (або платного скасування) система сама спише одне заняття з абонемента.</p>
+  <button class="primary" data-act="savePack">Зберегти абонемент</button>`;
+}
+function shIForm(){
+  const f=S.form,isT=f.kind==='task';
+  return `<div class="sheet-h"><h2>${f.id?'Редагувати':isT?'Нове завдання':'Нова ідея'}</h2>${X}</div>
+  ${f.id?'':`<div class="seg"><button class="${isT?'on':''}" data-act="ikind" data-v="task">Завдання</button><button class="${isT?'':'on'}" data-act="ikind" data-v="idea">Ідея</button></div>`}
+  <label for="if-text">${isT?'Що потрібно зробити':'Ідея'}</label><input id="if-text" value="${esc(f.text)}" placeholder="${isT?'Підготувати матеріали до уроку':'Гра на нові слова через фото'}" autocomplete="off">
+  <label for="if-notes">Опис</label><textarea id="if-notes" placeholder="${isT?'Деталі, посилання':'Для кого, матеріали, посилання'}">${esc(f.notes||'')}</textarea>
+  ${isT?`<div class="inl"><div><label for="if-due">Дедлайн</label><input type="date" id="if-due" value="${esc(f.due||'')}"></div><div><label for="if-time">Час</label><input type="time" id="if-time" value="${esc(f.time||'')}"></div></div>
+   <label>Пріоритет</label><div class="seg" style="margin:0">${Object.entries(PR).map(([k,n])=>`<button class="${(f.prio||'mid')===k?'on':''}" data-act="iprio" data-v="${k}">${n}</button>`).join('')}</div>
+   <label>Нагадування</label><div class="seg" style="margin:0"><button class="${f.remind?'on':''}" data-act="irem" data-v="1">Нагадати</button><button class="${f.remind?'':'on'}" data-act="irem" data-v="0">Без нагадування</button></div>
+   <p class="hint">Нагадування показується на головному екрані в день дедлайну і доки завдання не виконане. Сповіщення на заблокований екран iPhone застосунок із Safari надсилати не може.</p>`
+  :`<label for="if-cat">Категорія</label><select id="if-cat"><option value="">Без категорії</option>${icats().map(c=>`<option${f.cat===c?' selected':''}>${esc(c)}</option>`).join('')}</select>`}
+  <button class="primary" data-act="saveI">Зберегти</button>
+  ${f.id?`<div class="inl" style="margin-top:10px"><button class="ghost" data-act="itog" data-id="${esc(f.id)}">${f.done?'Повернути в роботу':isT?'Виконано':'Реалізовано'}</button><button class="ghost danger" data-act="delI">${S.confirm==='I'?'Точно видалити?':'Видалити'}</button></div>`:''}`;
+}
+function shCats(){
+  return `<div class="sheet-h"><h2>Категорії ідей</h2>${X}</div>
+  <div class="inl" style="margin-top:12px"><input id="nc" placeholder="Нова категорія" autocomplete="off"><button class="primary" style="margin:0;flex:0 1 120px" data-act="addCat">Додати</button></div>
+  <div class="box">${icats().map((c,i)=>`<div class="row" style="align-items:center"><span>${esc(c)}</span><button class="x" data-act="delCat" data-i="${i}" aria-label="Видалити">${S.confirm==='c'+i?'<b style="font-size:13px">Так?</b>':XI}</button></div>`).join('')}</div>
+  <p class="hint">Ідеї з видаленої категорії залишаться, просто без категорії.</p>`;
+}
+function shSettings(){
+  return `<div class="sheet-h"><h2>Налаштування</h2>${X}</div>
+  <label>Валюта</label><div class="chips" style="margin:0">${['₴','$','€','zł','£'].map(c=>`<button class="chip${cur()===c?' on':''}" data-act="setcur" data-v="${c}" style="${cur()===c?'':'background:var(--field)'}">${c}</button>`).join('')}</div>
+  <h3>Правила нарахування доходу</h3><p class="hint" style="margin-top:0">Яку частку від суми заняття ви отримуєте. Наприклад, якщо Golden Staff платить вам 60% від того, що сплачує учень, — вкажіть 60.</p>
+  <div class="box">${Object.entries(CATS).map(([k,v])=>`<div class="row ${v.c}" style="align-items:center"><span style="display:flex;align-items:center;gap:8px"><span class="dot"></span>${v.n}</span><span style="display:flex;align-items:center;gap:6px;flex:0 0 110px"><input type="number" inputmode="decimal" id="rule-${k}" value="${esc(rule(k))}" style="text-align:right;padding:8px 10px">%</span></div>`).join('')}</div>
+  <label style="margin-top:16px">Дата виплати зарплати</label><p class="hint" style="margin-top:0">До якого числа наступного місяця школа платить за заняття. Порожнє поле — платить сам учень (тоді неоплачене стає боргом).</p>
+  <div class="box">${Object.entries(CATS).map(([k,v])=>`<div class="row ${v.c}" style="align-items:center"><span style="display:flex;align-items:center;gap:8px"><span class="dot"></span>${v.n}</span><span style="display:flex;align-items:center;gap:6px;flex:0 0 130px">до <input type="number" inputmode="numeric" id="pd-${k}" value="${payday(k)||''}" placeholder="—" style="text-align:right;padding:8px 10px"> числа</span></div>`).join('')}</div>
+  <button class="ghost wide" data-act="saveRules">Зберегти правила</button>
+  <h3>Часові пояси</h3><label for="st-tz" style="margin-top:0">Мій часовий пояс</label><select id="st-tz">${tzOpts(myTz())}</select>
+  <label for="st-tz2">Другий час для орієнтиру</label><select id="st-tz2">${tzOpts(tz2())}</select>
+  <p class="hint">Календар показує ваш час, а поруч — час учня і другий годинник. Новим учням за замовчуванням ставиться другий пояс.</p><button class="ghost wide" data-act="saveTz">Зберегти часові пояси</button>
+  <h3>Дані</h3><p style="margin:0 2px">${S.mode==='cloud'?'Дані зберігаються у вашому акаунті ('+esc(S.email||'')+') і синхронізуються між телефоном і компʼютером. Бачите їх тільки ви. Вхід той самий, що в «Моїх тренуваннях».':'Дані зберігаються лише на цьому пристрої.'}</p>
+  <button class="ghost wide" data-act="backup">Завантажити резервну копію</button><button class="ghost wide" data-act="imp">Відновити з копії (.json)</button>
+  <h3>На iPhone</h3><p style="margin:0 2px" class="mut">Safari → «Поділитися» → «На початковий екран». Застосунок відкриватиметься як окрема іконка. Нагадування про заняття й завдання видно на головному екрані застосунку.</p>${S.mode==='cloud'?'<button class="ghost wide danger" data-act="logout">Вийти з акаунта</button>':''}`;
+}
+const SH={lesson:shLesson,cancel:shCancel,lform:shLForm,report:shReport,sform:shSForm,pack:shPack,iform:shIForm,cats:shCats,settings:shSettings};
+function openSheet(k){S.sh=k;renderSheet();$('#sheet').hidden=false;$('#sheetIn').scrollTop=0}
+function renderSheet(){if(!S.sh)return;const st=$('#sheetIn').scrollTop;$('#sheetIn').innerHTML=SH[S.sh]();$('#sheetIn').scrollTop=st}
+function closeSheet(){$('#sheet').hidden=true;S.sh=null;S.form=null;S.confirm=null}
+
+/* ---------- render ---------- */
+function vAuth(){
+  const A=S.auth||{},mode=A.mode||'login',up=mode==='signup';
+  const msg=`${A.err?`<p class="err">${esc(A.err)}</p>`:''}${A.ok?`<p class="okmsg">${esc(A.ok)}</p>`:''}`;
+  const head=t=>`<div class="auth"><img class="logo" src="icon-192.png" alt=""><h1>teacher's space</h1><p class="mut" style="margin:0 0 6px">${t}</p>`;
+  const email=`<label for="au-email">Email</label><input id="au-email" type="email" autocomplete="email" inputmode="email" value="${esc(A.email||'')}">`;
+  if(mode==='newpass')return head('Придумайте новий пароль.')+`<label for="au-pass">Новий пароль</label><input id="au-pass" type="password" autocomplete="new-password" placeholder="Щонайменше 6 символів">${msg}<button class="primary" data-act="newpass"${A.busy?' disabled':''}>Зберегти пароль</button></div>`;
+  if(mode==='reset')return head('Вкажіть email — надішлемо посилання для нового пароля.')+email+`${msg}<button class="primary" data-act="reset"${A.busy?' disabled':''}>Надіслати посилання</button><button class="lnk" data-act="authMode" data-m="login">Назад до входу</button></div>`;
+  return head(up?'Створіть акаунт — дані синхронізуватимуться між телефоном і компʼютером.':'Увійдіть тим самим акаунтом, що й у «Моїх тренуваннях».')+email+`
+  <label for="au-pass">Пароль</label><input id="au-pass" type="password" autocomplete="${up?'new-password':'current-password'}" placeholder="${up?'Щонайменше 6 символів':''}">
+  ${msg}<button class="primary" data-act="${up?'signup':'login'}"${A.busy?' disabled':''}>${up?'Створити акаунт':'Увійти'}</button>
+  ${up?'':'<button class="lnk" data-act="authMode" data-m="reset">Забули пароль?</button>'}<button class="lnk" data-act="authMode" data-m="${up?'login':'signup'}">${up?'Вже є акаунт? Увійти':'Немає акаунта? Створити'}</button></div>`;
+}
+function render(){
+  const v=S.view;document.querySelector('.tabs').hidden=v==='auth';if(v==='auth'){$('#view').innerHTML=vAuth();return}
+  document.querySelectorAll('.tab').forEach(b=>b.classList.toggle('on',b.dataset.v===v||(v==='student'&&b.dataset.v==='students')));
+  $('#view').innerHTML=!S.ready?'<p class="empty">Завантаження…</p>':({home:vHome,students:vStudents,student:vStudent,cal:vCal,fin:vFin,reports:vReports,ideas:vIdeas}[v]||vHome)();
+}
+function refresh(){const a=document.activeElement;if(a&&a.closest&&a.closest('#view')&&/INPUT|TEXTAREA|SELECT/.test(a.tagName)){S.pending=true;return}render();if(S.sh==='lesson')renderSheet()}
+function go(v){S.view=v;S.confirm=null;S.hist=false;render();window.scrollTo(0,0)}
+const fv=id=>{const e=document.getElementById(id);return e?e.value:''};
+function syncS(){const f=S.form;if(!f)return;[['name','name'],['goal','goal'],['dur','dur'],['price','price'],['int','interests'],['notes','notes'],['start','start'],['rate','myRate'],['tz','tz']].forEach(([k,p])=>{const e=document.getElementById('sf-'+k);if(e)f[p]=e.value});
+  f.slots=f.slots.map((s,i)=>({d:+(fv('sl-d'+i)||s.d),t:fv('sl-t'+i)||s.t}))}
+function syncI(){const f=S.form;if(!f)return;[['text','text'],['notes','notes'],['due','due'],['time','time'],['cat','cat']].forEach(([k,p])=>{const e=document.getElementById('if-'+k);if(e)f[p]=e.value})}
+const shift=(s,unit,n)=>{if(unit==='day')return addD(s,n);if(unit==='week')return addD(s,7*n);const d=D(s);return ds(new Date(d.getFullYear(),d.getMonth()+n,1))};
+const shiftYM=(ym,n)=>{const [y,m]=ym.split('-').map(Number);const d=new Date(y,m-1+n,1);return d.getFullYear()+'-'+pad(d.getMonth()+1)};
+function newLesson(o){const s=stu(o.studentId)||S.students.find(x=>!x.archived);S.form={date:o.date||today(),time:o.time||'',studentId:s?.id,dur:s?.dur||60,price:s?.price??'',paid:false,status:'planned'};openSheet('lform')}
+const ST_NAME={done:'проведено',missed:'пропуск',cancelled:'скасовано',planned:'заплановано'};
+
+const A={
+  tab:b=>{closeSheet();go(b.dataset.v)},
+  close:()=>closeSheet(),noop:()=>{},
+  settings:()=>openSheet('settings'),
+  debts:()=>{S.fcat='debt';go('students')},
+  fcat:b=>{S.fcat=b.dataset.v;render()},
+  hist:()=>{S.hist=!S.hist;render()},
+  newS:()=>{S.form={name:'',goal:'',cat:'gold',sched:'flex',slots:[{d:1,t:'16:00'}],slz:'stu',tz:tz2(),dur:60,price:'',myRate:'',interests:'',notes:'',start:today()};S.confirm=null;openSheet('sform')},
+  editS:()=>{const s=stu(S.stu);if(!s)return;S.form={...s,tz:stz(s),slz:(s.slots&&s.slots[0]&&s.slots[0].z)||'me',slots:(s.slots&&s.slots.length?s.slots:[{d:1,t:'16:00'}]).map(x=>({...x}))};S.confirm=null;openSheet('sform')},
+  openS:b=>{closeSheet();S.stu=b.dataset.id;S.sym=today().slice(0,7);go('student')},
+  scat:b=>{syncS();S.form.cat=b.dataset.v;renderSheet()},
+  ssched:b=>{syncS();S.form.sched=b.dataset.v;renderSheet()},
+  slz:b=>{syncS();S.form.slz=b.dataset.v;renderSheet()},
+  saveTz:async()=>{const a=fv('st-tz'),b2=fv('st-tz2');if(await put('settings',{...S.settings,id:'main',tz:a,tz2:b2})){S.settings.tz=a;S.settings.tz2=b2;toast('Часові пояси збережено');renderSheet();render()}},
+  slAdd:()=>{syncS();const l=S.form.slots[S.form.slots.length-1];S.form.slots.push({d:Math.min((l?+l.d:0)+2,7),t:l?l.t:'16:00'});renderSheet()},
+  slDel:b=>{syncS();S.form.slots.splice(+b.dataset.i,1);renderSheet()},
+  saveS:async()=>{syncS();const f=S.form;if(!f.name.trim()){toast('Вкажіть імʼя');return}
+    const o={id:f.id||uid(),name:f.name.trim(),goal:f.goal.trim(),cat:f.cat,sched:f.sched,slots:f.sched==='fixed'?f.slots.filter(s=>s.t).map(s=>({d:s.d,t:s.t,z:f.slz==='me'?'me':'stu'})):[],tz:f.tz||tz2(),start:f.start||today(),dur:num(f.dur)||60,price:num(f.price),myRate:String(f.myRate??'').trim()===''?'':num(f.myRate),interests:(f.interests||'').trim(),notes:(f.notes||'').trim(),archived:!!f.archived,created:f.created||Date.now()};
+    if(o.sched==='fixed'&&!o.slots.length){toast('Додайте день і час занять');return}
+    if(await put('students',o)){closeSheet();toast(f.id?'Збережено':'Учня додано');S.stu=o.id;go('student')}},
+  archS:async()=>{const s=stu(S.form.id);if(s&&await put('students',{...s,archived:!s.archived})){closeSheet();toast(s.archived?'Повернуто':'Перенесено в архів');render()}},
+  delS:async()=>{if(S.confirm!=='S'){S.confirm='S';renderSheet();return}const id=S.form.id;if(await drop('students',id)){closeSheet();toast('Учня видалено. Історія занять збережена.');go('students')}},
+  newPack:()=>{const s=stu(S.stu);S.form={count:8,price:s?num(s.price)*8:'',date:today()};openSheet('pack')},
+  savePack:async()=>{const n=num(fv('pk-n'));if(n<1){toast('Вкажіть кількість занять');return}
+    if(await put('packs',{id:uid(),studentId:S.stu,count:n,price:num(fv('pk-p')),date:fv('pk-d')||today(),created:Date.now()})){closeSheet();toast('Абонемент додано');render()}},
+  delPack:async b=>{const k='p'+b.dataset.id;if(S.confirm!==k){S.confirm=k;render();return}S.confirm=null;if(await drop('packs',b.dataset.id))toast('Абонемент видалено')},
+  sym:b=>{S.sym=shiftYM(S.sym,+b.dataset.n);render()},
+  cv:b=>{S.cv=b.dataset.v;render()},
+  cnav:b=>{S.sel=shift(S.sel,S.cv,+b.dataset.n);if(S.cv==='month'){const t=today();if(t.slice(0,7)===S.sel.slice(0,7))S.sel=t}render()},
+  ctoday:()=>{S.sel=today();render()},
+  pick:b=>{S.sel=b.dataset.d;render()},
+  slot:(b,e)=>{const r=b.getBoundingClientRect(),m=Math.round(((e.clientY-r.top)/56*60+ +b.dataset.h0*60)/30)*30;newLesson({date:b.dataset.d,time:hm(m)})},
+  newL:b=>{closeSheet();newLesson({date:b.dataset.d||today(),studentId:b.dataset.s||(S.view==='student'?S.stu:null)})},
+  lesson:b=>{S.cur=b.dataset.id;S.confirm=null;openSheet('lesson')},
+  lpay:async b=>{const l=findL(S.cur);if(l&&await saveL({...l,paid:b.dataset.v==='1'})){renderSheet();if(S.packMsg)toast('Оплату змінено')}},
+  usePack:async()=>{const l=findL(S.cur);if(l&&await saveL({...l,paid:false},{pack:true})){renderSheet();toast('Готово')}},
+  lst:async b=>{const l=findL(S.cur);if(!l)return;const v=b.dataset.v;
+    if(v==='cancelled'){const st=D(l.date).getTime()+mins(l.time)*60000;S.form={by:'student',charge:(st-Date.now())<24*36e5,reason:''};openSheet('cancel');return}
+    if(await saveL({...l,status:v,cancel:null},{pack:true})){renderSheet();toast('Статус: '+ST_NAME[v])}},
+  cby:b=>{S.form.reason=fv('c-reason');S.form.by=b.dataset.v;renderSheet()},
+  cch:b=>{S.form.reason=fv('c-reason');S.form.charge=b.dataset.v==='1';renderSheet()},
+  saveCancel:async()=>{const l=findL(S.cur),f=S.form;if(!l)return;
+    if(await saveL({...l,status:'cancelled',cancel:{by:f.by,charge:!!f.charge,reason:fv('c-reason').trim(),at:today()}},{pack:true})){S.form=null;openSheet('lesson');toast(f.charge?'Скасовано · платне':'Скасовано')}},
+  editL:()=>{const l=findL(S.cur);if(!l)return;S.form={...l};openSheet('lform')},
+  delL:async()=>{if(S.confirm!=='L'){S.confirm='L';renderSheet();return}const l=findL(S.cur);
+    if(l&&l.rk){if(await saveL({...l,status:'cancelled',cancel:{by:'teacher',charge:false,reason:'прибрано з розкладу',at:today()}})){closeSheet();toast('Заняття прибрано з розкладу');render()}return}
+    if(l&&await drop('lessons',l.id)){closeSheet();toast('Заняття видалено');render()}},
+  saveL:async()=>{const f=S.form,sid=fv('lf-stu'),d=fv('lf-date');if(!sid||!d){toast('Оберіть учня і дату');return}
+    const o={...f,studentId:sid,date:d,time:fv('lf-time'),dur:num(fv('lf-dur'))||60,price:num(fv('lf-price')),paid:!!f.paid,status:f.status||'planned'};if(!o.id)o.id=uid();
+    if(await saveL(o)){closeSheet();toast('Заняття збережено');if(S.view==='cal')S.sel=d;render()}},
+  report:b=>{S.cur=b.dataset.id;S.form=null;openSheet('report')},
+  saveR:async()=>{const l=findL(S.cur);if(!l)return;const r=document.querySelector('input[name=rp]:checked'),wantPaid=r?r.value==='1':l.paid;
+    const usePk=wantPaid&&!l.paid&&!l.pack&&!!activePack(l.studentId);
+    const o={...l,paid:usePk?false:wantPaid,status:'done',cancel:null,report:{covered:fv('r-cov').trim(),work:fv('r-work').trim(),notes:fv('r-notes').trim(),at:Date.now()}};
+    if(await saveL(o,{pack:usePk})){closeSheet();toast('Звіт збережено');render()}},
+  salGot:async b=>{const k=b.dataset.k,ym=b.dataset.ym,c='s'+k+ym;if(S.confirm!==c){S.confirm=c;render();return}S.confirm=null;
+    const x=salaries().find(y=>y.k===k&&y.ym===ym);if(!x)return;let n=0;for(const l of x.un)if(await saveL({...l,paid:true}))n++;toast('Зарплату за '+ymName(ym)+' позначено: '+n+' '+pl(n,'заняття','заняття','занять'));render()},
+  markPaid:async b=>{const l=findL(b.dataset.id);if(l&&await saveL({...l,paid:true})){toast('Позначено як оплачене');render()}},
+  fp:b=>{S.fp=b.dataset.v;render()},
+  fnav:b=>{S.fref=shift(S.fref,S.fp,+b.dataset.n);render()},
+  rym:b=>{S.rym=shiftYM(S.rym,+b.dataset.n);render()},
+  expFin:()=>{const [a,b]=finRange(),ls=S.lessons.filter(l=>l.date>=a&&l.date<=b).sort(byDT);
+    saveFile('finansy-'+a+'_'+b+'.csv',csv([['Дата','Час','Учень','Категорія','Статус','Оплата','Сума учня','Мій дохід'],...ls.map(l=>{const w=who(l);return [l.date,l.time||'',w.name,(CATS[w.cat]||CATS.brown).n,ST_NAME[l.status]||l.status,l.pack?'абонемент':l.paid?'оплачено':owe(l)?(isSch(l)?'у зарплату':'не оплачено'):'',num(l.price),counts(l)?Math.round(earn(l)*100)/100:0]})]))},
+  expRep:()=>saveFile('zvity-'+S.rym+'.csv',csv([['Дата','Час','Учень','Оплата','Що пройдено','Над чим попрацювати','Нотатки'],...repList().reverse().map(l=>[l.date,l.time||'',who(l).name,l.paid?'оплачено':'не оплачено',l.report.covered,l.report.work,l.report.notes])])),
+  itab:b=>{S.itab=b.dataset.v;S.iq='';render()},
+  tfil:b=>{S.tfil=b.dataset.v;render()},
+  isort:b=>{S.isort=b.dataset.v;render()},
+  icat:b=>{S.icat=b.dataset.v;render()},
+  newI:()=>{S.form={kind:S.itab==='ideas'?'idea':'task',text:'',notes:'',due:S.tfil==='today'?today():'',time:'',prio:'mid',remind:true,cat:CATS[S.icat]||S.icat==='all'||S.icat==='done'?'':S.icat};S.confirm=null;openSheet('iform')},
+  editI:b=>{const i=S.ideas.find(x=>x.id===b.dataset.id);if(!i)return;S.form={...i,kind:kindOf(i),due:dueOf(i)};S.confirm=null;openSheet('iform')},
+  ikind:b=>{syncI();S.form.kind=b.dataset.v;renderSheet()},
+  iprio:b=>{syncI();S.form.prio=b.dataset.v;renderSheet()},
+  irem:b=>{syncI();S.form.remind=b.dataset.v==='1';renderSheet()},
+  saveI:async()=>{syncI();const f=S.form;if(!f.text.trim()){toast('Напишіть текст');return}
+    const o={id:f.id||uid(),kind:f.kind,text:f.text.trim(),notes:(f.notes||'').trim(),done:!!f.done,created:f.created||Date.now()};
+    if(f.kind==='task')Object.assign(o,{due:f.due||'',time:f.time||'',prio:f.prio||'mid',remind:!!f.remind});else o.cat=f.cat||'';
+    if(await put('ideas',o)){closeSheet();toast(f.id?'Збережено':f.kind==='task'?'Завдання додано':'Ідею додано');render()}},
+  delI:async()=>{if(S.confirm!=='I'){S.confirm='I';renderSheet();return}if(await drop('ideas',S.form.id)){closeSheet();toast('Видалено');render()}},
+  itog:async b=>{const i=S.ideas.find(x=>x.id===b.dataset.id);if(!i)return;if(S.sh==='iform')closeSheet();if(await put('ideas',{...i,done:!i.done,doneAt:i.done?null:Date.now()}))toast(i.done?'Повернуто в роботу':kindOf(i)==='task'?'Виконано':'Реалізовано')},
+  cats:()=>{S.confirm=null;openSheet('cats')},
+  addCat:async()=>{const n=fv('nc').trim();if(!n)return;if(icats().includes(n)){toast('Така категорія вже є');return}
+    if(await put('settings',{...S.settings,id:'main',icats:[...icats(),n]})){S.settings.icats=[...icats(),n];renderSheet();render()}},
+  delCat:async b=>{const i=+b.dataset.i,k='c'+i;if(S.confirm!==k){S.confirm=k;renderSheet();return}S.confirm=null;const n=icats().filter((_,j)=>j!==i);
+    if(await put('settings',{...S.settings,id:'main',icats:n})){S.settings.icats=n;if(!n.includes(S.icat))S.icat='all';renderSheet();render()}},
+  setcur:async b=>{if(await put('settings',{...S.settings,id:'main',cur:b.dataset.v})){S.settings.cur=b.dataset.v;renderSheet();render()}},
+  saveRules:async()=>{const r={};const pd={};for(const k in CATS){const v=fv('rule-'+k).trim();r[k]=v===''?100:Math.max(0,Math.min(100,num(v)));const d=fv('pd-'+k).trim();pd[k]=d===''?0:Math.max(1,Math.min(31,Math.round(num(d))))}
+    if(await put('settings',{...S.settings,id:'main',rules:r,paydays:pd})){S.settings.rules=r;S.settings.paydays=pd;toast('Правила збережено');render()}},
+  backup:()=>saveFile('teachers-space-'+today()+'.json',JSON.stringify({app:'teachers-space',exported:new Date().toISOString(),students:S.students,lessons:S.lessons,packs:S.packs,ideas:S.ideas,settings:S.settings},null,2)),
+  imp:()=>$('#f-imp').click(),
+  authMode:b=>{S.auth={email:fv('au-email').trim()||(S.auth&&S.auth.email)||'',mode:b.dataset.m};render()},
+  login:async()=>{const email=fv('au-email').trim(),password=fv('au-pass');S.auth={...S.auth,email,err:'',ok:'',busy:true};render();
+    const {data,error}=await SB.auth.signInWithPassword({email,password});if(error){S.auth={...S.auth,busy:false,err:error.message==='Invalid login credentials'?'Неправильний email або пароль':error.message};render();return}startUser(data.user)},
+  signup:async()=>{const email=fv('au-email').trim(),password=fv('au-pass');S.auth={...S.auth,email,err:'',ok:'',busy:true,mode:'signup'};render();
+    const {data,error}=await SB.auth.signUp({email,password,options:{emailRedirectTo:location.origin+location.pathname}});if(error){S.auth={...S.auth,busy:false,err:error.message};render();return}
+    if(data.session)startUser(data.user);else{S.auth={email,mode:'login',ok:'Перевірте пошту й підтвердьте email, потім увійдіть.'};render()}},
+  reset:async()=>{const email=fv('au-email').trim();if(!email){S.auth={...S.auth,err:'Вкажіть email'};render();return}S.auth={...S.auth,email,err:'',busy:true};render();
+    const {error}=await SB.auth.resetPasswordForEmail(email,{redirectTo:location.origin+location.pathname});
+    S.auth=error?{...S.auth,busy:false,err:error.message}:{email,mode:'login',ok:'Готово! Перевірте пошту й відкрийте посилання з листа на цьому пристрої.'};render()},
+  newpass:async()=>{const password=fv('au-pass');S.auth={...S.auth,err:'',busy:true};render();const {data,error}=await SB.auth.updateUser({password});
+    if(error){S.auth={...S.auth,busy:false,err:error.message};render();return}history.replaceState(null,'',location.pathname);startUser(data.user)},
+  logout:async()=>{await SB.auth.signOut();location.reload()}
+};
+document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b)return;const f=A[b.dataset.act];if(f){if(b.tagName==='BUTTON')e.preventDefault();f(b,e)}});
+document.addEventListener('input',e=>{if(e.target.id==='q'){S.q=e.target.value;$('#slist').innerHTML=sList()}if(e.target.id==='iq'){S.iq=e.target.value;$('#ilist').innerHTML=iList()}});
+document.addEventListener('change',e=>{const t=e.target;
+  if(t.id==='lf-stu'){const s=stu(t.value);if(s){$('#lf-dur').value=s.dur||60;$('#lf-price').value=s.price??''}}
+  if(/^lf-(stu|date|time)$/.test(t.id)&&$('#lf-alt'))$('#lf-alt').textContent=lfAlt(fv('lf-stu'),fv('lf-date'),fv('lf-time'));
+  if(S.sh==='sform'&&(t.id==='sf-tz'||/^sl-/.test(t.id))){syncS();renderSheet()}
+  if(t.id==='rstu'){S.rstu=t.value;t.blur();render()}
+  if(t.id==='f1'||t.id==='f2'){S[t.id]=t.value;t.blur();render()}
+  if(t.id==='f-imp'&&t.files[0]){const r=new FileReader();r.onload=async()=>{try{const d=JSON.parse(r.result);if(d.app!=='teachers-space')throw 0;let n=0;
+    for(const c of ['students','lessons','packs','ideas'])for(const o of d[c]||[])if(o&&o.id&&await put(c,o))n++;
+    if(d.settings)await put('settings',{...d.settings,id:'main'});toast('Відновлено записів: '+n)}catch(x){toast('Це не файл копії teacher\'s space')}t.value=''};r.readAsText(t.files[0])}
+});
+document.addEventListener('focusout',()=>setTimeout(()=>{const a=document.activeElement;if(!(a&&a.closest&&a.closest('#view')&&/INPUT|TEXTAREA|SELECT/.test(a.tagName))&&S.pending){S.pending=false;render()}},50));
+setInterval(()=>{if(S.view==='cal'||S.view==='home')refresh()},60000);
+
+/* ---------- boot ---------- */
+let wired=false;
+function wire(){if(wired)return;wired=true;const got={};const upd=k=>{got[k]=1;if(got.s&&got.l)S.ready=true;refresh()};
+  store.sub('students',a=>{S.students=a;upd('s')});store.sub('lessons',a=>{S.lessons=a;upd('l')});
+  store.sub('packs',a=>{S.packs=a;refresh()});store.sub('ideas',a=>{S.ideas=a;refresh()});
+  store.sub('settings',a=>{S.settings=a.find(x=>x.id==='main')||{};refresh()})}
+async function startUser(user){UID=user.id;S.email=user.email;S.mode='cloud';store=supa;S.auth=null;S.view='home';S.ready=false;wire();render();
+  try{await supa.load();S.ready=true;render();supa.live()}catch(e){S.ready=true;S.note='Немає доступу до даних ('+(e.message||e.code||'error')+')';render()}}
+(async()=>{
+  if(!SB_ON){store=local;S.mode='local';wire();return}
+  SB=window.supabase.createClient(CFG.url,CFG.key,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
+  const recovery=/type=recovery/.test(location.hash);const {data}=await SB.auth.getSession();
+  if(recovery&&data&&data.session){S.view='auth';S.auth={mode:'newpass'};render()}
+  else if(data&&data.session)startUser(data.session.user);
+  else{const err=/error_description=([^&]+)/.exec(location.hash);S.view='auth';S.auth=err?{err:decodeURIComponent(err[1].replace(/\+/g,' '))}:{};render()}
+})();
+}
+</script>
+
+</body>
+</html>
