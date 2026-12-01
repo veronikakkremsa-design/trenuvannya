@@ -859,7 +859,7 @@ const A={
   start:()=>{
     const s=S.sess.find(x=>x.id===S.detail);if(!s)return;
     const edit=s.status==='done'&&s.results;
-    const items=edit?s.results.map(r=>({name:r.name,nameRu:r.nameRu||'',ss:(exMeta(r.name)||{}).ss||'',uni:!!r.uni,plan:r.plan||'',sets:r.sets.map(x=>({reps:x.reps,repsL:x.repsL??'',repsR:x.repsR??'',weight:x.weight||'',done:true}))}))
+    const items=edit?s.results.map(r=>({name:r.name,nameRu:r.nameRu||'',ss:(exMeta(r.name)||{}).ss||'',uni:!!(r.uni||(exMeta(r.name)||{}).uni),plan:r.plan||'',sets:r.sets.map(x=>({reps:x.reps,repsL:x.repsL??x.reps,repsR:x.repsR??x.reps,weight:x.weight||'',done:true}))}))
       :planEx(s).map(e=>{const last=lastSet(e.name||''),n=Math.max(1,+e.sets||3);
         const rp=String(e.reps||'').replace(/\D.*$/,'');return {name:e.name,nameRu:e.nameRu||'',ss:e.ss||'',uni:!!e.uni,plan:`план ${n}×${e.reps||'–'}${num(e.weight)?' · '+e.weight+' кг':''}`,sets:Array.from({length:n},()=>({reps:rp,repsL:rp,repsR:rp,weight:last&&last.weight?last.weight:(e.weight||''),done:false}))}});
     S.run={sid:s.id,items,note:s.note||'',t0:Date.now(),edit:!!edit};
