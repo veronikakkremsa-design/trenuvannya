@@ -1,6 +1,6 @@
-// Supabase project settings (Project Settings → API). The anon/publishable key is meant to be public;
-// access to data is protected by Row Level Security in the database.
+// Supabase project settings. The publishable key is meant to be public;
+// data is protected by Row Level Security in the database (see supabase-setup.sql).
 window.WT_CONFIG = {
-  url: 'YOUR_SUPABASE_URL',
-  key: 'YOUR_SUPABASE_ANON_KEY'
+  url: 'https://aupzvtzzuxzpzajcpjng.supabase.co',
+  key: 'sb_publishable_iMx6jEWZn4mFIYisB2aR5w_YiMJZ7RQ'
 };
