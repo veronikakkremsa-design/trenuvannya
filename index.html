@@ -662,7 +662,7 @@ function wBlock(){
 function vProfile(){
   const p=P(),src=imgSrc(p.photo);
   const menu=[['goals',TARGET,'Мої цілі','Плани та бажані результати'],['body',TAPE,'Параметри тіла','Додавання ваги та замірів'],['photos',CAM,'Фото прогресу','Додавання та зберігання фото'],['settings',GEAR,'Налаштування','Одиниці, приватність, резервна копія']];
-  return top('Мій профіль')+`
+  return `
   <div class="phead"><button class="avatar" data-act="avatar" aria-label="Змінити фото профілю">${src?`<img src="${esc(src)}" alt="">`:PERSON}<span class="pen">${PEN}</span></button>
   <div><div class="pname">${esc(p.name||'Мій фітнес-профіль')}</div><button class="link" data-act="pedit">${S.pedit?'Скасувати':'Редагувати профіль ›'}</button></div></div>
   ${S.pedit?`<div class="box" style="padding-block:2px 16px"><label for="pf-name">Імʼя</label><input id="pf-name" value="${esc(p.name)}" placeholder="Мій фітнес-профіль">
