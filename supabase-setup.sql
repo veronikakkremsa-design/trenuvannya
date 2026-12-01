@@ -18,6 +18,9 @@ create policy "own docs" on public.docs
   using (user_id = auth.uid())
   with check (user_id = auth.uid());
 
+-- API access for signed-in users (RLS above still limits them to their own rows).
+grant select, insert, update, delete on public.docs to authenticated;
+
 -- 3) Live sync between phone and computer.
 do $$ begin
   alter publication supabase_realtime add table public.docs;
