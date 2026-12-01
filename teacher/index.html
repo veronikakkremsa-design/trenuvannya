@@ -5,13 +5,14 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="teacher's space">
-<meta name="theme-color" content="#f2f2f7" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#171313">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <title>teacher's space</title>
 <style>
 /* VOICE everyday, personal phone app for a tutor
@@ -262,6 +263,169 @@ h3{font-size:17px;margin:24px 2px 10px}
 .okmsg{color:var(--ok);font-size:14px;margin:12px 0 0}
 .lnk{display:block;width:100%;text-align:center;color:var(--mut);font-weight:600;padding:12px 0 2px}
 .hint{font-size:13px;color:var(--mut);margin:6px 2px 0}
+/* ================= LUXURY EDITORIAL THEME =================
+   VOICE everyday personal tool, fashion-editorial mood
+   IDEA luxury packaging: zebra-fur ground, frosted ivory cards, embossed burgundy leather for accents
+   COLOUR Deep Black #171313 · Warm Ivory #F3E3D8 · Embossed Burgundy #4A1117 · Soft Peach #D9B9A9 · Dusty Rose #D99BB6 · Caramel #C99B70
+   TYPE Manrope for everything, tabular figures for money and time
+   LAYOUT one phone column (max 640px), bottom navigation, cards 14–18px radius */
+:root,:root[data-theme=dark],:root[data-theme=light]{color-scheme:light;--bg:#171313;--card:rgba(243,227,216,.88);--card2:rgba(243,227,216,.96);--ink:#171313;--mut:#6f5b55;--line:rgba(74,17,23,.13);--field:rgba(255,255,255,.62);--acc:#4A1117;--acc-ink:#F3E3D8;--ok:#2e7448;--bad:#b3261e;--warn:#94570a;--now:#c0263a;--burg:#4A1117;--ivory:#F3E3D8;--peach:#D9B9A9;--rose:#D99BB6;--caramel:#C99B70;--gold-bg:#F3E3D8;--gold-ink:#171313;--lilac-bg:#F3E3D8;--lilac-ink:#171313;--rose-bg:#F3E3D8;--rose-ink:#171313;--sand-bg:#F3E3D8;--sand-ink:#171313;--shadow:0 12px 30px -12px rgba(8,5,5,.65)}
+html{background:#171313}
+html body{background:transparent}
+body{font-family:"Manrope",-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:var(--ink);font-feature-settings:"tnum" 1}
+body::before{content:"";position:fixed;inset:0;z-index:-2;background:#171313 url(img/zebra.jpg) center top/cover no-repeat}
+body::after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(120% 70% at 50% 0%,rgba(23,19,19,.35),transparent 60%),linear-gradient(180deg,rgba(23,19,19,.25),rgba(23,19,19,.05) 40%,rgba(23,19,19,.3))}
+.sbar{background:rgba(23,19,19,.55);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+#view{max-width:640px}
+h1{font-weight:800;letter-spacing:-.025em}
+h2,h3,b,strong{font-weight:700}
+/* text that sits directly on the zebra */
+#view>.head h1,#view>.head p,#view>h3,#view>.back,#view>.legend,#view>.note,#view>.hint,#view>p.mut{color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.9),0 0 18px rgba(0,0,0,.85),0 0 4px rgba(0,0,0,.9)}
+#view>.head p{opacity:1}
+#view>.legend span{color:#fff}
+#view>h3{font-size:20px;margin:26px 2px 10px}
+#view>.calbar h2{color:var(--ivory)}
+/* ---------- surfaces ---------- */
+.glass,.box,.fig,.ag,.rep,.task,.empty,.add,.tg,.mgrid,.donut-w,.bars,.ideas,.pack,.search input,.auth,.kpi,.srow,.debt-w{background:var(--card);-webkit-backdrop-filter:blur(18px) saturate(1.2);backdrop-filter:blur(18px) saturate(1.2);border:1px solid rgba(255,255,255,.55);box-shadow:var(--shadow),inset 0 1px 0 rgba(255,255,255,.7)}
+.box,.donut-w,.bars,.tg,.mgrid,.today,.rep,.pack{border-radius:16px}
+.fig,.ag,.task,.empty,.add,.ideas,.kpi,.search input{border-radius:14px}
+.dmk,.primary,.seg button.on,.tab.on,.chip.on,.ibtn.dark,.calbar,.md.sel,.secbar,.ychips .chip.on,.ihero,.attn{background:#4A1117 url(img/damask.jpg) center/150px;color:var(--ivory);border:1px solid rgba(0,0,0,.35);box-shadow:inset 0 1px 0 rgba(255,220,220,.18),inset 0 -3px 8px rgba(0,0,0,.35),0 10px 22px -10px rgba(0,0,0,.75);text-shadow:0 1px 1px rgba(0,0,0,.45)}
+.primary{border-radius:12px;color:var(--ivory)}
+.primary:active,.dmk:active,.fill:active{filter:brightness(1.15)}
+.ghost{background:var(--field);border:1px solid var(--line);border-radius:10px}
+#view>.ghost,#view>.inl .ghost{background:var(--card);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);box-shadow:var(--shadow)}
+.ibtn{border-radius:12px;background:var(--card);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border:1px solid rgba(255,255,255,.6);box-shadow:var(--shadow);color:var(--ink)}
+.calbar .ibtn{background:rgba(0,0,0,.18);border-color:rgba(255,255,255,.12);box-shadow:none;color:var(--ivory)}
+.calbar{border-radius:14px;padding:4px;margin:8px 0 10px}
+.calbar h2{color:var(--ivory)}
+.calbar small{color:rgba(243,227,216,.75)!important}
+.seg{background:var(--card);border-radius:12px;border:1px solid rgba(255,255,255,.55);box-shadow:var(--shadow);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
+.seg button{border-radius:9px;color:var(--ink);font-weight:600}
+.seg button.on{color:var(--ivory)}
+.sheet .seg{background:rgba(255,255,255,.5);box-shadow:none}
+.chip{border-radius:10px;background:var(--card);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);box-shadow:var(--shadow)}
+.pill{border-radius:7px}
+input,select,textarea{border-radius:10px;background:rgba(255,255,255,.7);border:1px solid rgba(74,17,23,.18)}
+.sheet input,.sheet select,.sheet textarea{background:rgba(255,255,255,.75)}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid var(--rose);outline-offset:2px}
+.mut{color:var(--mut)}
+/* ---------- navigation ---------- */
+.tabs{left:max(10px,env(safe-area-inset-left,0px));right:max(10px,env(safe-area-inset-right,0px));bottom:calc(8px + env(safe-area-inset-bottom,0px));max-width:640px;margin:0 auto;padding:6px;gap:4px;border-radius:16px;background:var(--card2);-webkit-backdrop-filter:blur(20px) saturate(1.2);backdrop-filter:blur(20px) saturate(1.2);border:1px solid rgba(255,255,255,.6);box-shadow:0 14px 34px -10px rgba(0,0,0,.75)}
+.tab{flex:1 1 0;border-radius:12px;color:var(--ink);padding:8px 0;font-size:11.5px}
+.tab.on{color:var(--ivory)}
+#view{padding-bottom:calc(112px + env(safe-area-inset-bottom,0px))}
+#toast{bottom:calc(96px + env(safe-area-inset-bottom,0px));border-radius:12px;background:#171313;color:var(--ivory)}
+/* ---------- sheet ---------- */
+.shbg{background:rgba(12,8,8,.55);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px)}
+.sheet{background:#F3E3D8;border-radius:18px 18px 0 0;max-width:640px}
+.sheet .box{background:rgba(255,255,255,.55);box-shadow:none;border:1px solid var(--line)}
+.close{background:rgba(74,17,23,.08);border-radius:10px;color:var(--ink)}
+/* ---------- categories in this palette ---------- */
+.c-gold{--c:#6a1a24;--bar:#5a1620;--bt:#F3E3D8;--cb:#F9E38C;--ci:#ad231c}
+.c-pink{--c:#c46d90;--bar:#b9617f;--bt:#fff;--cb:#E2B8E0;--ci:#7e1f3a}
+.c-brown{--c:#C99B70;--bar:#F7EBDD;--bt:#171313;--cb:#5c3420;--ci:#F8E48A}
+.srow{border-radius:12px;border:1px solid rgba(255,255,255,.35)}
+.srow.c-gold,.ev.c-gold,.hero.c-gold{background-image:url(img/damask.jpg);background-size:150px;background-color:#4A1117}
+.ev{border-radius:7px;box-shadow:0 4px 10px -4px rgba(0,0,0,.45)}
+.ag{border-left:5px solid var(--c)}
+.hero{border-radius:16px;box-shadow:var(--shadow)}
+.hero.dmk{color:var(--ivory)}
+/* ---------- home ---------- */
+.head p{line-height:1.5}
+.bell{position:relative}
+.bell i{position:absolute;top:9px;right:10px;width:8px;height:8px;border-radius:50%;background:#e0566f;box-shadow:0 0 0 2px var(--ivory)}
+.nowc{display:block;width:100%;text-align:left;border-radius:18px;padding:16px 18px;margin:0 0 10px}
+.nowc-h{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.nowc-h b{font-variant-numeric:tabular-nums;white-space:nowrap}
+.live{display:inline-flex;align-items:center;gap:6px;background:#efb9c9;color:#4A1117;font-weight:700;font-size:13px;padding:6px 11px;border-radius:8px}
+.live.soon{background:rgba(74,17,23,.08)}
+.live.off{background:#f1d79a;color:#4a3200}
+.nowc h2{font-size:clamp(20px,5.4vw,26px);margin:12px 0 10px;overflow-wrap:anywhere;letter-spacing:-.01em}
+.nowc-r{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:14px;align-items:end}
+.nowc-m{display:flex;justify-content:space-between;gap:10px;font-size:14px;font-weight:600;margin-bottom:8px;font-variant-numeric:tabular-nums}
+.prog{height:9px;border-radius:5px;background:rgba(74,17,23,.12);overflow:hidden}
+.prog i{display:block;height:100%;border-radius:5px;background:linear-gradient(90deg,#3a0c12,#6a1a24)}
+.prog.light{background:rgba(243,227,216,.18)}
+.prog.light i{background:var(--ivory)}
+.go{width:54px;height:54px;border-radius:12px;display:grid;place-items:center}
+.kpis{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-bottom:10px}
+.kpi{position:relative;overflow:hidden;display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-rows:auto auto;gap:10px 8px;text-align:left;padding:14px 16px;min-height:118px}
+.kpi::after{content:"";position:absolute;right:-10%;top:10%;width:70%;height:90%;background:radial-gradient(closest-side,rgba(229,140,170,.45),transparent);pointer-events:none}
+.kpi-i{grid-column:1;grid-row:1;color:var(--ink)}
+.kpi-t{grid-column:1/-1;grid-row:2;align-self:end;position:relative;z-index:1}
+.kpi-t b{display:block;font-size:17px}
+.kpi-t small{display:block;color:var(--mut);font-size:13px;line-height:1.3}
+.kpi-v{grid-column:2;grid-row:1/3;align-self:center;font-size:clamp(22px,7vw,34px);font-weight:800;letter-spacing:-.02em;font-variant-numeric:tabular-nums;white-space:nowrap;position:relative;z-index:1}
+.kpi:has(.kpi-v:not(:empty)) .kpi-t{grid-column:1}
+.attn{border-radius:18px;padding:16px 16px 14px;margin:0 0 10px}
+.attn-h{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:4px}
+.attn-h h2{font-size:21px;color:var(--ivory)}
+.cnt{background:var(--ivory);color:#4A1117;font-weight:700;font-size:13px;padding:6px 10px;border-radius:8px;text-shadow:none;white-space:nowrap}
+.attn .att{border-color:rgba(243,227,216,.14);color:var(--ivory)}
+.attn .att b{color:var(--ivory)}
+.attn .att small{color:rgba(243,227,216,.75)!important}
+.attn .att>svg{color:rgba(243,227,216,.8)}
+.attn .att .ii{background:rgba(243,227,216,.14)!important;color:var(--ivory)!important;border-radius:10px}
+.attn .att .ii.badge{background:var(--cb)!important;color:var(--ci)!important}
+.attn .ring{border-color:var(--rose)}
+.attn-p{margin-top:10px;font-size:14px;color:rgba(243,227,216,.85)}
+.attn-p>div:first-child{display:flex;justify-content:space-between;margin-bottom:8px;font-weight:600}
+.today{padding:14px 16px 16px;margin-bottom:10px}
+.today-h{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin-bottom:4px}
+.today-h h2{font-size:22px}
+.today-h button{font-weight:700;font-size:14px}
+.trow{display:grid;grid-template-columns:5px 64px minmax(0,1fr) auto;gap:12px;align-items:center;width:100%;text-align:left;padding:12px 0;border-bottom:1px solid var(--line)}
+.trow:last-of-type{border-bottom:0}
+.trow .bar{align-self:stretch;border-radius:3px;background:var(--c)}
+.trow .tt b{display:block;font-size:19px;font-variant-numeric:tabular-nums}
+.trow .tt small,.trow .tn small{display:block;color:var(--mut);font-size:13px}
+.trow .tt{border-right:1px solid var(--line);padding-right:10px}
+.trow .tn b{display:block;font-size:16px;overflow-wrap:anywhere}
+.trow .tp{display:flex;flex-direction:column;align-items:flex-end;gap:4px}
+.trow.x{opacity:.5}
+.ideas{border-radius:14px}
+.ideas.glass{color:var(--ink)}
+/* ---------- reports ---------- */
+.secbar{display:flex;justify-content:space-between;align-items:center;width:100%;border-radius:12px;padding:13px 16px;margin:6px 0 10px;text-align:left}
+.secbar h2{font-size:19px;color:var(--ivory)}
+.rrow{display:grid;grid-template-columns:5px 58px minmax(0,1fr) auto;gap:12px;align-items:center;border-radius:14px;padding:12px 14px 12px 10px;margin-bottom:8px}
+.rrow .bar{align-self:stretch;border-radius:3px;background:var(--c)}
+.rrow .rd{border-right:1px solid var(--line);padding-right:8px;text-align:left}
+.rrow .rd b{display:block;font-size:22px;line-height:1}
+.rrow .rd small,.rrow .rn small{display:block;color:var(--mut);font-size:13px}
+.rrow .rn{text-align:left}
+.rrow .rn b{display:block;font-size:16px;overflow-wrap:anywhere}
+.fill{border-radius:9px;padding:9px 13px;font-weight:700;font-size:13px}
+.rmeta{display:flex;align-items:center;gap:10px;margin-top:8px;color:var(--mut);font-size:14px}
+.rname{font-size:22px;margin:10px 0 2px;overflow-wrap:anywhere}
+.qn{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:6px;background:#4A1117;color:var(--ivory);font-size:12px;margin-right:4px}
+.sheet label{color:var(--ink);font-weight:600}
+.rate{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
+.rate button{text-align:center;height:46px;border-radius:10px;border:1px solid var(--line);background:rgba(255,255,255,.6);font-weight:700;font-size:17px}
+.rate button.on{background:#4A1117 url(img/damask.jpg) center/150px;color:var(--ivory)}
+.stars{display:inline-flex;gap:3px}
+.stars i{width:9px;height:9px;transform:rotate(45deg);border-radius:2px;background:rgba(74,17,23,.18)}
+.stars i.on{background:#4A1117}
+.spark{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:4px;align-items:end;height:70px}
+.spark i{display:block;border-radius:4px 4px 2px 2px;background:linear-gradient(180deg,#D99BB6,#4A1117)}
+.ptabs button{font-size:14px}
+/* ---------- calendar ---------- */
+.tg-h{background:rgba(243,227,216,.96)}
+.md.sel b{color:var(--ivory)}
+.nowl{background:#4A1117}
+.nowl::before{background:#4A1117}
+.md.today b,.tg-h div.today b{color:#b3263c}
+/* ---------- ideas ---------- */
+.ihero{border-radius:16px}
+.ihero p,.ihero b{color:var(--ivory)}
+.ihero .ibtn{background:var(--ivory);color:#4A1117}
+.ring{border-color:#4A1117}
+.ring.on{background:#4A1117;color:var(--ivory)}
+.task.auto{background:var(--card)}
+/* ---------- finance ---------- */
+.bar .stk{background:repeating-linear-gradient(135deg,rgba(74,17,23,.12) 0 4px,transparent 4px 8px)}
+.tot{border-top-color:#4A1117}
+@media(prefers-reduced-motion:reduce){.prog i{transition:none}}
 </style>
 <script src="../supabase.js"></script>
 <script src="../config.js"></script>
@@ -270,6 +434,7 @@ h3{font-size:17px;margin:24px 2px 10px}
 <div class="sbar"></div>
 <main id="view"><p class="empty">Завантаження…</p></main>
 <nav class="tabs">
+  <button class="tab" data-act="tab" data-v="home"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/></svg>Головна</button>
   <button class="tab" data-act="tab" data-v="students"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.6-3.5 3.2-5.5 6.5-5.5s5.9 2 6.5 5.5"/><circle cx="17" cy="9" r="2.8"/><path d="M17 14.5c2.4 0 4 1.6 4.5 4.5"/></svg>Учні</button>
   <button class="tab" data-act="tab" data-v="cal"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Календар</button>
   <button class="tab" data-act="tab" data-v="fin"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7a2 2 0 012-2h11v4"/><rect x="3" y="7" width="18" height="13" rx="2.5"/><path d="M16 13.5h2"/></svg>Фінанси</button>
@@ -445,7 +610,7 @@ async function saveFile(name,data){try{const type=name.endsWith('.csv')?'text/cs
   const u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);toast('Файл збережено')}catch(e){toast('Не вдалося зберегти файл')}}
 
 /* ---------- views ---------- */
-function vHome(){
+function attItems(){
   const t=today(),tl=lessonsIn(t,t).filter(l=>l.status!=='cancelled'),nm=nowMin();
   const next=tl.find(l=>l.time&&mins(l.time)+num(l.dur)>nm&&l.status==='planned');
   const m1=t.slice(0,8)+'01',inc=S.lessons.filter(l=>l.date>=m1&&l.date<=t.slice(0,8)+'31'&&counts(l)).reduce((a,l)=>a+earn(l),0);
@@ -461,18 +626,41 @@ function vHome(){
     dSum?`<button class="att" data-act="debts"><span class="ii i-debt">${ic('<path d="M4 7a2 2 0 012-2h11v4"/><rect x="3" y="7" width="18" height="13" rx="2.5"/>',18)}</span><span><b>Борги: ${money(dSum)}</b><small>${debtors.length} ${pl(debtors.length,'учень має','учні мають','учнів мають')} неоплачені заняття</small></span>${CH}</button>`:'',
     ...low.map(x=>`<button class="att" data-act="openS" data-id="${esc(x.s.id)}"><span class="ii i-pack">${ic('<rect x="3" y="6" width="18" height="12" rx="2"/><path d="M8 6v12"/>',18)}</span><span><b>Абонемент: ${esc(x.s.name)}</b><small>${x.left?'Залишилось 1 заняття':'Заняття закінчились — запропонуйте новий'}</small></span>${CH}</button>`),
     ...due.slice(0,4).map(i=>`<div class="att"><button class="ring" data-act="itog" data-id="${esc(i.id)}" aria-label="Виконано" style="width:30px;height:30px">${TICK}</button><button data-act="editI" data-id="${esc(i.id)}"><b>${esc(i.text)}</b><small style="color:${dueOf(i)<t?'var(--bad)':'var(--mut)'}">${dueOf(i)<t?'Прострочено · '+nice(dueOf(i)):'Сьогодні'}${i.time?' о '+esc(i.time):''} · ${PR[i.prio||'mid'].toLowerCase()} пріоритет</small></button><span></span></div>`)].filter(Boolean);
-  return `<div class="head"><div><h1>teacher's space</h1><p>${niceW(t)}${tl.length?' · '+tl.length+' '+pl(tl.length,'заняття','заняття','занять'):' · занять немає'}<br>${clocks()}</p></div><button class="ibtn" data-act="settings" aria-label="Налаштування">${GEAR}</button></div>
-  ${nx}
-  <div class="tiles">
-    <button class="tile t-stu" data-act="tab" data-v="students"><div class="t-top">${ic('<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.6-3.5 3.2-5.5 6.5-5.5s5.9 2 6.5 5.5"/><circle cx="17" cy="9" r="2.8"/><path d="M17 14.5c2.4 0 4 1.6 4.5 4.5"/>',26)}<span class="big">${act}</span></div><div><b>учні</b><small>База учнів та їхні профілі</small></div></button>
-    <button class="tile t-cal" data-act="tab" data-v="cal"><div class="t-top">${ic('<rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4M8 14h.01M12 14h.01M16 14h.01M8 17.5h.01M12 17.5h.01"/>',26)}<span class="big">${tl.length||''}</span></div><div><b>календар</b><small>Заняття та розклад</small></div></button>
-    <button class="tile t-fin" data-act="tab" data-v="fin"><div class="t-top">${ic('<path d="M4 7a2 2 0 012-2h11v4"/><rect x="3" y="7" width="18" height="13" rx="2.5"/><path d="M16 13.5h2"/>',26)}</div><div><span class="big">${money(inc)}</span><b style="margin-top:8px">фінанси</b><small>Мій дохід за ${MN[D(t).getMonth()].toLowerCase()}</small></div></button>
-    <button class="tile t-rep" data-act="tab" data-v="reports"><div class="t-top">${ic('<rect x="5" y="4" width="14" height="17" rx="2.5"/><path d="M9 4V3h6v1M9 10h6M9 14h6M9 18h3"/>',26)}<span class="big">${wt||''}</span></div><div><b>звіти</b><small>Результати та аналітика</small></div></button>
+  return att;
+}
+function vHome(){
+  const t=today(),nm=nowMin(),tl=lessonsIn(t,t).filter(l=>l.status!=='cancelled');
+  const act=S.students.filter(s=>!s.archived).length,wt=waiting().length,att=attItems();
+  const m1=t.slice(0,8)+'01',inc=S.lessons.filter(l=>l.date>=m1&&l.date<=t.slice(0,8)+'31'&&counts(l)).reduce((a,l)=>a+earn(l),0);
+  const live=tl.filter(l=>l.time&&l.status!=='missed');
+  const cur=live.find(l=>mins(l.time)<=nm&&mins(l.time)+num(l.dur)>nm);
+  const next=live.find(l=>mins(l.time)>nm);
+  const ended=!cur?live.filter(l=>!l.report&&mins(l.time)+num(l.dur)<=nm&&nm-(mins(l.time)+num(l.dur))<120).pop():null;
+  const tToday=openTasks().filter(i=>dueOf(i)===t).length;
+  const heldToday=tl.filter(l=>l.time&&mins(l.time)+num(l.dur)<=nm&&l.status!=='missed'),repToday=heldToday.filter(l=>l.report).length;
+  const range=l=>esc(l.time)+' – '+hm(mins(l.time)+num(l.dur));
+  let hero='';
+  if(cur){const w=who(cur),done=nm-mins(cur.time),pc=Math.min(100,done/Math.max(num(cur.dur),1)*100);
+    hero=`<div class="nowc glass"><div class="nowc-h"><span class="live">● Зараз · Триває</span><b>${range(cur)}</b></div><h2>${esc(w.name)}</h2>
+    <div class="nowc-r"><div><div class="nowc-m"><span>${done} хв із ${esc(cur.dur)}</span><span>${money(cur.price)}</span></div><div class="prog"><i style="width:${pc}%"></i></div></div><button class="go dmk" data-act="lesson" data-id="${esc(cur.id)}" aria-label="Відкрити заняття">${CR}</button></div></div>`}
+  else if(ended){const w=who(ended);hero=`<div class="nowc glass"><div class="nowc-h"><span class="live off">Заняття завершилось</span><b>${range(ended)}</b></div><h2>${esc(w.name)}</h2>
+    <div class="nowc-r"><p class="mut" style="margin:0">Заповніть звіт, поки все свіже</p><button class="primary" style="margin:0;width:auto;padding:12px 18px" data-act="report" data-id="${esc(ended.id)}">Заповнити звіт</button></div></div>`}
+  else if(next){const w=who(next),d=mins(next.time)-nm;hero=`<button class="nowc glass" data-act="lesson" data-id="${esc(next.id)}"><div class="nowc-h"><span class="live soon">Далі · ${d<60?'через '+d+' хв':'о '+esc(next.time)}</span><b>${range(next)}</b></div><h2>${esc(w.name)}</h2><div class="nowc-m"><span>${altOf(next)?'в учня '+esc(altOf(next)):esc(next.dur)+' хв'}</span><span>${money(next.price)}</span></div></button>`}
+  const kpi=(v,ico,title,sub,val)=>`<button class="kpi glass" data-act="tab" data-v="${v}"><span class="kpi-i">${ic(ico,24)}</span><span class="kpi-t"><b>${title}</b><small>${sub}</small></span><span class="kpi-v">${val}</span></button>`;
+  return `<div class="head"><div><h1>teacher's space</h1><p>${niceW(t).replace(', ',', ')} · ${tl.length?tl.length+' '+pl(tl.length,'заняття','заняття','занять'):'занять немає'}<br>${clocks()}</p></div><div class="hb"><button class="ibtn bell" data-act="notif" aria-label="Сповіщення">${ic('<path d="M6 16V11a6 6 0 0112 0v5l2 2H4z"/><path d="M10 21h4"/>',22)}${att.length?'<i></i>':''}</button><button class="ibtn" data-act="settings" aria-label="Налаштування">${GEAR}</button></div></div>
+  ${hero}
+  <div class="kpis">
+    ${kpi('students','<circle cx="12" cy="8" r="4"/><path d="M4 21c.8-4 4-6 8-6s7.2 2 8 6"/>','Учні','Активні учні',act)}
+    ${kpi('cal','<rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/>','Заняття','Сьогодні в розкладі',tl.length)}
+    ${kpi('fin','<path d="M4 7a2 2 0 012-2h11v4"/><rect x="3" y="7" width="18" height="13" rx="2.5"/><path d="M16 13.5h2"/>','Фінанси','Дохід за '+MN[D(t).getMonth()].toLowerCase(),money(inc))}
+    ${kpi('reports','<path d="M5 20V12M10 20V6M15 20V9M20 20V14"/>','Звіти','Очікують заповнення',wt)}
   </div>
-  <button class="ideas ytile" data-act="tab" data-v="ideas">${BULB}<span><b>my ideas & tasks</b><small>${tToday?'Сьогодні '+tToday+' '+pl(tToday,'завдання','завдання','завдань'):'Особистий простір для ідей, завдань та нагадувань'}</small></span><span>${CH}</span></button>
-  ${att.length?`<h3>Потребує уваги</h3><div class="box">${att.join('')}</div>`:''}
-  <h3>Сьогодні</h3>${tl.length?tl.map(agRow).join(''):`<div class="empty">На сьогодні занять немає</div>`}
-  <button class="add" data-act="newL" data-d="${t}">${PLUS}Додати заняття</button>
+  ${att.length?`<section class="attn dmk"><div class="attn-h"><h2>Потребує уваги</h2><span class="cnt">${att.length} ${pl(att.length,'пункт','пункти','пунктів')}</span></div>${att.join('')}
+    ${heldToday.length?`<div class="attn-p"><div><span>Звіти за сьогодні</span><span>${repToday} / ${heldToday.length}</span></div><div class="prog light"><i style="width:${repToday/heldToday.length*100}%"></i></div></div>`:''}</section>`:''}
+  <section class="today glass"><div class="today-h"><h2>Сьогодні</h2><button data-act="tab" data-v="cal">Дивитись календар →</button></div>
+    ${tl.length?tl.map(l=>{const w=who(l);return `<button class="trow ${cc(w.cat)}${l.status==='cancelled'?' x':''}" data-act="lesson" data-id="${esc(l.id)}"><span class="bar"></span><span class="tt"><b>${esc(l.time||'—')}</b><small>${esc(l.dur)} хв</small></span><span class="tn"><b>${esc(w.name)}</b><small>${altOf(l)?esc(altOf(l))+' · ':''}${money(l.price)}</small></span><span class="tp">${stPill(l)}${payPill(l)}</span></button>`}).join(''):'<p class="mut" style="margin:6px 0 10px">На сьогодні занять немає</p>'}
+    <button class="ghost wide" data-act="newL" data-d="${t}">+ Додати заняття</button></section>
+  <button class="ideas glass" data-act="tab" data-v="ideas">${BULB}<span><b>my ideas & tasks</b><small>${tToday?'Сьогодні '+tToday+' '+pl(tToday,'завдання','завдання','завдань'):'Особистий простір для ідей, завдань та нагадувань'}</small></span><span>${CH}</span></button>
   ${S.note?`<p class="note">${esc(S.note)}</p>`:''}`;
 }
 const agRow=l=>{const w=who(l);return `<button class="ag ${cc(w.cat)}${l.status==='cancelled'?' x':''}" data-act="lesson" data-id="${esc(l.id)}"><span class="t">${esc(l.time||'—')}<small>${esc(l.dur)} хв</small></span><span><b>${esc(w.name)}</b><small>${altOf(l)?esc(altOf(l))+' · ':''}${money(l.price)}</small></span><span class="r">${stPill(l)}${payPill(l)}</span></button>`};
@@ -491,46 +679,61 @@ function sList(){
   if(!a.length)return S.fcat==='debt'?`<div class="empty">Боргів немає — усі заняття оплачені</div>`:S.students.length?`<div class="empty">Нікого не знайдено</div>`:`<div class="empty">Учнів ще немає.<br>Натисніть «+», щоб додати першого.</div>`;
   const tot=S.fcat==='debt'?`<p class="mut" style="margin:0 2px 10px">Разом борг: <b style="color:var(--bad)">${money(a.reduce((t,s)=>t+debtOf(s.id),0))}</b></p>`:'';
   return tot+a.map(s=>{const debt=debtOf(s.id),p=activePack(s.id);
-    return `<button class="srow ${cc(s.cat)}" data-act="openS" data-id="${esc(s.id)}"><span class="badge">${CI[s.cat]||CI.brown}</span><span><b>${esc(s.name)}</b><small>${esc(schedText(s))} · ${esc(s.dur||60)} хв${p?' · абонемент: '+packLeft(p):''}</small></span><span class="r"><b>${money(s.price)}</b>${debt?`<br><span class="pill p-bad">борг ${money(debt)}</span>`:''}</span></button>`}).join('');
+    return `<button class="srow ${cc(s.cat)}" data-act="openS" data-id="${esc(s.id)}"><span class="badge">${CI[s.cat]||CI.brown}</span><span><b>${esc(s.name)}</b><small>${(()=>{const n=lessonsIn(today(),addD(today(),14)).find(l=>l.studentId===s.id&&l.status==='planned'&&!isPast(l)),c=S.lessons.filter(l=>l.studentId===s.id&&l.status==='done').length;return (n?'далі '+nice(n.date)+(n.time?', '+esc(n.time):''):esc(schedText(s)))+' · '+c+' '+pl(c,'заняття','заняття','занять')})()}${p?' · абонемент: '+packLeft(p):''}</small></span><span class="r"><b>${money(s.price)}</b>${debt?`<br><span class="pill p-bad">борг ${money(debt)}</span>`:''}</span></button>`}).join('');
 }
 
 function vStudent(){
   const s=stu(S.stu);if(!s)return `<button class="back" data-act="tab" data-v="students">${CL}Учні</button><div class="empty">Учня не знайдено</div>`;
-  const all=S.lessons.filter(l=>l.studentId===s.id).sort(byDT).reverse();
-  const done=all.filter(l=>l.status==='done'),paid=all.filter(counts).reduce((t,l)=>t+num(l.price),0);
-  const debtL=all.filter(owe),debt=debtL.reduce((t,l)=>t+num(l.price),0),canc=all.filter(l=>l.status==='cancelled');
-  const t=today(),nx=lessonsIn(t,addD(t,30)).filter(l=>l.studentId===s.id&&l.status==='planned'&&!isPast(l))[0];
-  const [y,m]=S.sym.split('-').map(Number),reps=all.filter(l=>l.report&&l.date.startsWith(S.sym));
-  const packs=S.packs.filter(p=>p.studentId===s.id).sort((a,b)=>(b.date||'').localeCompare(a.date||''));
-  const hist=S.hist?all:all.slice(0,8);
-  return `<button class="back" data-act="tab" data-v="students">${CL}Учні</button>
-  <div class="hero ${cc(s.cat)}"><span class="badge">${CI[s.cat]||CI.brown}</span><h1>${esc(s.name)}</h1><p>${esc((CATS[s.cat]||CATS.brown).n)}${s.archived?' · в архіві':''}${s.goal?' · '+esc(s.goal):''}</p></div>
-  <div class="figs"><div class="fig"><b>${done.length}</b><span>проведено занять</span></div><div class="fig"><b>${money(paid)}</b><span>оплачено всього</span></div><div class="fig"><b style="color:${debt&&!school(s.cat)?'var(--bad)':'inherit'}">${money(debt)}</b><span>${school(s.cat)?'чекає в зарплату':'борг'}</span></div></div>
-  ${nx?`<h3>Наступне заняття</h3>${agRow(nx)}`:''}
-  <div class="box">
+  const tab=S.ptab||'over',all=S.lessons.filter(l=>l.studentId===s.id).sort(byDT).reverse();
+  const done=all.filter(l=>l.status==='done'),miss=all.filter(l=>l.status==='missed'),canc=all.filter(l=>l.status==='cancelled'),moved=all.filter(l=>l.moved);
+  const paid=all.filter(counts).reduce((t,l)=>t+num(l.price),0),debtL=all.filter(owe),debt=debtL.reduce((t,l)=>t+num(l.price),0);
+  const t=today(),up=lessonsIn(t,addD(t,30)).filter(l=>l.studentId===s.id&&l.status==='planned'&&!isPast(l)),nx=up[0];
+  const reps=all.filter(l=>l.report),rated=reps.filter(l=>l.report.rating),avg=rated.length?rated.reduce((a,l)=>a+num(l.report.rating),0)/rated.length:0;
+  const att=done.length+miss.length?Math.round(done.length/(done.length+miss.length)*100):null;
+  let body='';
+  if(tab==='over')body=`<div class="box">
+    ${s.goal?`<div class="row"><span>Ціль навчання</span><span class="v">${esc(s.goal)}</span></div>`:''}
+    <div class="row"><span>Категорія</span><span class="v">${esc((CATS[s.cat]||CATS.brown).n)}</span></div>
+    <div class="row"><span>Формат</span><span class="v">${s.sched==='fixed'?'фіксований графік':'гнучкий графік'} · ${esc(s.dur||60)} хв</span></div>
     <div class="row"><span>Графік (ваш час)</span><span class="v">${esc(schedText(s))}</span></div>
     <div class="row"><span>Часовий пояс</span><span class="v">${esc(zn(stz(s)))} · зараз ${nowIn(stz(s))}</span></div>
-    <div class="row"><span>Тривалість</span><span class="v">${esc(s.dur||60)} хв</span></div>
-    <div class="row"><span>Вартість заняття</span><span class="v">${money(s.price)}</span></div>
-    <div class="row"><span>Мій дохід за заняття</span><span class="v">${s.myRate!=null&&s.myRate!==''?money(s.myRate):money(num(s.price)*rule(s.cat)/100)+' ('+rule(s.cat)+'%)'}</span></div>
-    ${canc.length?`<div class="row"><span>Скасування</span><span class="v">${canc.length}: учень ${canc.filter(l=>l.cancel&&l.cancel.by==='student').length}, я ${canc.filter(l=>!l.cancel||l.cancel.by==='teacher').length}</span></div>`:''}
     ${s.interests?`<div class="row"><span>Інтереси</span><span class="v">${esc(s.interests)}</span></div>`:''}
-    ${s.notes?`<div class="row"><span>Нотатки</span><span class="v">${esc(s.notes)}</span></div>`:''}
-  </div>
-  <div class="inl"><button class="ghost" data-act="newL" data-s="${esc(s.id)}">+ Заняття</button>${school(s.cat)?'':'<button class="ghost" data-act="newPack">+ Абонемент</button>'}<button class="ghost" data-act="editS">Редагувати</button></div>
-  ${packs.length?`<h3>Абонементи</h3>${packs.map(p=>{const u=packUsed(p),n=num(p.count),left=n-u;return `<div class="pack ${cc(s.cat)}"><div class="pack-h"><b>${n} ${pl(n,'заняття','заняття','занять')} · ${money(p.price)}</b><span class="pill ${left<=0?'p-mut':left<=1?'p-warn':'p-ok'}">${left<=0?'використано':'залишилось '+left}</span></div>
-    <div class="track" style="grid-template-columns:repeat(${Math.min(n,30)},minmax(0,1fr))">${[...Array(Math.min(n,30))].map((_,i)=>`<i class="${i<u?'u':''}"></i>`).join('')}</div>
-    <small class="mut">Куплено ${p.date?nice(p.date):''} · ${money(num(p.price)/Math.max(n,1))} за заняття</small>
-    <button class="link danger" style="float:right;font-size:13px;font-weight:600" data-act="delPack" data-id="${esc(p.id)}">${S.confirm==='p'+p.id?'Точно видалити?':'Видалити'}</button></div>`}).join('')}`:''}
-  ${debtL.length?`<h3>${school(s.cat)?'У зарплату '+CATS[s.cat].n+' · до '+payday(s.cat)+' числа':'Не оплачено'} · ${money(debt)}</h3><div class="box">${debtL.map(l=>`<div class="tx ${cc(s.cat)}"><span class="dot"></span><button data-act="lesson" data-id="${esc(l.id)}" style="text-align:left"><b>${niceW(l.date)}</b><small>${l.status==='cancelled'?'платне скасування':l.status==='missed'?'пропуск':'проведено'} · ${money(l.price)}</small></button><button class="pill p-ok" style="padding:8px 12px;font-size:13px" data-act="markPaid" data-id="${esc(l.id)}">Оплачено</button></div>`).join('')}</div>`:''}
-  <h3>Історія навчання</h3>
-  ${all.length?`<div class="box">${hist.map(histRow).join('')}</div>${all.length>8?`<button class="ghost wide" data-act="hist">${S.hist?'Згорнути':'Показати всі ('+all.length+')'}</button>`:''}`:`<div class="empty">Занять ще не було</div>`}
-  <h3>Звіти за місяць</h3>
-  <div class="calbar"><button class="ibtn" data-act="sym" data-n="-1" aria-label="Попередній місяць">${CL}</button><h2>${MN[m-1]} ${y}</h2><button class="ibtn" data-act="sym" data-n="1" aria-label="Наступний місяць">${CR}</button></div>
-  ${reps.length?reps.map(repCard).join(''):`<div class="empty">За цей місяць звітів немає</div>`}`;
+    ${s.notes?`<div class="row"><span>Нотатки</span><span class="v">${esc(s.notes)}</span></div>`:''}</div>
+    ${nx?`<h3>Наступне заняття</h3>${agRow(nx)}`:''}
+    <div class="inl"><button class="ghost" data-act="newL" data-s="${esc(s.id)}">+ Заняття</button><button class="ghost" data-act="editS">Редагувати профіль</button></div>`;
+  if(tab==='less'){const hist=S.hist?all:all.slice(0,10);body=`<div class="figs"><div class="fig"><b>${done.length}</b><span>проведено</span></div><div class="fig"><b>${att==null?'—':att+'%'}</b><span>відвідуваність</span></div><div class="fig"><b>${miss.length+canc.length}</b><span>пропуски та скасування</span></div></div>
+    ${moved.length?`<p class="hint">Перенесень: ${moved.length}</p>`:''}
+    <h3>Майбутні заняття</h3>${up.length?'<div class="box">'+up.slice(0,5).map(histRow).join('')+'</div>':'<div class="empty">Немає запланованих занять на 30 днів</div>'}
+    <button class="ghost wide" data-act="newL" data-s="${esc(s.id)}">+ Додати заняття</button>
+    <h3>Історія уроків</h3>${all.length?`<div class="box">${hist.map(histRow).join('')}</div>${all.length>10?`<button class="ghost wide" data-act="hist">${S.hist?'Згорнути':'Показати всі ('+all.length+')'}</button>`:''}`:'<div class="empty">Занять ще не було</div>'}`}
+  if(tab==='prog'){const [y,m]=S.sym.split('-').map(Number),mr=reps.filter(l=>l.date.startsWith(S.sym));
+    const last=reps.slice(0,3).map(l=>l.report.work).filter(Boolean);
+    body=`<div class="figs"><div class="fig"><b>${reps.length}</b><span>звітів</span></div><div class="fig"><b>${avg?avg.toFixed(1):'—'}</b><span>середня оцінка</span></div><div class="fig"><b>${rated.length?STARS(Math.round(avg)):'—'}</b><span>динаміка</span></div></div>
+    ${rated.length>1?`<div class="box" style="padding:12px 16px"><div class="spark">${rated.slice(0,12).reverse().map(l=>`<i style="height:${num(l.report.rating)*20}%" title="${esc(nice(l.date))}"></i>`).join('')}</div><p class="hint" style="margin:6px 0 0">Оцінки останніх занять, від старших до нових</p></div>`:''}
+    ${last.length?`<h3>Над чим працюємо</h3><div class="box">${last.map(x=>`<div class="row"><span>${esc(x)}</span></div>`).join('')}</div>`:''}
+    <h3>Звіти за місяць</h3>
+    <div class="calbar"><button class="ibtn" data-act="sym" data-n="-1" aria-label="Попередній місяць">${CL}</button><h2>${MN[m-1]} ${y}</h2><button class="ibtn" data-act="sym" data-n="1" aria-label="Наступний місяць">${CR}</button></div>
+    ${mr.length?mr.map(repCard).join(''):'<div class="empty">За цей місяць звітів немає</div>'}`}
+  if(tab==='fin'){const packs=S.packs.filter(p=>p.studentId===s.id).sort((a,b)=>(b.date||'').localeCompare(a.date||''));
+    body=`<div class="figs"><div class="fig"><b>${money(s.price)}</b><span>вартість уроку</span></div><div class="fig"><b>${money(paid)}</b><span>оплачено всього</span></div><div class="fig"><b style="color:${debt&&!school(s.cat)?'var(--bad)':'inherit'}">${money(debt)}</b><span>${school(s.cat)?'чекає в зарплату':'борг'}</span></div></div>
+    <div class="box"><div class="row"><span>Мій дохід за заняття</span><span class="v">${money(num(s.price)*rule(s.cat)/100)} (${rule(s.cat)}%)</span></div>
+    ${school(s.cat)?`<div class="row"><span>Хто платить</span><span class="v">${CATS[s.cat].n}, до ${payday(s.cat)} числа наступного місяця</span></div>`:''}
+    <div class="row"><span>Проведено занять</span><span class="v">${done.length}</span></div></div>
+    <p class="hint">Нова вартість діє для майбутніх занять, минулі заняття зберігають свою суму.</p>
+    ${school(s.cat)?'':'<button class="ghost wide" data-act="newPack">+ Абонемент</button>'}
+    ${packs.length?`<h3>Абонементи</h3>${packs.map(p=>{const u=packUsed(p),n=num(p.count),left=n-u;return `<div class="pack ${cc(s.cat)}"><div class="pack-h"><b>${n} ${pl(n,'заняття','заняття','занять')} · ${money(p.price)}</b><span class="pill ${left<=0?'p-mut':left<=1?'p-warn':'p-ok'}">${left<=0?'використано':'залишилось '+left}</span></div>
+      <div class="track" style="grid-template-columns:repeat(${Math.min(n,30)},minmax(0,1fr))">${[...Array(Math.min(n,30))].map((_,i)=>`<i class="${i<u?'u':''}"></i>`).join('')}</div>
+      <small class="mut">Куплено ${p.date?nice(p.date):''} · ${money(num(p.price)/Math.max(n,1))} за заняття</small>
+      <button class="link danger" style="float:right;font-size:13px;font-weight:600" data-act="delPack" data-id="${esc(p.id)}">${S.confirm==='p'+p.id?'Точно видалити?':'Видалити'}</button></div>`}).join('')}`:''}
+    ${debtL.length?`<h3>${school(s.cat)?'У зарплату':'Не оплачено'} · ${money(debt)}</h3><div class="box">${debtL.map(l=>`<div class="tx ${cc(s.cat)}"><span class="dot"></span><button data-act="lesson" data-id="${esc(l.id)}" style="text-align:left"><b>${niceW(l.date)}</b><small>${l.status==='cancelled'?'платне скасування':l.status==='missed'?'пропуск':'проведено'} · ${money(l.price)}</small></button><button class="pill p-ok" style="padding:8px 12px;font-size:13px" data-act="markPaid" data-id="${esc(l.id)}">${school(s.cat)?'Отримано':'Оплачено'}</button></div>`).join('')}</div>`:''}`}
+  return `<button class="back" data-act="tab" data-v="students">${CL}Учні</button>
+  <div class="hero ${cc(s.cat)}"><span class="badge">${CI[s.cat]||CI.brown}</span><h1>${esc(s.name)}</h1><p>${esc((CATS[s.cat]||CATS.brown).n)}${s.archived?' · в архіві':''}${nx?' · далі '+nice(nx.date)+(nx.time?', '+esc(nx.time):''):''}${debt&&!school(s.cat)?' · борг '+money(debt):''}</p></div>
+  <div class="seg ptabs">${[['over','Огляд'],['less','Заняття'],['prog','Прогрес'],['fin','Фінанси']].map(([k,n])=>`<button class="${tab===k?'on':''}" data-act="ptab" data-v="${k}">${n}</button>`).join('')}</div>
+  ${body}`;
 }
-const repCard=l=>{const w=who(l),r=l.report||{};return `<div class="rep ${cc(w.cat)}"><div class="rep-h"><b><span class="dot"></span>${esc(w.name)}</b>${payPill(l)}</div><span class="mut" style="font-size:14px">${niceW(l.date)}${l.time?', '+esc(l.time):''}</span>
-  ${r.covered?`<p><em>Що пройдено</em>${esc(r.covered)}</p>`:''}${r.work?`<p><em>Над чим попрацювати</em>${esc(r.work)}</p>`:''}${r.notes?`<p><em>Нотатки</em>${esc(r.notes)}</p>`:''}
+const STARS=n=>'<span class="stars" aria-label="Оцінка '+n+' з 5">'+[1,2,3,4,5].map(i=>`<i class="${i<=n?'on':''}"></i>`).join('')+'</span>';
+const repCard=l=>{const w=who(l),r=l.report||{};const f=(t,v)=>v?`<p><em>${t}</em>${esc(v)}</p>`:'';return `<div class="rep ${cc(w.cat)}"><div class="rep-h"><b><span class="dot"></span>${esc(w.name)}</b>${r.rating?STARS(num(r.rating)):payPill(l)}</div><span class="mut" style="font-size:14px">${niceW(l.date)}${l.time?', '+esc(l.time):''} · ${esc(l.dur)} хв</span>
+  ${f('Що проходили',r.covered)}${f('Що вдалося засвоїти',r.learned)}${f('Над чим попрацювати',r.work)}${f('Домашнє завдання',r.hw)}${f('Нотатки',r.notes)}
   <button class="ghost wide" style="margin-top:10px" data-act="report" data-id="${esc(l.id)}">Редагувати звіт</button></div>`};
 
 /* calendar */
@@ -597,7 +800,7 @@ function vFin(){
   <div class="seg">${[['day','День'],['week','Тиждень'],['month','Місяць'],['custom','Період']].map(([k,n])=>`<button class="${S.fp===k?'on':''}" data-act="fp" data-v="${k}">${n}</button>`).join('')}</div>
   ${S.fp==='custom'?`<div class="inl"><div><label for="f1">З</label><input type="date" id="f1" value="${S.f1}"></div><div><label for="f2">По</label><input type="date" id="f2" value="${S.f2}"></div></div>`
   :`<div class="calbar"><button class="ibtn" data-act="fnav" data-n="-1" aria-label="Назад">${CL}</button><h2>${title}</h2><button class="ibtn" data-act="fnav" data-n="1" aria-label="Вперед">${CR}</button></div>`}
-  <div class="hero" style="background:var(--rose-bg);color:var(--rose-ink)"><p>Мій дохід${S.fp==='custom'?' · '+title:''}</p><h1 style="font-size:40px;margin:4px 0 0;font-variant-numeric:tabular-nums">${money(inc)}</h1>
+  <div class="hero dmk"><p>Мій дохід${S.fp==='custom'?' · '+title:''}</p><h1 style="font-size:40px;margin:4px 0 0;font-variant-numeric:tabular-nums">${money(inc)}</h1>
    ${Math.abs(gross-inc)>.01?`<p style="margin-top:6px">учні сплатили ${money(gross)}</p>`:''}${uSum?`<p style="margin-top:4px">ще очікується ${money(uSum)}${salP?' · з них у зарплату '+money(salP):''}</p>`:''}</div>
   <div class="figs"><div class="fig"><b>${done}</b><span>проведено занять</span></div><div class="fig"><b style="color:${unp.length?'var(--bad)':'inherit'}">${unp.length}</b><span>борги учнів</span></div><div class="fig"><b>${paid.length?money(inc/paid.length):'—'}</b><span>в середньому</span></div></div>
   <h3>Зарплата від шкіл</h3>
@@ -619,14 +822,20 @@ function vFin(){
 /* reports */
 function repList(){return S.lessons.filter(l=>l.report&&l.date.startsWith(S.rym)&&(S.rstu==='all'||l.studentId===S.rstu)).sort(byDT).reverse()}
 function vReports(){
-  const w=waiting(),[y,m]=S.rym.split('-').map(Number),reps=repList();
-  const opts=S.students.slice().sort((a,b)=>(a.name||'').localeCompare(b.name||'','uk'));
+  const w=waiting();
   return `<div class="head"><div><h1>звіти</h1><p>Після кожного заняття — короткий звіт</p></div>${HB}</div>
-  ${w.length?`<h3 style="margin-top:6px">Чекають звіту · ${w.length}</h3>${w.slice().reverse().map(l=>{const s=who(l);return `<button class="ag ${cc(s.cat)}" data-act="report" data-id="${esc(l.id)}"><span class="t">${D(l.date).getDate()}<small>${MG[D(l.date).getMonth()]}</small></span><span><b>${esc(s.name)}</b><small>${esc(l.time||'')} · ${esc(l.dur)} хв</small></span><span class="r"><span class="pill p-warn">заповнити</span></span></button>`}).join('')}`:`<div class="empty">Усі проведені заняття мають звіти</div>`}
-  <h3>Архів звітів</h3>
+  <div class="secbar dmk"><h2>Чекають звіту · ${w.length}</h2></div>
+  ${w.length?w.slice().reverse().map(l=>{const s=who(l);return `<div class="rrow glass ${cc(s.cat)}"><span class="bar"></span><button class="rd" data-act="lesson" data-id="${esc(l.id)}"><b>${D(l.date).getDate()}</b><small>${MG[D(l.date).getMonth()]}</small></button><button class="rn" data-act="lesson" data-id="${esc(l.id)}"><b>${esc(s.name)}</b><small>${esc(l.time||'')} · ${esc(l.dur)} хв${l.status==='missed'?' · пропуск':''}</small></button><button class="fill dmk" data-act="report" data-id="${esc(l.id)}">заповнити</button></div>`}).join(''):`<div class="empty">Усі проведені заняття мають звіти</div>`}
+  <button class="secbar dmk" data-act="tab" data-v="archive"><h2>Архів звітів</h2>${CR}</button>`;
+}
+function vArchive(){
+  const [y,m]=S.rym.split('-').map(Number),reps=repList();
+  const opts=S.students.slice().sort((a,b)=>(a.name||'').localeCompare(b.name||'','uk'));
+  const rated=reps.filter(l=>l.report.rating),avg=rated.length?rated.reduce((t,l)=>t+num(l.report.rating),0)/rated.length:0;
+  return `<button class="back" data-act="tab" data-v="reports">${CL}Звіти</button><div class="head"><div><h1>архів звітів</h1><p>${reps.length} ${pl(reps.length,'звіт','звіти','звітів')}${avg?' · середня оцінка '+avg.toFixed(1):''}</p></div>${HB}</div>
   <select id="rstu" aria-label="Учень"><option value="all">Усі учні</option>${opts.map(s=>`<option value="${esc(s.id)}"${S.rstu===s.id?' selected':''}>${esc(s.name)}</option>`).join('')}</select>
   <div class="calbar"><button class="ibtn" data-act="rym" data-n="-1" aria-label="Попередній місяць">${CL}</button><h2>${MN[m-1]} ${y}</h2><button class="ibtn" data-act="rym" data-n="1" aria-label="Наступний місяць">${CR}</button></div>
-  ${reps.length?`<p class="mut" style="margin:0 2px 10px">${reps.length} ${pl(reps.length,'звіт','звіти','звітів')}</p>`+reps.map(repCard).join('')+`<button class="ghost wide" data-act="expRep">Експорт звітів (CSV)</button>`:`<div class="empty">За цей місяць звітів немає</div>`}`;
+  ${reps.length?reps.map(repCard).join('')+`<button class="ghost wide" data-act="expRep">Експорт звітів (CSV)</button>`:`<div class="empty">За цей місяць звітів немає</div>`}`;
 }
 
 /* ideas & tasks */
@@ -684,6 +893,7 @@ function shMove(){
   <button class="primary" data-act="saveMove">Перенести</button>
   <button class="lnk" data-act="toCancel">Заняття не відбудеться — скасувати</button>`;
 }
+function shNotif(){const a=attItems();return `<div class="sheet-h"><h2>Сповіщення</h2>${X}</div>${a.length?`<div class="box">${a.join('')}</div>`:'<div class="empty">Усе зроблено — нових сповіщень немає</div>'}<p class="hint">Тут збираються звіти, борги, виплати шкіл, абонементи й завдання з дедлайном.</p>`}
 function shCancel(){
   const l=findL(S.cur),f=S.form;if(!l)return '';
   const hrs=Math.round((D(l.date).getTime()+mins(l.time)*60000-Date.now())/36e5);
@@ -696,6 +906,7 @@ function shCancel(){
   <button class="primary" data-act="saveCancel">Скасувати заняття</button>`;
 }
 const lfAlt=(sid,d,t)=>{const z=stz(stu(sid));if(!t||!d)return 'Час вказуйте свій ('+zn(myTz())+')';if(z===myTz())return 'Час: '+zn(myTz());const c=conv(d,t,myTz(),z);return `Ваш час (${zn(myTz())}). В учня: ${niceW(c.date)}, ${c.time} · ${zn(z)}`};
+const clash=o=>!o.time?[]:lessonsIn(o.date,o.date).filter(x=>x.id!==o.id&&(!o.rk||x.rk!==o.rk)&&x.status!=='cancelled'&&x.time&&mins(x.time)<mins(o.time)+num(o.dur)&&mins(o.time)<mins(x.time)+num(x.dur));
 function shLForm(){
   const f=S.form,opts=S.students.filter(s=>!s.archived||s.id===f.studentId).sort((a,b)=>(a.name||'').localeCompare(b.name||'','uk'));
   if(!opts.length)return `<div class="sheet-h"><h2>Нове заняття</h2>${X}</div><div class="empty">Спершу додайте учня</div><button class="primary" data-act="newS">Додати учня</button>`;
@@ -706,15 +917,23 @@ function shLForm(){
   <button class="primary" data-act="saveL">Зберегти</button>`;
 }
 function shReport(){
-  const l=findL(S.cur);if(!l)return '<p class="empty">Заняття не знайдено</p>';const w=who(l),r=l.report||{},pk=!l.paid&&!l.pack?activePack(l.studentId):null,p=l.paid||!!pk;
+  const l=findL(S.cur);if(!l)return '<p class="empty">Заняття не знайдено</p>';const w=who(l),r=l.report||{},f=S.form||{},v=k=>f[k]!=null?f[k]:(r[k]||'');
+  const pk=!l.paid&&!l.pack?activePack(l.studentId):null,p=f.rp!=null?f.rp==='1':(l.paid||!!pk),rt=num(v('rating'));
+  const q=(n,id,k,t,ph)=>`<label for="${id}"><b class="qn">${n}</b> ${t}</label><textarea id="${id}" placeholder="${ph}">${esc(v(k))}</textarea>`;
   return `<div class="sheet-h"><h2>Звіт про заняття</h2>${X}</div>
-  <label>Учень</label><div class="box" style="padding:12px 14px;margin:0"><b class="${cc(w.cat)}" style="display:flex;align-items:center;gap:8px"><span class="dot"></span>${esc(w.name)}</b><span class="mut" style="font-size:14px">${niceW(l.date)}${l.time?', '+esc(l.time):''} · ${money(l.price)}</span></div>
+  <div class="rmeta"><span class="pill ${l.report?'p-ok':'p-mut'}">${l.report?'Заповнено':'Чернетка'}</span><span>${nice(l.date)}${l.time?' · '+esc(l.time):''} · ${esc(l.dur)} хв</span></div>
+  <h2 class="rname">${esc(w.name)}</h2>
+  ${q(1,'r-cov','covered','Що проходили?','Тема та матеріали заняття…')}
+  ${q(2,'r-lrn','learned','Що вдалося засвоїти?','Результати та нові навички…')}
+  ${q(3,'r-work','work','Над чим потрібно попрацювати','Граматика, вимова, аудіювання…')}
+  ${q(4,'r-hw','hw','Домашнє завдання','Завдання на наступний урок…')}
+  <label><b class="qn">5</b> Оцінка заняття</label><div class="rate">${[1,2,3,4,5].map(n=>`<button class="${rt===n?'on':''}" data-act="rate" data-v="${n}" aria-label="Оцінка ${n}">${n}</button>`).join('')}</div>
+  ${q(6,'r-notes','notes','Особисті нотатки','Спостереження, що врахувати наступного разу…')}
   ${isSch(l)?`<label>Оплата</label><p class="hint" style="font-size:15px">Зарплата від ${CATS[w.cat].n} до ${payday(w.cat)} числа наступного місяця. Позначте отримання у «Фінансах».</p>`:`<label>Оплата</label><label class="radio"><input type="radio" name="rp" value="1"${p?' checked':''}>${pk?'Оплачено абонементом (залишилось '+packLeft(pk)+')':'Оплачено'}</label><label class="radio"><input type="radio" name="rp" value="0"${p?'':' checked'}>Не оплачено</label>`}
-  <label for="r-cov">Що пройдено</label><textarea id="r-cov" placeholder="Наприклад: Present Perfect, vocabulary, speaking…">${esc(r.covered)}</textarea>
-  <label for="r-work">Над чим потрібно попрацювати</label><textarea id="r-work" placeholder="Наприклад: граматика, вимова, аудіювання…">${esc(r.work)}</textarea>
-  <label for="r-notes">Додаткові нотатки</label><textarea id="r-notes" placeholder="Особисті спостереження…">${esc(r.notes)}</textarea>
-  <button class="primary" data-act="saveR">Зберегти звіт</button><p class="note" style="margin-top:10px">Заняття стане «проведеним», оновляться історія учня, фінанси та статистика</p>`;
+  <button class="primary" data-act="saveR">Зберегти звіт</button><p class="note" style="margin-top:10px">Звіт піде в архів, оновляться статистика учня, фінанси та головна</p>`;
 }
+function syncR(){const r=document.querySelector('input[name=rp]:checked');S.form={...(S.form||{}),covered:fv('r-cov'),learned:fv('r-lrn'),work:fv('r-work'),hw:fv('r-hw'),notes:fv('r-notes'),...(r?{rp:r.value}:{})}}
+
 const slotHint=(f,sl)=>{const z=f.tz||tz2();if(z===myTz()||!sl.t)return '';const v=slotMe({tz:z},{...sl,z:f.slz==='me'?'me':'stu'});return `<p class="hint">${f.slz==='me'?'В учня ('+esc(zn(z))+'): '+v.st:'У вас: '+v.me}</p>`};
 function shSForm(){
   const f=S.form;
@@ -776,7 +995,7 @@ function shSettings(){
   <button class="ghost wide" data-act="backup">Завантажити резервну копію</button><button class="ghost wide" data-act="imp">Відновити з копії (.json)</button>
   <h3>На iPhone</h3><p style="margin:0 2px" class="mut">Safari → «Поділитися» → «На початковий екран». Застосунок відкриватиметься як окрема іконка. Нагадування про заняття й завдання видно на головному екрані застосунку.</p>${S.mode==='cloud'?'<button class="ghost wide danger" data-act="logout">Вийти з акаунта</button>':''}`;
 }
-const SH={lesson:shLesson,move:shMove,cancel:shCancel,lform:shLForm,report:shReport,sform:shSForm,pack:shPack,iform:shIForm,cats:shCats,settings:shSettings};
+const SH={notif:shNotif,lesson:shLesson,move:shMove,cancel:shCancel,lform:shLForm,report:shReport,sform:shSForm,pack:shPack,iform:shIForm,cats:shCats,settings:shSettings};
 function openSheet(k){S.sh=k;renderSheet();$('#sheet').hidden=false;$('#sheetIn').scrollTop=0}
 function renderSheet(){if(!S.sh)return;const st=$('#sheetIn').scrollTop;$('#sheetIn').innerHTML=SH[S.sh]();$('#sheetIn').scrollTop=st}
 function closeSheet(){$('#sheet').hidden=true;S.sh=null;S.form=null;S.confirm=null}
@@ -796,8 +1015,8 @@ function vAuth(){
 }
 function render(){
   const v=S.view;document.querySelector('.tabs').hidden=v==='auth';if(v==='auth'){$('#view').innerHTML=vAuth();return}
-  document.querySelectorAll('.tab').forEach(b=>b.classList.toggle('on',b.dataset.v===v||(v==='student'&&b.dataset.v==='students')));
-  $('#view').innerHTML=!S.ready?'<p class="empty">Завантаження…</p>':({home:vHome,students:vStudents,student:vStudent,cal:vCal,fin:vFin,reports:vReports,ideas:vIdeas}[v]||vHome)();
+  document.querySelectorAll('.tab').forEach(b=>b.classList.toggle('on',b.dataset.v===v||(v==='student'&&b.dataset.v==='students')||(v==='ideas'&&b.dataset.v==='home')||(v==='archive'&&b.dataset.v==='reports')));
+  $('#view').innerHTML=!S.ready?'<p class="empty">Завантаження…</p>':({home:vHome,students:vStudents,student:vStudent,cal:vCal,fin:vFin,reports:vReports,archive:vArchive,ideas:vIdeas}[v]||vHome)();
 }
 function refresh(){const a=document.activeElement;if(a&&a.closest&&a.closest('#view')&&/INPUT|TEXTAREA|SELECT/.test(a.tagName)){S.pending=true;return}render();if(S.sh==='lesson')renderSheet()}
 function go(v){S.view=v;S.confirm=null;S.hist=false;render();window.scrollTo(0,0)}
@@ -819,7 +1038,7 @@ const A={
   hist:()=>{S.hist=!S.hist;render()},
   newS:()=>{S.form={name:'',goal:'',cat:'gold',sched:'flex',slots:[{d:1,t:'16:00'}],slz:'stu',tz:tz2(),dur:60,price:'',myRate:'',interests:'',notes:'',start:today()};S.confirm=null;openSheet('sform')},
   editS:()=>{const s=stu(S.stu);if(!s)return;S.form={...s,tz:stz(s),slz:(s.slots&&s.slots[0]&&s.slots[0].z)||'me',slots:(s.slots&&s.slots.length?s.slots:[{d:1,t:'16:00'}]).map(x=>({...x}))};S.confirm=null;openSheet('sform')},
-  openS:b=>{closeSheet();S.stu=b.dataset.id;S.sym=today().slice(0,7);go('student')},
+  openS:b=>{closeSheet();S.stu=b.dataset.id;S.ptab='over';S.sym=today().slice(0,7);go('student')},
   scat:b=>{syncS();S.form.cat=b.dataset.v;renderSheet()},
   ssched:b=>{syncS();S.form.sched=b.dataset.v;renderSheet()},
   slz:b=>{syncS();S.form.slz=b.dataset.v;renderSheet()},
@@ -850,6 +1069,7 @@ const A={
   mby:b=>{S.form.date=fv('mv-date');S.form.time=fv('mv-time');S.form.by=b.dataset.v;renderSheet()},
   saveMove:async()=>{const l=findL(S.cur),f=S.form;if(!l)return;const d=fv('mv-date'),t=fv('mv-time');if(!d){toast('Вкажіть дату');return}
     if(d===l.date&&t===(l.time||'')){toast('Виберіть інші дату або час');return}
+    const cf=clash({...l,date:d,time:t}),ck='m'+d+t;if(cf.length&&S.confirm!==ck){S.confirm=ck;const e=$('#mv-alt');if(e)e.innerHTML='<b style="color:var(--bad)">Цей час уже зайнятий: '+cf.map(x=>esc(who(x).name)+' '+esc(x.time)).join(', ')+'.</b> Натисніть «Перенести» ще раз, щоб усе одно перенести.';return}
     const moved={from:l.moved?l.moved.from:l.date,ft:l.moved?l.moved.ft:(l.time||''),by:f.by,at:today()};
     if(await saveL({...l,date:d,time:t,status:'planned',cancel:null,moved},{pack:true})){S.form=null;if(S.view==='cal')S.sel=d;openSheet('lesson');render();toast('Перенесено на '+nice(d)+(t?', '+t:''))}},
   toCancel:()=>{const l=findL(S.cur);if(!l)return;const st=D(l.date).getTime()+mins(l.time)*60000;S.form={by:S.form?S.form.by:'student',charge:(st-Date.now())<24*36e5,reason:''};openSheet('cancel')},
@@ -866,12 +1086,16 @@ const A={
     if(l&&await drop('lessons',l.id)){closeSheet();toast('Заняття видалено');render()}},
   saveL:async()=>{const f=S.form,sid=fv('lf-stu'),d=fv('lf-date');if(!sid||!d){toast('Оберіть учня і дату');return}
     const o={...f,studentId:sid,date:d,time:fv('lf-time'),dur:num(fv('lf-dur'))||60,price:num(fv('lf-price')),paid:!!f.paid,status:f.status||'planned'};if(!o.id)o.id=uid();
+    const cf=clash(o),ck='c'+o.date+o.time+o.dur;if(cf.length&&S.confirm!==ck){S.confirm=ck;const e=$('#lf-alt');if(e){e.innerHTML='<b style="color:var(--bad)">Цей час уже зайнятий: '+cf.map(x=>esc(who(x).name)+' '+esc(x.time)+'–'+hm(mins(x.time)+num(x.dur))).join(', ')+'.</b> Натисніть «Зберегти» ще раз, щоб усе одно додати.'}toast('Час перетинається з іншим заняттям');return}
     if(await saveL(o)){closeSheet();toast('Заняття збережено');if(S.view==='cal')S.sel=d;render()}},
   report:b=>{S.cur=b.dataset.id;S.form=null;openSheet('report')},
+  rate:b=>{syncR();S.form.rating=+b.dataset.v;renderSheet()},
+  notif:()=>openSheet('notif'),
+  ptab:b=>{S.ptab=b.dataset.v;render()},
   saveR:async()=>{const l=findL(S.cur);if(!l)return;const r=document.querySelector('input[name=rp]:checked'),wantPaid=r?r.value==='1':l.paid;
     const usePk=wantPaid&&!l.paid&&!l.pack&&!!activePack(l.studentId);
-    const o={...l,paid:usePk?false:wantPaid,status:'done',cancel:null,report:{covered:fv('r-cov').trim(),work:fv('r-work').trim(),notes:fv('r-notes').trim(),at:Date.now()}};
-    if(await saveL(o,{pack:usePk})){closeSheet();toast('Звіт збережено');render()}},
+    const o={...l,paid:usePk?false:wantPaid,status:'done',cancel:null,report:{covered:fv('r-cov').trim(),learned:fv('r-lrn').trim(),work:fv('r-work').trim(),hw:fv('r-hw').trim(),rating:num((S.form||{}).rating)||num((l.report||{}).rating)||'',notes:fv('r-notes').trim(),at:Date.now()}};
+    if(await saveL(o,{pack:usePk})){S.form=null;closeSheet();toast('Звіт збережено');render()}},
   salGot:async b=>{const k=b.dataset.k,ym=b.dataset.ym,c='s'+k+ym;if(S.confirm!==c){S.confirm=c;render();return}S.confirm=null;
     const x=salaries().find(y=>y.k===k&&y.ym===ym);if(!x)return;let n=0;for(const l of x.un)if(await saveL({...l,paid:true}))n++;toast('Зарплату за '+ymName(ym)+' позначено: '+n+' '+pl(n,'заняття','заняття','занять'));render()},
   markPaid:async b=>{const l=findL(b.dataset.id);if(l&&await saveL({...l,paid:true})){toast('Позначено як оплачене');render()}},
@@ -880,7 +1104,7 @@ const A={
   rym:b=>{S.rym=shiftYM(S.rym,+b.dataset.n);render()},
   expFin:()=>{const [a,b]=finRange(),ls=S.lessons.filter(l=>l.date>=a&&l.date<=b).sort(byDT);
     saveFile('finansy-'+a+'_'+b+'.csv',csv([['Дата','Час','Учень','Категорія','Статус','Оплата','Сума учня','Мій дохід'],...ls.map(l=>{const w=who(l);return [l.date,l.time||'',w.name,(CATS[w.cat]||CATS.brown).n,ST_NAME[l.status]||l.status,l.pack?'абонемент':l.paid?'оплачено':owe(l)?(isSch(l)?'у зарплату':'не оплачено'):'',num(l.price),counts(l)?Math.round(earn(l)*100)/100:0]})]))},
-  expRep:()=>saveFile('zvity-'+S.rym+'.csv',csv([['Дата','Час','Учень','Оплата','Що пройдено','Над чим попрацювати','Нотатки'],...repList().reverse().map(l=>[l.date,l.time||'',who(l).name,l.paid?'оплачено':'не оплачено',l.report.covered,l.report.work,l.report.notes])])),
+  expRep:()=>saveFile('zvity-'+S.rym+'.csv',csv([['Дата','Час','Учень','Оплата','Що проходили','Що засвоїли','Над чим попрацювати','Домашнє завдання','Оцінка','Нотатки'],...repList().reverse().map(l=>[l.date,l.time||'',who(l).name,l.paid?'оплачено':'не оплачено',l.report.covered,l.report.learned||'',l.report.work,l.report.hw||'',l.report.rating||'',l.report.notes])])),
   itab:b=>{S.itab=b.dataset.v;S.iq='';render()},
   tfil:b=>{S.tfil=b.dataset.v;render()},
   isort:b=>{S.isort=b.dataset.v;render()},
