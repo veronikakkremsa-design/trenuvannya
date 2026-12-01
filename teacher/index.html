@@ -425,9 +425,15 @@ async function saveL(l,opt={}){
   S.cur=o.id;return put('lessons',o);
 }
 const isPast=l=>l.date<today()||(l.date===today()&&mins(l.time)+num(l.dur)<=nowMin());
-const waiting=()=>lessonsIn(addD(today(),-45),today()).filter(l=>l.status==='planned'&&isPast(l));
+const waiting=()=>lessonsIn(addD(today(),-45),today()).filter(l=>!l.report&&(l.status==='done'||(l.status==='planned'&&isPast(l))));
+const autoSt=l=>isPast(l)?'done':'planned';
+/* a lesson nobody marked as missed or cancelled counts as held once its end time passes */
+let autoBusy=false;
+async function autoDone(){if(autoBusy||!S.ready)return;autoBusy=true;
+  try{const due=lessonsIn(addD(today(),-62),today()).filter(l=>l.status==='planned'&&isPast(l));
+    for(const l of due)await saveL({...l,status:'done'},{pack:true});S.packMsg=''}finally{autoBusy=false}}
 const payPill=l=>l.pack&&l.paid?'<span class="pill p-ok">абонемент</span>':counts(l)?'<span class="pill p-ok">оплачено</span>':owe(l)&&isSch(l)?'<span class="pill p-warn">у зарплату</span>':owe(l)?'<span class="pill p-bad">не оплачено</span>':'';
-const stPill=l=>l.status==='done'?'<span class="pill p-ok">проведено</span>':l.status==='cancelled'?`<span class="pill ${l.cancel&&l.cancel.charge?'p-warn':'p-mut'}">скасовано${l.cancel&&l.cancel.charge?' · платне':''}</span>`:l.status==='missed'?'<span class="pill p-warn">пропуск</span>':isPast(l)?'<span class="pill p-warn">чекає звіту</span>':l.moved?'<span class="pill p-mut">перенесено</span>':'';
+const stPill=l=>l.status==='done'?'<span class="pill p-ok">проведено</span>':l.status==='cancelled'?`<span class="pill ${l.cancel&&l.cancel.charge?'p-warn':'p-mut'}">скасовано${l.cancel&&l.cancel.charge?' · платне':''}</span>`:l.status==='missed'?'<span class="pill p-warn">пропуск</span>':isPast(l)?'<span class="pill p-ok">проведено</span>':l.moved?'<span class="pill p-mut">перенесено</span>':'';
 const nextWd=d=>{let x=today();while(wday(x)!==+d)x=addD(x,1);return x};
 const slotMe=(s,sl)=>{const z=sl.z==='stu'?stz(s):myTz(),d=nextWd(sl.d),m=conv(d,sl.t,z,myTz()),o=conv(d,sl.t,z,stz(s));return {me:WD[wday(m.date)-1]+' '+m.time,st:WD[wday(o.date)-1]+' '+o.time}};
 const schedText=s=>s.sched==='fixed'&&(s.slots||[]).length?s.slots.slice().sort((a,b)=>a.d-b.d).map(x=>{const v=slotMe(s,x);return v.me+(stz(s)!==myTz()?' ('+zn(stz(s))+' '+v.st.split(' ')[1]+')':'')}).join(', '):'гнучкий графік';
@@ -661,9 +667,9 @@ function shLesson(){
   ${l.status==='cancelled'&&c?`<div class="row"><span>Скасування</span><span class="v">${c.by==='student'?'скасував учень':'скасувала я'}${c.at?', '+nice(c.at):''} · ${c.charge?'платне':'безкоштовне'}${c.reason?'<br>'+esc(c.reason):''}</span></div>`:''}</div>
   <label>${isSch(l)?'Зарплата від '+CATS[w.cat].n+' · до '+payday(w.cat)+' числа наступного місяця':'Статус оплати'}</label><div class="seg"><button class="${l.paid?'on':''}" data-act="lpay" data-v="1">${isSch(l)?'Отримано':'Оплачено'}</button><button class="${l.paid?'':'on'}" data-act="lpay" data-v="0">${isSch(l)?'Очікується':'Не оплачено'}</button></div>
   ${owe(l)&&p?`<button class="ghost wide" data-act="usePack">Списати з абонемента (залишилось ${packLeft(p)})</button>`:''}
-  <label>Статус проведення</label><div class="seg">${['planned','done','missed'].map(k=>`<button class="${l.status===k&&!(k==='planned'&&l.moved)?'on':''}" data-act="lst" data-v="${k}" style="font-size:13px">${{planned:'План',done:'Проведено',missed:'Пропуск'}[k]}</button>`).join('')}<button class="${l.status==='planned'&&l.moved?'on':''}" data-act="resched" style="font-size:13px">Перенесено</button></div>
+  <label>Статус: <b style="color:var(--ink)">${l.status==='missed'?'пропуск':l.status==='cancelled'?'скасовано':(l.status==='done'||isPast(l))?'проведено':'заплановано'}</b>${l.status==='planned'||l.status==='done'?' · ставиться автоматично за часом':''}</label><div class="seg"><button class="${l.status==='missed'?'on':''}" data-act="lst" style="font-size:14px">Пропуск</button><button class="${l.moved&&l.status!=='missed'&&l.status!=='cancelled'?'on':''}" data-act="resched" style="font-size:14px">Перенесено</button></div>
   ${l.moved?`<p class="hint">Перенесено з ${niceW(l.moved.from)}${l.moved.ft?', '+esc(l.moved.ft):''} · ${l.moved.by==='student'?'попросив учень':'перенесла я'}${l.moved.at?' ('+nice(l.moved.at)+')':''}</p>`:''}
-  ${l.status==='cancelled'?`<p class="hint">Заняття скасоване. Щоб повернути його, натисніть «План» або «Перенесено».</p>`:''}
+  ${l.status==='cancelled'?`<button class="ghost wide" data-act="restore">Повернути заняття</button>`:''}${l.status==='missed'?'<p class="hint">Щоб зняти пропуск, натисніть «Пропуск» ще раз.</p>':''}
   ${l.report?`<div class="box" style="padding:10px 14px">${l.report.covered?`<p style="margin:4px 0"><span class="mut">Пройдено:</span> ${esc(l.report.covered)}</p>`:''}${l.report.work?`<p style="margin:4px 0"><span class="mut">Попрацювати:</span> ${esc(l.report.work)}</p>`:''}${l.report.notes?`<p style="margin:4px 0"><span class="mut">Нотатки:</span> ${esc(l.report.notes)}</p>`:''}</div>`:''}
   <button class="primary" data-act="report" data-id="${esc(l.id)}">${l.report?'Редагувати звіт':'Заповнити звіт'}</button>
   <div class="inl" style="margin-top:10px"><button class="ghost" data-act="editL">Змінити</button>${stu(l.studentId)?`<button class="ghost" data-act="openS" data-id="${esc(l.studentId)}">Профіль учня</button>`:''}</div>
@@ -847,9 +853,9 @@ const A={
     const moved={from:l.moved?l.moved.from:l.date,ft:l.moved?l.moved.ft:(l.time||''),by:f.by,at:today()};
     if(await saveL({...l,date:d,time:t,status:'planned',cancel:null,moved},{pack:true})){S.form=null;if(S.view==='cal')S.sel=d;openSheet('lesson');render();toast('Перенесено на '+nice(d)+(t?', '+t:''))}},
   toCancel:()=>{const l=findL(S.cur);if(!l)return;const st=D(l.date).getTime()+mins(l.time)*60000;S.form={by:S.form?S.form.by:'student',charge:(st-Date.now())<24*36e5,reason:''};openSheet('cancel')},
-  lst:async b=>{const l=findL(S.cur);if(!l)return;const v=b.dataset.v;
-    if(v==='cancelled'){const st=D(l.date).getTime()+mins(l.time)*60000;S.form={by:'student',charge:(st-Date.now())<24*36e5,reason:''};openSheet('cancel');return}
-    if(await saveL({...l,status:v,cancel:null},{pack:true})){renderSheet();toast('Статус: '+ST_NAME[v])}},
+  lst:async()=>{const l=findL(S.cur);if(!l)return;const v=l.status==='missed'?autoSt(l):'missed';
+    if(await saveL({...l,status:v,cancel:null},{pack:true})){renderSheet();toast(v==='missed'?'Позначено: пропуск':'Пропуск знято · '+ST_NAME[v])}},
+  restore:async()=>{const l=findL(S.cur);if(!l)return;const v=autoSt(l);if(await saveL({...l,status:v,cancel:null},{pack:true})){renderSheet();toast('Заняття повернуто · '+ST_NAME[v])}},
   cby:b=>{S.form.reason=fv('c-reason');S.form.by=b.dataset.v;renderSheet()},
   cch:b=>{S.form.reason=fv('c-reason');S.form.charge=b.dataset.v==='1';renderSheet()},
   saveCancel:async()=>{const l=findL(S.cur),f=S.form;if(!l)return;
@@ -927,7 +933,7 @@ document.addEventListener('change',e=>{const t=e.target;
     if(d.settings)await put('settings',{...d.settings,id:'main'});toast('Відновлено записів: '+n)}catch(x){toast('Це не файл копії teacher\'s space')}t.value=''};r.readAsText(t.files[0])}
 });
 document.addEventListener('focusout',()=>setTimeout(()=>{const a=document.activeElement;if(!(a&&a.closest&&a.closest('#view')&&/INPUT|TEXTAREA|SELECT/.test(a.tagName))&&S.pending){S.pending=false;render()}},50));
-setInterval(()=>{if(S.view==='cal'||S.view==='home')refresh()},60000);
+setInterval(()=>{autoDone();if(S.view==='cal'||S.view==='home')refresh()},60000);
 
 /* ---------- boot ---------- */
 let wired=false;
@@ -936,9 +942,9 @@ function wire(){if(wired)return;wired=true;const got={};const upd=k=>{got[k]=1;i
   store.sub('packs',a=>{S.packs=a;refresh()});store.sub('ideas',a=>{S.ideas=a;refresh()});
   store.sub('settings',a=>{S.settings=a.find(x=>x.id==='main')||{};refresh()})}
 async function startUser(user){UID=user.id;S.email=user.email;S.mode='cloud';store=supa;S.auth=null;S.view='home';S.ready=false;wire();render();
-  try{await supa.load();S.ready=true;render();supa.live()}catch(e){S.ready=true;S.note='Немає доступу до даних ('+(e.message||e.code||'error')+')';render()}}
+  try{await supa.load();S.ready=true;render();supa.live();autoDone()}catch(e){S.ready=true;S.note='Немає доступу до даних ('+(e.message||e.code||'error')+')';render()}}
 (async()=>{
-  if(!SB_ON){store=local;S.mode='local';wire();return}
+  if(!SB_ON){store=local;S.mode='local';wire();autoDone();return}
   SB=window.supabase.createClient(CFG.url,CFG.key,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
   const recovery=/type=recovery/.test(location.hash);const {data}=await SB.auth.getSession();
   if(recovery&&data&&data.session){S.view='auth';S.auth={mode:'newpass'};render()}
