@@ -437,6 +437,60 @@ html.showm .mny{filter:none}
 .tg-h{background:rgba(243,227,216,.7)}
 .sheet{background:rgba(243,227,216,.94);-webkit-backdrop-filter:blur(24px);backdrop-filter:blur(24px)}
 
+/* ================= ROSE GLASS THEME (replaces burgundy leather) =================
+   ivory-pink frosted cards · dark mocha glass for emphasis · rose glow for the active state */
+:root,:root[data-theme=dark],:root[data-theme=light]{--card:rgba(246,230,226,.58);--card2:rgba(246,230,226,.8);--ink:#231a1b;--mut:#6d5d5d;--line:rgba(60,40,40,.12);--mocha:rgba(58,40,40,.74);--rosea:#f1bfcb;--roseb:#e9a9b9;--shadow:0 10px 26px -14px rgba(0,0,0,.55)}
+h1{font-weight:600;letter-spacing:-.02em}
+.glass,.box,.fig,.ag,.rep,.task,.empty,.add,.tg,.mgrid,.donut-w,.bars,.ideas,.pack,.kpi,.today,.nowc,.rrow,.srow{border-radius:22px}
+.seg,.tabs{border-radius:22px}
+.chip,.ibtn{border-radius:16px}
+/* dark mocha glass: emphasis panels and main actions */
+.dmk,.primary,.ibtn.dark,.secbar,.attn,.fill,.hero.dmk,.ihero,.calbar{background:var(--mocha)!important;background-image:none!important;color:#f6e6e2!important;-webkit-backdrop-filter:blur(24px) saturate(1.1);backdrop-filter:blur(24px) saturate(1.1);border:1px solid rgba(255,255,255,.12)!important}
+.calbar{background:var(--card)!important;color:var(--ink)!important;border:1px solid rgba(255,255,255,.3)!important}
+.calbar h2,#view>.calbar h2{color:var(--ink)!important}
+.calbar small{color:var(--mut)!important}
+.calbar .ibtn{background:rgba(255,255,255,.35);color:var(--ink);border:0}
+.attn,.secbar,.hero.dmk{border-radius:22px}
+.primary{border-radius:16px}
+.go{width:54px;height:54px;border-radius:50%!important;background:#2e2222!important;color:#f6e6e2}
+.fill{border-radius:12px}
+/* rose glow: everything that is "selected" */
+.tab.on,.seg button.on,.chip.on,.md.sel,.ychips .chip.on,.rate button.on,.sheet .chip.on{background:linear-gradient(180deg,var(--rosea),var(--roseb))!important;background-image:linear-gradient(180deg,var(--rosea),var(--roseb))!important;color:#2a1a1c!important;box-shadow:0 0 18px -2px rgba(236,150,172,.7)!important;border:0!important}
+.md.sel b,.md.sel.today b{color:#2a1a1c!important}
+.tab.on{border-radius:18px}
+.seg button.on{border-radius:16px}
+.tab{color:#4b3a3b}
+/* attention panel details */
+.cnt{background:var(--rosea);color:#2a1a1c}
+.attn .att .ii{background:rgba(241,191,203,.55)!important;color:#2a1a1c!important;border-radius:14px}
+.attn-h h2,.secbar h2{color:#f6e6e2!important}
+.prog i{background:#2e2222}
+.prog.light{background:rgba(246,230,226,.25)}
+.prog.light i{background:#f6e6e2}
+.live{background:var(--rosea);color:#2a1a1c}
+.qn{background:#2e2222;color:#f6e6e2}
+.ring{border-color:#c98a98}
+.ring.on{background:var(--roseb);color:#2a1a1c;border-color:var(--roseb)}
+.ihero .ibtn{background:#f6e6e2;color:#2a1a1c}
+.bell i{background:#ec8fa6}
+.nowl,.nowl::before{background:#d9667f}
+.md.today b,.tg-h div.today b{color:#c24d68}
+.stars i.on{background:#2e2222}
+.tot{border-top-color:#2e2222}
+/* categories as pastel accents (bars, dots, calendar) */
+.c-gold{--c:#e7808f;--bar:rgba(244,190,198,.62);--bt:#231a1b}
+.c-pink{--c:#a9a8e3;--bar:rgba(205,204,240,.62);--bt:#231a1b}
+.c-brown{--c:#f0d27a;--bar:rgba(248,231,170,.62);--bt:#231a1b}
+.srow.c-gold,.ev.c-gold,.hero.c-gold{background-image:none!important}
+.srow{background:var(--bar)!important;-webkit-backdrop-filter:blur(24px);backdrop-filter:blur(24px);color:var(--bt)}
+.srow .pill{background:rgba(255,255,255,.75)}
+.ev{background:var(--bar)!important;color:#231a1b!important;border-left:4px solid var(--c)!important;-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+.hero:not(.dmk){background:var(--bar)!important;color:#231a1b!important;-webkit-backdrop-filter:blur(24px);backdrop-filter:blur(24px);border:1px solid rgba(255,255,255,.3)}
+.trow .bar,.rrow .bar{width:5px;border-radius:3px}
+.p-ok{background:rgba(205,232,200,.85);color:#2e5a35}
+.p-warn{background:rgba(250,232,170,.9);color:#6b4d00}
+.p-bad{background:rgba(246,200,200,.9);color:#8f2424}
+.p-mut{background:rgba(255,255,255,.55)}
 </style>
 <script src="../supabase.js"></script>
 <script src="../config.js"></script>
@@ -1005,7 +1059,7 @@ function shSettings(){
   <p class="hint">Календар показує ваш час, а поруч — час учня і другий годинник. Новим учням за замовчуванням ставиться другий пояс.</p><button class="ghost wide" data-act="saveTz">Зберегти часові пояси</button>
   <h3>Дані</h3><p style="margin:0 2px">${S.mode==='cloud'?'Дані зберігаються у вашому акаунті ('+esc(S.email||'')+') і синхронізуються між телефоном і компʼютером. Бачите їх тільки ви. Вхід той самий, що в «Моїх тренуваннях».':'Дані зберігаються лише на цьому пристрої.'}</p>
   <button class="ghost wide" data-act="backup">Завантажити резервну копію</button><button class="ghost wide" data-act="imp">Відновити з копії (.json)</button>
-  <p class="hint" style="text-align:right">Версія 1 грудня · 4</p><h3>На iPhone</h3><p style="margin:0 2px" class="mut">Safari → «Поділитися» → «На початковий екран». Застосунок відкриватиметься як окрема іконка. Нагадування про заняття й завдання видно на головному екрані застосунку.</p>${S.mode==='cloud'?'<button class="ghost wide danger" data-act="logout">Вийти з акаунта</button>':''}`;
+  <p class="hint" style="text-align:right">Версія 1 грудня · 5</p><h3>На iPhone</h3><p style="margin:0 2px" class="mut">Safari → «Поділитися» → «На початковий екран». Застосунок відкриватиметься як окрема іконка. Нагадування про заняття й завдання видно на головному екрані застосунку.</p>${S.mode==='cloud'?'<button class="ghost wide danger" data-act="logout">Вийти з акаунта</button>':''}`;
 }
 const SH={notif:shNotif,lesson:shLesson,move:shMove,cancel:shCancel,lform:shLForm,report:shReport,sform:shSForm,pack:shPack,iform:shIForm,cats:shCats,settings:shSettings};
 function openSheet(k){S.sh=k;renderSheet();$('#sheet').hidden=false;$('#sheetIn').scrollTop=0}
