@@ -16,4 +16,5 @@ Personal tutor app: students, calendar with time zones, lesson reports, finances
 The student profile (Progress tab) can ask Claude for an analysis of recent lesson reports and ideas for the next lessons. It runs through the Supabase Edge Function in `supabase/functions/lesson-ideas/`, so the Anthropic API key never reaches the website.
 
 1. Supabase dashboard → Edge Functions → Secrets: add `ANTHROPIC_API_KEY` with a key from console.anthropic.com (API usage is billed by Anthropic separately).
-2. Edge Functions → Deploy a new function → name it `lesson-ideas`, paste `supabase/functions/lesson-ideas/index.ts`, deploy (keep "Verify JWT" on).
+2. Optional: add a secret `AI_ALLOWED_EMAILS` with your email (comma-separated for several) so that people you share the app with can't use AI on your key.
+3. Edge Functions → Deploy a new function → name it `lesson-ideas`, paste `supabase/functions/lesson-ideas/index.ts`, deploy (keep "Verify JWT" on).

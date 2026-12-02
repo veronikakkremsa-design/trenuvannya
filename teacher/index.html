@@ -652,10 +652,15 @@ html.std .bell i{background:#e5484d;box-shadow:0 0 0 2px var(--card)}
 html.std #toast{background:var(--ink);color:var(--bg)}
 html.std .bar .stk{background:repeating-linear-gradient(135deg,var(--field) 0 4px,transparent 4px 8px)}
 html.std .spark i{background:var(--acc)}
+/* extra source looks (shared by all themes) */
+.c-blue{--c:#3d6fb6;--bar:rgba(186,206,238,.72);--bt:#14213a;--cb:#cfe0f7;--ci:#2c5aa0}
+.c-green{--c:#3f8a5a;--bar:rgba(192,226,202,.72);--bt:#13281b;--cb:#d4efd9;--ci:#2f7a4a}
+.c-violet{--c:#7a55b8;--bar:rgba(216,202,240,.72);--bt:#22173a;--cb:#e6dcf7;--ci:#6340a3}
+html.std .c-blue{--bar:#3d6fb6;--bt:#fff}html.std .c-green{--bar:#3f8a5a;--bt:#fff}html.std .c-violet{--bar:#7a55b8;--bt:#fff}
 </style>
 <script src="../supabase.js"></script>
 <script src="../config.js"></script>
-<script src="i18n.js?v=3"></script>
+<script src="i18n.js?v=4"></script>
 </head>
 <body>
 <div class="sbar"></div>
@@ -673,10 +678,17 @@ html.std .spark i{background:var(--acc)}
 
 <script>
 {
-const CATS={gold:{n:'Golden Staff',c:'c-gold'},pink:{n:'Simple English',c:'c-pink'},brown:{n:'Власні учні',c:'c-brown'}};
+/* income sources ("where my students come from"): per account, editable in Settings.
+   An account that already has Golden Staff / Simple English students keeps them; a new account starts with own students only. */
+const CATS={};
+const LEGACY=[{k:'gold',n:'Golden Staff',style:'gold'},{k:'pink',n:'Simple English',style:'pink'},{k:'brown',n:'Власні учні',style:'brown'}];
+const STYLES=['gold','pink','brown','blue','green','violet'];
 const STAR=(n,R,r)=>{let d='';for(let i=0;i<2*n;i++){const a=Math.PI*i/n-Math.PI/2,q=i%2?r:R;d+=(i?'L':'M')+(12+q*Math.cos(a)).toFixed(2)+' '+(12+q*Math.sin(a)).toFixed(2)}return d+'Z'};
 const CI={gold:`<svg viewBox="0 0 24 24" fill="currentColor"><path d="${STAR(12,11.5,7.8)}" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round"/></svg>`,
  pink:'<svg viewBox="0 0 24 24" fill="currentColor"><ellipse cx="12" cy="12" rx="3" ry="11.2" transform="rotate(45 12 12)"/><ellipse cx="12" cy="12" rx="3" ry="11.2" transform="rotate(-45 12 12)"/></svg>',
+ blue:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 21.5C5.6 16.9 2 13.4 2 8.9 2 5.9 4.4 3.5 7.3 3.5c1.9 0 3.6 1 4.7 2.6 1.1-1.6 2.8-2.6 4.7-2.6 2.9 0 5.3 2.4 5.3 5.4 0 4.5-3.6 8-10 12.6z"/></svg>',
+ green:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M20.5 3.5C11 3.5 4 8 4 15.2c0 1.9.6 3.6 1.6 5.1L4 22l1.5.5 1.6-1.7c1.5 1 3.2 1.5 5 1.5 7 0 9.5-8 8.4-18.8zM8.5 17.5c2-4 5-7 9-9-3.5 2.6-6 5.5-7.6 9.4z"/></svg>',
+ violet:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 1.5l9 10.5-9 10.5L3 12z"/></svg>',
  brown:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 .3C12.8 8.2 15.8 11.2 23.7 12 15.8 12.8 12.8 15.8 12 23.7 11.2 15.8 8.2 12.8.3 12 8.2 11.2 11.2 8.2 12 .3z"/></svg>'};
 /* ---------- language ---------- */
 let LANG='uk';try{LANG=localStorage.getItem('ts-lang')==='en'?'en':'uk'}catch(e){}
@@ -774,7 +786,13 @@ let tt;function toast(m){const t=$('#toast');t.textContent=TR(m+(S.packMsg?' · 
 /* ---------- data helpers ---------- */
 const stu=id=>S.students.find(s=>s.id===id);
 const who=l=>{const s=stu(l.studentId);return {name:s?s.name:(l.name||'Учень'),cat:s?s.cat:(l.cat||'brown')}};
-const cc=k=>(CATS[k]||CATS.brown).c;
+function sources(){const st=(typeof S!=='undefined'&&S.settings)||{};if(Array.isArray(st.sources)&&st.sources.length)return st.sources;
+  const used=typeof S!=='undefined'&&(S.students.some(x=>x.cat==='gold'||x.cat==='pink')||S.lessons.some(l=>l.cat==='gold'||l.cat==='pink'));return used?LEGACY:[LEGACY[2]]}
+function rebuildCats(){for(const k in CATS)delete CATS[k];for(const x of sources())CATS[x.k]={n:TR(x.n),c:'c-'+(STYLES.includes(x.style)?x.style:'brown'),style:x.style}}
+const catOf=k=>CATS[k]||CATS.brown||Object.values(CATS)[0]||{n:'',c:'c-brown',style:'brown'};
+const ci=k=>CI[catOf(k).style]||CI.brown;
+const hasSchool=()=>Object.keys(CATS).some(k=>payday(k)>0);
+const cc=k=>catOf(k).c;
 /* a lesson is charged when held, missed, or cancelled with a fee */
 const bill=l=>l.status==='done'||l.status==='missed'||(l.status==='cancelled'&&!!(l.cancel&&l.cancel.charge));
 const counts=l=>!!l.paid&&(l.status!=='cancelled'||bill(l));
@@ -853,7 +871,7 @@ function attItems(){
   let nx='';if(next){const d=mins(next.time)-nm,w=who(next);nx=`<button class="next" data-act="lesson" data-id="${esc(next.id)}"><span><small>${d<=0?'Заняття йде зараз':'Наступне заняття'}</small><b>${esc(w.name)}</b></span><span class="in">${d<=0?'зараз':d<60?'через '+d+' хв':esc(next.time)}</span></button>`}
   const att=[
     wt?`<button class="att" data-act="tab" data-v="reports"><span class="ii i-rep">${ic('<rect x="5" y="4" width="14" height="17" rx="2.5"/><path d="M9 10h6M9 14h6"/>',18)}</span><span><b>${wt} ${pl(wt,'заняття чекає','заняття чекають','занять чекають')} звіту</b><small>Заповніть, щоб оновилась статистика</small></span>${CH}</button>`:'',
-    ...salaries().filter(x=>x.st==='late'||(x.st==='wait'&&addD(today(),5)>=x.due)).map(x=>`<button class="att ${cc(x.k)}" data-act="tab" data-v="fin"><span class="ii badge" style="width:34px;height:34px">${CI[x.k]}</span><span><b>Зарплата ${CATS[x.k].n}: ${money(x.sum-x.got)}</b><small style="color:${x.st==='late'?'var(--bad)':'var(--mut)'}">за ${ymName(x.ym)} · ${x.st==='late'?'прострочено, мала бути до ':'до '}${nice(x.due)}</small></span>${CH}</button>`),
+    ...salaries().filter(x=>x.st==='late'||(x.st==='wait'&&addD(today(),5)>=x.due)).map(x=>`<button class="att ${cc(x.k)}" data-act="tab" data-v="fin"><span class="ii badge" style="width:34px;height:34px">${ci(x.k)}</span><span><b>Зарплата ${CATS[x.k].n}: ${money(x.sum-x.got)}</b><small style="color:${x.st==='late'?'var(--bad)':'var(--mut)'}">за ${ymName(x.ym)} · ${x.st==='late'?'прострочено, мала бути до ':'до '}${nice(x.due)}</small></span>${CH}</button>`),
     dSum?`<button class="att" data-act="debts"><span class="ii i-debt">${ic('<path d="M4 7a2 2 0 012-2h11v4"/><rect x="3" y="7" width="18" height="13" rx="2.5"/>',18)}</span><span><b>Борги: ${money(dSum)}</b><small>${debtors.length} ${pl(debtors.length,'учень має','учні мають','учнів мають')} неоплачені заняття</small></span>${CH}</button>`:'',
     ...low.map(x=>`<button class="att" data-act="openS" data-id="${esc(x.s.id)}"><span class="ii i-pack">${ic('<rect x="3" y="6" width="18" height="12" rx="2"/><path d="M8 6v12"/>',18)}</span><span><b>Абонемент: ${esc(x.s.name)}</b><small>${x.left?'Залишилось 1 заняття':'Заняття закінчились — запропонуйте новий'}</small></span>${CH}</button>`),
     ...due.slice(0,4).map(i=>`<div class="att"><button class="ring" data-act="itog" data-id="${esc(i.id)}" aria-label="Виконано" style="width:30px;height:30px">${TICK}</button><button data-act="editI" data-id="${esc(i.id)}"><b data-raw>${esc(i.text)}</b><small style="color:${dueOf(i)<t?'var(--bad)':'var(--mut)'}">${dueOf(i)<t?'Прострочено · '+nice(dueOf(i)):'Сьогодні'}${i.time?' о '+esc(i.time):''} · ${PR[i.prio||'mid'].toLowerCase()} пріоритет</small></button><span></span></div>`)].filter(Boolean);
@@ -910,7 +928,7 @@ function sList(){
   if(!a.length)return S.fcat==='debt'?`<div class="empty">Боргів немає — усі заняття оплачені</div>`:S.students.length?`<div class="empty">Нікого не знайдено</div>`:`<div class="empty">Учнів ще немає.<br>Натисніть «+», щоб додати першого.</div>`;
   const tot=S.fcat==='debt'?`<p class="mut" style="margin:0 2px 10px">Разом борг: <b style="color:var(--bad)">${money(a.reduce((t,s)=>t+debtOf(s.id),0))}</b></p>`:'';
   return tot+a.map(s=>{const debt=debtOf(s.id),p=activePack(s.id);
-    return `<button class="srow ${cc(s.cat)}" data-act="openS" data-id="${esc(s.id)}"><span class="badge">${CI[s.cat]||CI.brown}</span><span><b>${esc(s.name)}</b><small>${(()=>{const n=lessonsIn(today(),addD(today(),14)).find(l=>l.studentId===s.id&&l.status==='planned'&&!isPast(l)),c=S.lessons.filter(l=>l.studentId===s.id&&l.status==='done').length;return (n?'далі '+nice(n.date)+(n.time?', '+esc(n.time):''):esc(schedText(s)))+' · '+c+' '+pl(c,'заняття','заняття','занять')})()}${p?' · абонемент: '+packLeft(p):''}</small></span><span class="r"><b>${money(s.price)}</b>${debt?`<br><span class="pill p-bad">борг ${money(debt)}</span>`:''}</span></button>`}).join('');
+    return `<button class="srow ${cc(s.cat)}" data-act="openS" data-id="${esc(s.id)}"><span class="badge">${ci(s.cat)}</span><span><b>${esc(s.name)}</b><small>${(()=>{const n=lessonsIn(today(),addD(today(),14)).find(l=>l.studentId===s.id&&l.status==='planned'&&!isPast(l)),c=S.lessons.filter(l=>l.studentId===s.id&&l.status==='done').length;return (n?'далі '+nice(n.date)+(n.time?', '+esc(n.time):''):esc(schedText(s)))+' · '+c+' '+pl(c,'заняття','заняття','занять')})()}${p?' · абонемент: '+packLeft(p):''}</small></span><span class="r"><b>${money(s.price)}</b>${debt?`<br><span class="pill p-bad">борг ${money(debt)}</span>`:''}</span></button>`}).join('');
 }
 
 /* ---------- AI lesson ideas (Supabase Edge Function "lesson-ideas" calls Claude; the key never reaches the browser) ---------- */
@@ -927,12 +945,12 @@ async function aiRun(sid,auto){const s=stu(sid);if(!s||S.aiBusy)return;
   const all=S.lessons.filter(l=>l.studentId===sid&&l.report).sort(byDT).reverse();
   if(all.length<3){if(!auto)toast('Потрібно щонайменше 3 звіти');return}
   S.aiBusy=sid;render();
-  try{const {data,error}=await SB.functions.invoke('lesson-ideas',{body:{lang:typeof LANG==='string'?LANG:'uk',student:{name:s.name,goal:s.goal||'',interests:s.interests||'',notes:s.notes||'',category:(CATS[s.cat]||CATS.brown).n},
+  try{const {data,error}=await SB.functions.invoke('lesson-ideas',{body:{lang:typeof LANG==='string'?LANG:'uk',student:{name:s.name,goal:s.goal||'',interests:s.interests||'',notes:s.notes||'',category:catOf(s.cat).n},
       reports:all.slice(0,12).map(l=>({date:l.date,minutes:num(l.dur),status:l.status,covered:l.report.covered||'',learned:l.report.learned||'',work:l.report.work||'',homework:l.report.hw||'',rating:l.report.rating||'',notes:l.report.notes||''}))}});
-    if(error)throw error;if(!data||data.error||!Array.isArray(data.ideas))throw new Error(data&&data.error||'empty');
+    if(error){const st=error.context&&error.context.status;throw new Error(st===403?'not_allowed':st===404?'not found':(error.message||'error'))}if(!data||data.error||!Array.isArray(data.ideas))throw new Error(data&&data.error||'empty');
     await put('insights',{id:sid,summary:String(data.summary||''),strengths:data.strengths||[],focus:data.focus||[],ideas:data.ideas,at:Date.now(),n:all.length});
     toast(auto?'AI підготував нові ідеї для '+s.name:'Ідеї готові')}
-  catch(e){if(!auto)toast(/not found|404|Failed to send/i.test(String(e&&(e.message||e)))?'AI ще не підключено — див. інструкцію':'AI зараз недоступний, спробуйте пізніше')}
+  catch(e){if(!auto)toast(/not_allowed/.test(String(e&&e.message))?'AI у цьому додатку доступний лише власнику':/not found|404|Failed to send/i.test(String(e&&(e.message||e)))?'AI ще не підключено — див. інструкцію':'AI зараз недоступний, спробуйте пізніше')}
   finally{S.aiBusy=null;render()}}
 function vStudent(){
   const s=stu(S.stu);if(!s)return `<button class="back" data-act="tab" data-v="students">${CL}Учні</button><div class="empty">Учня не знайдено</div>`;
@@ -945,7 +963,7 @@ function vStudent(){
   let body='';
   if(tab==='over')body=`<div class="box">
     ${s.goal?`<div class="row"><span>Ціль навчання</span><span class="v">${esc(s.goal)}</span></div>`:''}
-    <div class="row"><span>Категорія</span><span class="v">${esc((CATS[s.cat]||CATS.brown).n)}</span></div>
+    <div class="row"><span>Категорія</span><span class="v">${esc(catOf(s.cat).n)}</span></div>
     <div class="row"><span>Формат</span><span class="v">${s.sched==='fixed'?'фіксований графік':'гнучкий графік'} · ${esc(s.dur||60)} хв</span></div>
     <div class="row"><span>Графік (ваш час)</span><span class="v">${esc(schedText(s))}</span></div>
     <div class="row"><span>Часовий пояс</span><span class="v">${esc(zn(stz(s)))} · зараз ${nowIn(stz(s))}</span></div>
@@ -980,7 +998,7 @@ function vStudent(){
       <button class="link danger" style="float:right;font-size:13px;font-weight:600" data-act="delPack" data-id="${esc(p.id)}">${S.confirm==='p'+p.id?'Точно видалити?':'Видалити'}</button></div>`}).join('')}`:''}
     ${debtL.length?`<h3>${school(s.cat)?'У зарплату':'Не оплачено'} · ${money(debt)}</h3><div class="box">${debtL.map(l=>`<div class="tx ${cc(s.cat)}"><span class="dot"></span><button data-act="lesson" data-id="${esc(l.id)}" style="text-align:left"><b>${niceW(l.date)}</b><small>${l.status==='cancelled'?'платне скасування':l.status==='missed'?'пропуск':'проведено'} · ${money(l.price)}</small></button><button class="pill p-ok" style="padding:8px 12px;font-size:13px" data-act="markPaid" data-id="${esc(l.id)}">${school(s.cat)?'Отримано':'Оплачено'}</button></div>`).join('')}</div>`:''}`}
   return `<button class="back" data-act="tab" data-v="students">${CL}Учні</button>
-  <div class="hero ${cc(s.cat)}"><span class="badge">${CI[s.cat]||CI.brown}</span><h1>${esc(s.name)}</h1><p>${esc((CATS[s.cat]||CATS.brown).n)}${s.archived?' · в архіві':''}${nx?' · далі '+nice(nx.date)+(nx.time?', '+esc(nx.time):''):''}${debt&&!school(s.cat)?' · борг '+money(debt):''}</p></div>
+  <div class="hero ${cc(s.cat)}"><span class="badge">${ci(s.cat)}</span><h1>${esc(s.name)}</h1><p>${esc(catOf(s.cat).n)}${s.archived?' · в архіві':''}${nx?' · далі '+nice(nx.date)+(nx.time?', '+esc(nx.time):''):''}${debt&&!school(s.cat)?' · борг '+money(debt):''}</p></div>
   <div class="seg ptabs">${[['over','Огляд'],['less','Заняття'],['prog','Прогрес'],['fin','Фінанси']].map(([k,n])=>`<button class="${tab===k?'on':''}" data-act="ptab" data-v="${k}">${n}</button>`).join('')}</div>
   ${body}`;
 }
@@ -1056,8 +1074,8 @@ function vFin(){
   <div class="hero dmk"><p>Мій дохід${S.fp==='custom'?' · '+title:''}</p><h1 style="font-size:40px;margin:4px 0 0;font-variant-numeric:tabular-nums">${money(inc)}</h1>
    ${Math.abs(gross-inc)>.01?`<p style="margin-top:6px">учні сплатили ${money(gross)}</p>`:''}${uSum?`<p style="margin-top:4px">ще очікується ${money(uSum)}${salP?' · з них у зарплату '+money(salP):''}</p>`:''}</div>
   <div class="figs"><div class="fig"><b>${done}</b><span>проведено занять</span></div><div class="fig"><b style="color:${unp.length?'var(--bad)':'inherit'}">${unp.length}</b><span>борги учнів</span></div><div class="fig"><b>${paid.length?money(inc/paid.length):'—'}</b><span>в середньому</span></div></div>
-  <h3>Зарплата від шкіл</h3>
-  ${salShow.length?`<div class="box">${salShow.map(x=>`<div class="debt ${cc(x.k)}"><span class="badge">${CI[x.k]}</span><span><b>${CATS[x.k].n} · ${ymName(x.ym)}</b><small>${x.st==='acc'?'виплата до '+nice(x.due):x.st==='got'?'отримано':(x.st==='late'?'мала бути до ':'до ')+nice(x.due)}${x.got&&x.un.length?' · отримано '+money(x.got):''}${x.un.length?' · '+x.un.length+' '+pl(x.un.length,'заняття','заняття','занять')+' без оплати':''}</small></span><span style="display:flex;flex-direction:column;align-items:flex-end;gap:5px"><b class="s" style="color:inherit">${money(x.sum)}</b><span class="pill ${SALST[x.st][0]}">${SALST[x.st][1]}</span>${x.un.length?`<button class="pill p-ok" style="padding:7px 11px;font-size:13px" data-act="salGot" data-k="${x.k}" data-ym="${x.ym}">${S.confirm==='s'+x.k+x.ym?'Точно?':'Отримано'}</button>`:''}</span></div>`).join('')}</div>`:`<div class="empty">Тут зʼявляться виплати Golden Staff (до ${payday('gold')} числа) і Simple English (до ${payday('pink')} числа) за проведені заняття</div>`}
+  ${hasSchool()?'<h3>Зарплата від шкіл</h3>':''}
+  ${salShow.length?`<div class="box">${salShow.map(x=>`<div class="debt ${cc(x.k)}"><span class="badge">${ci(x.k)}</span><span><b>${CATS[x.k].n} · ${ymName(x.ym)}</b><small>${x.st==='acc'?'виплата до '+nice(x.due):x.st==='got'?'отримано':(x.st==='late'?'мала бути до ':'до ')+nice(x.due)}${x.got&&x.un.length?' · отримано '+money(x.got):''}${x.un.length?' · '+x.un.length+' '+pl(x.un.length,'заняття','заняття','занять')+' без оплати':''}</small></span><span style="display:flex;flex-direction:column;align-items:flex-end;gap:5px"><b class="s" style="color:inherit">${money(x.sum)}</b><span class="pill ${SALST[x.st][0]}">${SALST[x.st][1]}</span>${x.un.length?`<button class="pill p-ok" style="padding:7px 11px;font-size:13px" data-act="salGot" data-k="${x.k}" data-ym="${x.ym}">${S.confirm==='s'+x.k+x.ym?'Точно?':'Отримано'}</button>`:''}</span></div>`).join('')}</div>`:(hasSchool()?'<div class="empty">Тут зʼявляться виплати від шкіл за проведені заняття</div>':'')}
   <h3>Дохід за джерелами</h3>
   <div class="donut-w"><div class="donut"><svg viewBox="0 0 160 160" role="img" aria-label="Дохід за джерелами"><circle cx="80" cy="80" r="${R0}" fill="none" stroke="var(--field)" stroke-width="26"/><g transform="rotate(-90 80 80)">${arcs}</g></svg><div class="donut-c"><b>${money(tot)}</b><span>${tot?'нараховано':'поки 0'}</span></div></div>
    <div class="leg">${cats.map(c=>`<div class="leg-r ${CATS[c.k].c}"><span class="dot"></span><span><b>${CATS[c.k].n}</b><small>${c.n} ${pl(c.n,'заняття','заняття','занять')} · частка ${rule(c.k)}%${c.got?' · отримано '+money(c.got):''}${c.exp&&!school(c.k)?' · борг '+money(c.exp):''}</small>${school(c.k)&&c.exp?`<small style="color:var(--warn);font-weight:600">очікується від школи ${money(c.exp)} · до ${nice(dueDate(c.k,b.slice(0,7)))}</small>`:''}</span><span class="leg-v"><b>${money(c.s)}</b><small>${tot?Math.round(c.s/tot*100):0}%</small></span></div>`).join('')}
@@ -1066,7 +1084,7 @@ function vFin(){
   <h3>Останні 6 місяців</h3>
   <div class="bars">${months.map(m=>`<div class="bar${m.k===ck?' cur':''}">${m.t?`<em class="mny">${m.t>=1000?Math.round(m.t/100)/10+'k':Math.round(m.t)}</em>`:''}<div class="stk" style="height:${Math.max(m.t/bm*100,4)}%">${m.c.map((v,i)=>v?`<i class="${CATS[Object.keys(CATS)[i]].c}" style="height:${v/m.t*100}%"></i>`:'').join('')}</div>${MS[m.m]}</div>`).join('')}</div>
   <h3>Борги учнів${debtors.length?' · '+money(debtors.reduce((t,x)=>t+x.d,0)):''}</h3>
-  ${debtors.length?`<div class="box">${debtors.map(x=>`<button class="debt ${cc(x.s.cat)}" data-act="openS" data-id="${esc(x.s.id)}"><span class="badge">${CI[x.s.cat]||CI.brown}</span><span><b>${esc(x.s.name)}</b><small>${x.n} ${pl(x.n,'неоплачене заняття','неоплачені заняття','неоплачених занять')}</small></span><span class="s">${money(x.d)}</span></button>`).join('')}</div>`:`<div class="empty">Боргів немає</div>`}
+  ${debtors.length?`<div class="box">${debtors.map(x=>`<button class="debt ${cc(x.s.cat)}" data-act="openS" data-id="${esc(x.s.id)}"><span class="badge">${ci(x.s.cat)}</span><span><b>${esc(x.s.name)}</b><small>${x.n} ${pl(x.n,'неоплачене заняття','неоплачені заняття','неоплачених занять')}</small></span><span class="s">${money(x.d)}</span></button>`).join('')}</div>`:`<div class="empty">Боргів немає</div>`}
   <h3>Історія занять та оплат</h3>
   ${tx.length?`<div class="box">${tx.map(l=>{const w=who(l);return `<button class="tx ${cc(w.cat)}" data-act="lesson" data-id="${esc(l.id)}"><span class="dot"></span><span><b>${esc(w.name)}</b><small>${nice(l.date)}${l.time?', '+esc(l.time):''} · ${l.pack?'абонемент':l.paid?(isSch(l)?'зарплату отримано':'оплачено'):(isSch(l)?'у зарплату':'не оплачено')}${l.status==='cancelled'?' · платне скасування':''}</small></span><span class="s" style="color:${counts(l)?'var(--ok)':'var(--mut)'}">${counts(l)?'+':''}${money(earn(l))}</span></button>`}).join('')}</div>`:`<div class="empty">За цей період записів немає</div>`}
   <button class="ghost wide" data-act="expFin">Експорт фінансів за період (CSV)</button>`;
@@ -1122,7 +1140,7 @@ const X=`<button class="close" data-act="close" aria-label="Закрити">${XI
 function shLesson(){
   const l=findL(S.cur);if(!l)return '<p class="empty">Заняття не знайдено</p>';const w=who(l),p=activePack(l.studentId),c=l.cancel;
   return `<div class="sheet-h"><h2>${esc(w.name)}</h2>${X}</div>
-  <p class="mut" style="margin:4px 0 0"><span class="pill ${cc(w.cat)}" style="background:var(--cb);color:var(--ci)">${esc((CATS[w.cat]||CATS.brown).n)}</span>${l.rk?' · за фіксованим графіком':''}</p>
+  <p class="mut" style="margin:4px 0 0"><span class="pill ${cc(w.cat)}" style="background:var(--cb);color:var(--ci)">${esc(catOf(w.cat).n)}</span>${l.rk?' · за фіксованим графіком':''}</p>
   <div class="box"><div class="row"><span>Дата та час</span><span class="v">${niceW(l.date)}${l.time?', '+esc(l.time)+'–'+hm(mins(l.time)+num(l.dur)):''}</span></div>${(()=>{const z=stz(stu(l.studentId));if(!l.time||z===myTz())return '';const c=conv(l.date,l.time,myTz(),z);return `<div class="row"><span>Час учня · ${esc(zn(z))}</span><span class="v">${niceW(c.date)}, ${c.time}</span></div>`})()}
   <div class="row"><span>Тривалість</span><span class="v">${esc(l.dur)} хв</span></div><div class="row"><span>Вартість</span><span class="v">${money(l.price)}${l.pack?' · з абонемента':''}</span></div>
   <div class="row"><span>Мій дохід</span><span class="v">${money(earn(l))}</span></div>
@@ -1147,6 +1165,16 @@ function shMove(){
   <button class="lnk" data-act="toCancel">Заняття не відбудеться — скасувати</button>`;
 }
 function shNotif(){const a=attItems();return `<div class="sheet-h"><h2>Сповіщення</h2>${X}</div>${a.length?`<div class="box">${a.join('')}</div>`:'<div class="empty">Усе зроблено — нових сповіщень немає</div>'}<p class="hint">Тут збираються звіти, борги, виплати шкіл, абонементи й завдання з дедлайном.</p>`}
+function shSrc(){const f=S.form,isNew=!f.k;
+  return `<div class="sheet-h"><h2>${isNew?'Нове джерело':'Джерело учнів'}</h2>${X}</div>
+  <label for="src-n">Назва</label><input id="src-n" value="${esc(f.n||'')}" placeholder="Наприклад: онлайн-школа, мовний центр" autocomplete="off">
+  <label>Вигляд</label><div class="chips" style="margin:0">${STYLES.map(st=>`<button class="chip c-${st}${f.style===st?' on':''}" data-act="srcStyle" data-v="${st}" aria-label="${st}"><span class="badge" style="width:30px;height:30px">${CI[st]}</span></button>`).join('')}</div>
+  <label>Хто платить</label><div class="seg" style="margin:0"><button class="${f.school?'':'on'}" data-act="srcPay" data-v="0">Самі учні</button><button class="${f.school?'on':''}" data-act="srcPay" data-v="1">Школа (зарплата)</button></div>
+  ${f.school?`<div class="inl"><div><label for="src-pd">Виплата до числа наступного місяця</label><input id="src-pd" type="number" inputmode="numeric" value="${esc(f.pd||10)}"></div><div><label for="src-pct">Моя частка, %</label><input id="src-pct" type="number" inputmode="decimal" value="${esc(f.pct??100)}"></div></div>
+   <p class="hint">Якщо школа платить тобі не всю суму заняття, а частку — вкажи її. Неоплачені заняття від школи не стають боргом учня.</p>`:'<p class="hint">Неоплачені заняття таких учнів показуються як борги.</p>'}
+  <button class="primary" data-act="srcSave">Зберегти</button>
+  ${isNew?'':`<button class="ghost wide danger" data-act="srcDel">${S.confirm==='src'?'Точно видалити?':'Видалити джерело'}</button>`}`;
+}
 function shCancel(){
   const l=findL(S.cur),f=S.form;if(!l)return '';
   const hrs=Math.round((D(l.date).getTime()+mins(l.time)*60000-Date.now())/36e5);
@@ -1239,11 +1267,9 @@ function shSettings(){
   <label>Тема додатка</label><div class="seg" style="margin:0">${[['std','Стандартна'],['zebra','Зебра'],['carpet','Килим'],['check','Клітинка']].map(([k,n])=>`<button class="${theme()===k?'on':''}" data-act="setTheme" data-v="${k}">${n}</button>`).join('')}</div>
   <p class="hint">Стандартна — перша версія, світла або темна, як на телефоні. Зебра — хутро й рожеве скло. Килим — перський килим, гранат, синій і золото. Клітинка — синя тканина з сердечками, картки як полотно.</p>
   <label>Валюта</label><div class="chips" style="margin:0">${['₴','$','€','zł','£'].map(c=>`<button class="chip${cur()===c?' on':''}" data-act="setcur" data-v="${c}" style="${cur()===c?'':'background:var(--field)'}">${c}</button>`).join('')}</div>
-  <h3>Правила нарахування доходу</h3><p class="hint" style="margin-top:0">Яку частку від суми заняття ви отримуєте. Наприклад, якщо Golden Staff платить вам 60% від того, що сплачує учень, — вкажіть 60.</p>
-  <div class="box">${Object.entries(CATS).map(([k,v])=>`<div class="row ${v.c}" style="align-items:center"><span style="display:flex;align-items:center;gap:8px"><span class="dot"></span>${v.n}</span><span style="display:flex;align-items:center;gap:6px;flex:0 0 110px"><input type="number" inputmode="decimal" id="rule-${k}" value="${esc(rule(k))}" style="text-align:right;padding:8px 10px">%</span></div>`).join('')}</div>
-  <label style="margin-top:16px">Дата виплати зарплати</label><p class="hint" style="margin-top:0">До якого числа наступного місяця школа платить за заняття. Порожнє поле — платить сам учень (тоді неоплачене стає боргом).</p>
-  <div class="box">${Object.entries(CATS).map(([k,v])=>`<div class="row ${v.c}" style="align-items:center"><span style="display:flex;align-items:center;gap:8px"><span class="dot"></span>${v.n}</span><span style="display:flex;align-items:center;gap:6px;flex:0 0 130px">до <input type="number" inputmode="numeric" id="pd-${k}" value="${payday(k)||''}" placeholder="—" style="text-align:right;padding:8px 10px"> числа</span></div>`).join('')}</div>
-  <button class="ghost wide" data-act="saveRules">Зберегти правила</button>
+  <h3>Джерела учнів</h3><p class="hint" style="margin-top:0">Звідки в тебе учні. Для школи вкажи твою частку і до якого числа наступного місяця вона платить зарплату.</p>
+  <div class="box">${sources().map(x=>`<button class="row c-${STYLES.includes(x.style)?x.style:'brown'}" style="align-items:center;width:100%;text-align:left" data-act="editSrc" data-k="${esc(x.k)}"><span style="display:flex;gap:12px;align-items:center;min-width:0"><span class="badge" style="width:32px;height:32px">${CI[x.style]||CI.brown}</span><span style="min-width:0"><b>${esc(TR(x.n))}</b><small class="mut" style="display:block;font-size:13px">${payday(x.k)>0?'школа · частка '+rule(x.k)+'% · виплата до '+payday(x.k)+' числа':'оплачують самі учні'}</small></span></span>${CH}</button>`).join('')}</div>
+  <button class="ghost wide" data-act="newSrc">+ Додати джерело</button>
   <h3>Часові пояси</h3><label for="st-tz" style="margin-top:0">Мій часовий пояс</label><select id="st-tz">${tzOpts(myTz())}</select>
   <label for="st-tz2">Другий час для орієнтиру</label><select id="st-tz2">${tzOpts(tz2())}</select>
   <p class="hint">Календар показує ваш час, а поруч — час учня і другий годинник. Новим учням за замовчуванням ставиться другий пояс.</p><button class="ghost wide" data-act="saveTz">Зберегти часові пояси</button>
@@ -1251,9 +1277,9 @@ function shSettings(){
   <button class="ghost wide" data-act="backup">Завантажити резервну копію</button><button class="ghost wide" data-act="imp">Відновити з копії (.json)</button>
   <p class="hint" style="text-align:right">Версія ${APPV}</p><h3>На iPhone</h3><p style="margin:0 2px" class="mut">Safari → «Поділитися» → «На початковий екран». Застосунок відкриватиметься як окрема іконка. Нагадування про заняття й завдання видно на головному екрані застосунку.</p>${S.mode==='cloud'?'<button class="ghost wide danger" data-act="logout">Вийти з акаунта</button>':''}`;
 }
-const SH={notif:shNotif,lesson:shLesson,move:shMove,cancel:shCancel,lform:shLForm,report:shReport,sform:shSForm,pack:shPack,iform:shIForm,cats:shCats,settings:shSettings};
+const SH={src:shSrc,notif:shNotif,lesson:shLesson,move:shMove,cancel:shCancel,lform:shLForm,report:shReport,sform:shSForm,pack:shPack,iform:shIForm,cats:shCats,settings:shSettings};
 function openSheet(k){const was=!$('#sheet').hidden;S.sh=k;renderSheet();$('#sheet').hidden=false;$('#sheet').classList.remove('out');if(!was){$('#sheet').classList.remove('in');void $('#sheet').offsetWidth;$('#sheet').classList.add('in')}$('#sheetIn').scrollTop=0}
-function renderSheet(){if(!S.sh)return;const st=$('#sheetIn').scrollTop;$('#sheetIn').innerHTML=SH[S.sh]();if(LANG==='en'&&window.TS_I18N)TS_I18N.translate($('#sheetIn'));$('#sheetIn').scrollTop=st}
+function renderSheet(){if(!S.sh)return;rebuildCats();const st=$('#sheetIn').scrollTop;$('#sheetIn').innerHTML=SH[S.sh]();if(LANG==='en'&&window.TS_I18N)TS_I18N.translate($('#sheetIn'));$('#sheetIn').scrollTop=st}
 function closeSheet(){const sh=$('#sheet');S.sh=null;S.form=null;S.confirm=null;if(sh.hidden)return;if(matchMedia('(prefers-reduced-motion: reduce)').matches){sh.hidden=true;return}sh.classList.remove('in');sh.classList.add('out');clearTimeout(window._sc);window._sc=setTimeout(()=>{if(!S.sh){sh.hidden=true;sh.classList.remove('out')}},220)}
 
 /* ---------- render ---------- */
@@ -1272,7 +1298,7 @@ function vAuth(){
   ${msg}<button class="primary" data-act="${up?'signup':'login'}"${A.busy?' disabled':''}>${up?'Створити акаунт':'Увійти'}</button>
   ${up?'':'<button class="lnk" data-act="authMode" data-m="reset">Забули пароль?</button>'}<button class="lnk" data-act="authMode" data-m="${up?'login':'signup'}">${up?'Вже є акаунт? Увійти':'Немає акаунта? Створити'}</button></div>`;
 }
-function render(){
+function render(){rebuildCats();
   const v=S.view;document.querySelector('.tabs').hidden=v==='auth';if(v==='auth'){$('#view').innerHTML=vAuth();return}
   document.querySelectorAll('.tab').forEach(b=>b.classList.toggle('on',b.dataset.v===v||(v==='student'&&b.dataset.v==='students')||(v==='ideas'&&b.dataset.v==='home')||(v==='archive'&&b.dataset.v==='reports')));
   $('#view').innerHTML=!S.ready?'<p class="empty">Завантаження…</p>':({home:vHome,students:vStudents,student:vStudent,cal:vCal,fin:vFin,reports:vReports,archive:vArchive,ideas:vIdeas}[v]||vHome)();
@@ -1296,7 +1322,7 @@ const A={
   debts:()=>{S.fcat='debt';go('students')},
   fcat:b=>{S.fcat=b.dataset.v;render()},
   hist:()=>{S.hist=!S.hist;render()},
-  newS:()=>{S.form={name:'',goal:'',cat:'gold',sched:'flex',slots:[{d:1,t:'16:00'}],slz:'stu',tz:tz2(),dur:60,price:'',myRate:'',interests:'',notes:'',start:today()};S.confirm=null;openSheet('sform')},
+  newS:()=>{rebuildCats();S.form={name:'',goal:'',cat:Object.keys(CATS)[0]||'brown',sched:'flex',slots:[{d:1,t:'16:00'}],slz:'stu',tz:tz2(),dur:60,price:'',myRate:'',interests:'',notes:'',start:today()};S.confirm=null;openSheet('sform')},
   editS:()=>{const s=stu(S.stu);if(!s)return;S.form={...s,tz:stz(s),slz:(s.slots&&s.slots[0]&&s.slots[0].z)||'me',slots:(s.slots&&s.slots.length?s.slots:[{d:1,t:'16:00'}]).map(x=>({...x}))};S.confirm=null;openSheet('sform')},
   openS:b=>{closeSheet();S.stu=b.dataset.id;S.ptab='over';S.sym=today().slice(0,7);go('student')},
   scat:b=>{syncS();S.form.cat=b.dataset.v;renderSheet()},
@@ -1308,7 +1334,7 @@ const A={
   saveS:async()=>{syncS();const f=S.form;if(!f.name.trim()){toast('Вкажіть імʼя');return}
     const o={id:f.id||uid(),name:f.name.trim(),goal:f.goal.trim(),cat:f.cat,sched:f.sched,slots:f.sched==='fixed'?f.slots.filter(s=>s.t).map(s=>({d:s.d,t:s.t,z:f.slz==='me'?'me':'stu'})):[],tz:f.tz||tz2(),start:f.start||today(),dur:num(f.dur)||60,price:num(f.price),myRate:String(f.myRate??'').trim()===''?'':num(f.myRate),interests:(f.interests||'').trim(),notes:(f.notes||'').trim(),archived:!!f.archived,created:f.created||Date.now()};
     if(o.sched==='fixed'&&!o.slots.length){toast('Додайте день і час занять');return}
-    if(await put('students',o)){closeSheet();toast(f.id?'Збережено':'Учня додано');S.stu=o.id;go('student')}},
+    if(await put('students',o)){closeSheet();toast(f.id?'Збережено':'Учня додано');S.stu=o.id;go('student');setTimeout(autoDone,300)}},
   archS:async()=>{const s=stu(S.form.id);if(s&&await put('students',{...s,archived:!s.archived})){closeSheet();toast(s.archived?'Повернуто':'Перенесено в архів');render()}},
   delS:async()=>{if(S.confirm!=='S'){S.confirm='S';renderSheet();return}const id=S.form.id;if(await drop('students',id)){closeSheet();toast('Учня видалено. Історія занять збережена.');go('students')}},
   newPack:()=>{const s=stu(S.stu);S.form={count:8,price:s?num(s.price)*8:'',date:today()};openSheet('pack')},
@@ -1367,7 +1393,7 @@ const A={
   fnav:b=>{S.fref=shift(S.fref,S.fp,+b.dataset.n);render()},
   rym:b=>{S.rym=shiftYM(S.rym,+b.dataset.n);render()},
   expFin:()=>{const [a,b]=finRange(),ls=S.lessons.filter(l=>l.date>=a&&l.date<=b).sort(byDT);
-    saveFile('finansy-'+a+'_'+b+'.csv',csv([['Дата','Час','Учень','Категорія','Статус','Оплата','Сума учня','Мій дохід'],...ls.map(l=>{const w=who(l);return [l.date,l.time||'',w.name,(CATS[w.cat]||CATS.brown).n,ST_NAME[l.status]||l.status,l.pack?'абонемент':l.paid?'оплачено':owe(l)?(isSch(l)?'у зарплату':'не оплачено'):'',num(l.price),counts(l)?Math.round(earn(l)*100)/100:0]})]))},
+    saveFile('finansy-'+a+'_'+b+'.csv',csv([['Дата','Час','Учень','Категорія','Статус','Оплата','Сума учня','Мій дохід'],...ls.map(l=>{const w=who(l);return [l.date,l.time||'',w.name,catOf(w.cat).n,ST_NAME[l.status]||l.status,l.pack?'абонемент':l.paid?'оплачено':owe(l)?(isSch(l)?'у зарплату':'не оплачено'):'',num(l.price),counts(l)?Math.round(earn(l)*100)/100:0]})]))},
   expRep:()=>saveFile('zvity-'+S.rym+'.csv',csv([['Дата','Час','Учень','Оплата','Що проходили','Що засвоїли','Над чим попрацювати','Домашнє завдання','Оцінка','Нотатки'],...repList().reverse().map(l=>[l.date,l.time||'',who(l).name,l.paid?'оплачено':'не оплачено',l.report.covered,l.report.learned||'',l.report.work,l.report.hw||'',l.report.rating||'',l.report.notes])])),
   itab:b=>{S.itab=b.dataset.v;S.iq='';render()},
   tfil:b=>{S.tfil=b.dataset.v;render()},
@@ -1390,6 +1416,18 @@ const A={
   delCat:async b=>{const i=+b.dataset.i,k='c'+i;if(S.confirm!==k){S.confirm=k;renderSheet();return}S.confirm=null;const n=icats().filter((_,j)=>j!==i);
     if(await put('settings',{...S.settings,id:'main',icats:n})){S.settings.icats=n;if(!n.includes(S.icat))S.icat='all';renderSheet();render()}},
   setLang:async b=>{applyLang(b.dataset.v);renderSheet();render();await put('settings',{...S.settings,id:'main',lang:LANG});S.settings.lang=LANG},
+  newSrc:()=>{S.form={n:'',style:STYLES.find(st=>!sources().some(x=>x.style===st))||'blue',school:false,pd:10,pct:100};S.confirm=null;openSheet('src')},
+  editSrc:b=>{const x=sources().find(y=>y.k===b.dataset.k);if(!x)return;S.form={k:x.k,n:x.n,style:x.style,school:payday(x.k)>0,pd:payday(x.k)||10,pct:rule(x.k)};S.confirm=null;openSheet('src')},
+  srcStyle:b=>{S.form.n=fv('src-n');S.form.style=b.dataset.v;renderSheet()},
+  srcPay:b=>{S.form.n=fv('src-n');if(S.form.school){S.form.pd=fv('src-pd')||S.form.pd;S.form.pct=fv('src-pct')||S.form.pct}S.form.school=b.dataset.v==='1';renderSheet()},
+  srcSave:async()=>{const f=S.form,n=fv('src-n').trim();if(!n){toast('Вкажіть назву');return}
+    const k=f.k||('s'+uid()),list=sources().map(x=>({...x}));const i=list.findIndex(x=>x.k===k),item={k,n,style:f.style||'brown'};if(i<0)list.push(item);else list[i]=item;
+    const pd=f.school?Math.max(1,Math.min(31,Math.round(num(fv('src-pd'))||10))):0,pct=f.school?Math.max(0,Math.min(100,num(fv('src-pct')||100))):100;
+    const st={...S.settings,id:'main',sources:list,rules:{...(S.settings.rules||{}),[k]:pct},paydays:{...(S.settings.paydays||{}),[k]:pd}};
+    if(await put('settings',st)){S.settings=st;openSheet('settings');render();toast('Збережено')}},
+  srcDel:async()=>{const k=S.form.k;if(S.students.some(x=>x.cat===k&&!x.archived)){toast('Спершу переведіть учнів цього джерела в інше');return}if(sources().length<2){toast('Має лишитися хоча б одне джерело');return}
+    if(S.confirm!=='src'){S.confirm='src';renderSheet();return}const st={...S.settings,id:'main',sources:sources().filter(x=>x.k!==k)};
+    if(await put('settings',st)){S.settings=st;openSheet('settings');render();toast('Видалено')}},
   setTheme:async b=>{applyTheme(b.dataset.v);renderSheet();render();await put('settings',{...S.settings,id:'main',theme:b.dataset.v});S.settings.theme=b.dataset.v},
   setcur:async b=>{if(await put('settings',{...S.settings,id:'main',cur:b.dataset.v})){S.settings.cur=b.dataset.v;renderSheet();render()}},
   saveRules:async()=>{const r={};const pd={};for(const k in CATS){const v=fv('rule-'+k).trim();r[k]=v===''?100:Math.max(0,Math.min(100,num(v)));const d=fv('pd-'+k).trim();pd[k]=d===''?0:Math.max(1,Math.min(31,Math.round(num(d))))}
@@ -1434,13 +1472,13 @@ setInterval(()=>{autoDone();if(S.view==='cal'||S.view==='home')refresh()},60000)
 
 const UKA={};
 function applyLang(v){LANG=v==='en'?'en':'uk';try{localStorage.setItem('ts-lang',LANG)}catch(e){}document.documentElement.lang=LANG==='en'?'en':'uk';
-  if(!UKA.MN)Object.assign(UKA,{MN,MG,MS,WD,WDF,brown:CATS.brown.n});const E=window.TS_I18N||{};
+  if(!UKA.MN)Object.assign(UKA,{MN,MG,MS,WD,WDF});const E=window.TS_I18N||{};
   MN=LANG==='en'&&E.MN?E.MN:UKA.MN;MG=LANG==='en'&&E.MG?E.MG:UKA.MG;MS=LANG==='en'&&E.MS?E.MS:UKA.MS;WD=LANG==='en'&&E.WD?E.WD:UKA.WD;WDF=LANG==='en'&&E.WDF?E.WDF:UKA.WDF;
-  CATS.brown.n=LANG==='en'?'Own students':UKA.brown;
+  rebuildCats();
   document.querySelectorAll('.tab').forEach(b=>{if(!b._uk)b._uk=b.lastChild.nodeValue;b.lastChild.nodeValue=LANG==='en'?TR(b._uk):b._uk})}
 applyLang(LANG);
 /* ---------- self-update: when the app comes back to the screen, load the newest version if one was published ---------- */
-const APPV='2026-12-02.4';
+const APPV='2026-12-02.5';
 async function checkUpdate(){try{const r=await fetch(location.pathname+'?u='+Date.now(),{cache:'no-store'});if(!r.ok)return;const t=await r.text(),m=/const APPV='([^']+)'/.exec(t);
   if(m&&m[1]!==APPV&&!S.sh&&!(document.activeElement&&/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName))){let n=0;try{n=+(sessionStorage.getItem('ts-upd-'+m[1])||0);sessionStorage.setItem('ts-upd-'+m[1],n+1)}catch(e){}if(n<2)location.replace(location.pathname+'?v='+encodeURIComponent(m[1]))}}catch(e){}}
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkUpdate()});

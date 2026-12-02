@@ -2,6 +2,10 @@
 // Reads a student's recent lesson reports and returns a short analysis plus ideas for the next lessons.
 // The Anthropic API key lives only here, as the function secret ANTHROPIC_API_KEY — never in the website.
 import Anthropic from "npm:@anthropic-ai/sdk";
+import { createClient } from "npm:@supabase/supabase-js@2";
+
+// Optional: comma-separated emails allowed to use AI (so people you share the app with don't spend your API credits).
+const ALLOWED = (Deno.env.get("AI_ALLOWED_EMAILS") || "").split(",").map((e) => e.trim().toLowerCase()).filter(Boolean);
 
 const cors = {
   "Access-Control-Allow-Origin": "*",
@@ -41,6 +45,14 @@ Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: cors });
   if (req.method !== "POST") return json({ error: "method_not_allowed" }, 405);
   try {
+    if (ALLOWED.length) {
+      const sb = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_ANON_KEY")!, {
+        global: { headers: { Authorization: req.headers.get("Authorization") ?? "" } },
+      });
+      const { data } = await sb.auth.getUser();
+      const email = data.user?.email?.toLowerCase();
+      if (!email || !ALLOWED.includes(email)) return json({ error: "not_allowed" }, 403);
+    }
     const { student, reports, lang } = await req.json();
     if (!Array.isArray(reports) || reports.length < 2) return json({ error: "not_enough_reports" }, 400);
     const language = lang === "en" ? "English" : "Ukrainian";
