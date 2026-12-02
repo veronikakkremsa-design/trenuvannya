@@ -383,7 +383,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 .trow .tn b{display:block;font-size:16px;overflow-wrap:anywhere}
 .trow .tp{display:flex;flex-direction:column;align-items:flex-end;gap:4px}
 .trow.x{opacity:.5}
-.ideas{border-radius:14px}
+.ideas{border-radius:14px;margin-bottom:10px}
 .ideas.glass{color:var(--ink)}
 /* ---------- reports ---------- */
 .secbar{display:flex;justify-content:space-between;align-items:center;width:100%;border-radius:12px;padding:13px 16px;margin:6px 0 10px;text-align:left}
@@ -492,6 +492,22 @@ h1{font-weight:600;letter-spacing:-.02em}
 .p-warn{background:rgba(250,232,170,.9);color:#6b4d00}
 .p-bad{background:rgba(246,200,200,.9);color:#8f2424}
 .p-mut{background:rgba(255,255,255,.55)}
+/* ---------- motion: soft page, sheet and press transitions ---------- */
+#view.enter>*{animation:tsRise .38s cubic-bezier(.2,.8,.25,1) both}
+#view.enter>*:nth-child(2){animation-delay:.03s}#view.enter>*:nth-child(3){animation-delay:.06s}#view.enter>*:nth-child(4){animation-delay:.09s}#view.enter>*:nth-child(5){animation-delay:.12s}#view.enter>*:nth-child(n+6){animation-delay:.15s}
+@keyframes tsRise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+#sheet.in{animation:tsFade .25s ease both}#sheet.in .sheet{animation:tsUp .34s cubic-bezier(.2,.85,.25,1) both}
+#sheet.out{animation:tsFade .22s ease reverse both}#sheet.out .sheet{animation:tsUp .22s ease-in reverse both}
+@keyframes tsFade{from{opacity:0}to{opacity:1}}
+@keyframes tsUp{from{transform:translateY(40px);opacity:.4}to{transform:none;opacity:1}}
+button,.kpi,.tab,.seg button,.chip{transition:transform .18s cubic-bezier(.3,.7,.4,1),background-color .25s,color .25s,box-shadow .25s,opacity .2s}
+button:active{transform:scale(.97)}
+.tab:active,.seg button:active,.chip:active{transform:scale(.94)}
+.prog i,.track i,.bar .stk,.donut circle{transition:width .5s ease,height .5s ease,stroke-dasharray .5s ease}
+#toast:not([hidden]){animation:tsToast .3s cubic-bezier(.2,.85,.25,1) both}
+@keyframes tsToast{from{opacity:0;transform:translate(-50%,10px)}to{opacity:1;transform:translate(-50%,0)}}
+html{scroll-behavior:smooth}
+@media(prefers-reduced-motion:reduce){#view.enter>*,#sheet.in,#sheet.in .sheet,#sheet.out,#sheet.out .sheet,#toast:not([hidden]){animation:none}button,.kpi,.tab,.seg button,.chip{transition:none}button:active{transform:none}html{scroll-behavior:auto}}
 /* ================= CARPET THEME: html.carpet (built on the glass theme) =================
    Persian carpet ground · warm cream glass · navy glass for emphasis · garnet for selection · gold and blue accents */
 html.carpet{--card:rgba(242,231,212,.6);--card2:rgba(242,231,212,.86);--ink:#1f1514;--mut:#6a5648;--line:rgba(70,30,20,.14);--mocha:rgba(18,21,38,.76);--rosea:#b3322f;--roseb:#861c1e;--shadow:0 10px 26px -14px rgba(0,0,0,.65)}
@@ -639,6 +655,7 @@ html.std .spark i{background:var(--acc)}
 </style>
 <script src="../supabase.js"></script>
 <script src="../config.js"></script>
+<script src="i18n.js?v=3"></script>
 </head>
 <body>
 <div class="sbar"></div>
@@ -661,11 +678,14 @@ const STAR=(n,R,r)=>{let d='';for(let i=0;i<2*n;i++){const a=Math.PI*i/n-Math.PI
 const CI={gold:`<svg viewBox="0 0 24 24" fill="currentColor"><path d="${STAR(12,11.5,7.8)}" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round"/></svg>`,
  pink:'<svg viewBox="0 0 24 24" fill="currentColor"><ellipse cx="12" cy="12" rx="3" ry="11.2" transform="rotate(45 12 12)"/><ellipse cx="12" cy="12" rx="3" ry="11.2" transform="rotate(-45 12 12)"/></svg>',
  brown:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 .3C12.8 8.2 15.8 11.2 23.7 12 15.8 12.8 12.8 15.8 12 23.7 11.2 15.8 8.2 12.8.3 12 8.2 11.2 11.2 8.2 12 .3z"/></svg>'};
-const MN=['Січень','Лютий','Березень','Квітень','Травень','Червень','Липень','Серпень','Вересень','Жовтень','Листопад','Грудень'];
-const MG=['січня','лютого','березня','квітня','травня','червня','липня','серпня','вересня','жовтня','листопада','грудня'];
-const MS=['Січ','Лют','Бер','Кві','Тра','Чер','Лип','Сер','Вер','Жов','Лис','Гру'];
-const WD=['Пн','Вт','Ср','Чт','Пт','Сб','Нд'];
-const WDF=['понеділок','вівторок','середа','четвер','пʼятниця','субота','неділя'];
+/* ---------- language ---------- */
+let LANG='uk';try{LANG=localStorage.getItem('ts-lang')==='en'?'en':'uk'}catch(e){}
+const TR=t=>LANG==='en'&&window.TS_I18N?TS_I18N.tr(t):t;
+let MN=['Січень','Лютий','Березень','Квітень','Травень','Червень','Липень','Серпень','Вересень','Жовтень','Листопад','Грудень'];
+let MG=['січня','лютого','березня','квітня','травня','червня','липня','серпня','вересня','жовтня','листопада','грудня'];
+let MS=['Січ','Лют','Бер','Кві','Тра','Чер','Лип','Сер','Вер','Жов','Лис','Гру'];
+let WD=['Пн','Вт','Ср','Чт','Пт','Сб','Нд'];
+let WDF=['понеділок','вівторок','середа','четвер','пʼятниця','субота','неділя'];
 const PR={high:'Високий',mid:'Середній',low:'Низький'},PRN={high:0,mid:1,low:2};
 const ICATS=['Ідеї для уроків','Цікаві вправи','Ресурси для викладання','Розвиток практики','Майбутні проєкти'];
 const ic=(p,w=20)=>`<svg width="${w}" height="${w}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">${p}</svg>`;
@@ -693,7 +713,7 @@ const hm=m=>pad(Math.floor(m/60)%24)+':'+pad(m%60);
 const nowMin=()=>{const d=new Date();return d.getHours()*60+d.getMinutes()};
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
 const num=v=>{const n=parseFloat(String(v??'').replace(',','.'));return isFinite(n)?n:0};
-const pl=(n,a,b,c)=>{const t=n%10,h=n%100;return t===1&&h!==11?a:t>=2&&t<=4&&(h<10||h>=20)?b:c};
+const pl=(n,a,b,c)=>{if(LANG==='en'){const e=window.TS_I18N&&TS_I18N.PL[a];if(e)return n===1?e[0]:e[1]}const t=n%10,h=n%100;return t===1&&h!==11?a:t>=2&&t<=4&&(h<10||h>=20)?b:c};
 const byDT=(a,b)=>(a.date+(a.time||'99')).localeCompare(b.date+(b.time||'99'));
 /* ---------- time zones: lesson times are stored in my zone ---------- */
 const TZS=[['America/Argentina/Buenos_Aires','Буенос-Айрес'],['Europe/Kyiv','Київ'],['Europe/Warsaw','Варшава'],['Europe/Berlin','Берлін'],['Europe/Prague','Прага'],['Europe/Vienna','Відень'],['Europe/Rome','Рим'],['Europe/Madrid','Мадрид'],['Europe/Paris','Париж'],['Europe/Lisbon','Лісабон'],['Europe/London','Лондон'],['Europe/Dublin','Дублін'],['Europe/Helsinki','Гельсінкі'],['Europe/Tallinn','Таллінн'],['Europe/Chisinau','Кишинів'],['Europe/Istanbul','Стамбул'],['Asia/Tbilisi','Тбілісі'],['Asia/Dubai','Дубай'],['America/Montevideo','Монтевідео'],['America/Sao_Paulo','Сан-Паулу'],['America/Santiago','Сантьяго'],['America/New_York','Нью-Йорк'],['America/Toronto','Торонто'],['America/Chicago','Чикаго'],['America/Los_Angeles','Лос-Анджелес']];
@@ -716,7 +736,7 @@ const tzOpts=sel=>TZS.map(([z,n])=>`<option value="${z}"${z===sel?' selected':''
 
 const S={view:'home',ready:false,mode:'',note:'',students:[],lessons:[],ideas:[],packs:[],settings:{},q:'',fcat:'all',stu:null,hist:false,cv:'week',sel:today(),fp:'month',fref:today(),f1:addD(today(),-30),f2:today(),rstu:'all',rym:today().slice(0,7),sym:today().slice(0,7),itab:'tasks',tfil:'open',isort:'prio',icat:'all',iq:'',sh:null,form:null,confirm:null,packMsg:''};
 const cur=()=>S.settings.cur||'₴';
-const moneyT=n=>{const v=Math.round(num(n)*100)/100;return v.toLocaleString('uk-UA')+' '+cur()};
+const moneyT=n=>{const v=Math.round(num(n)*100)/100;return v.toLocaleString(LANG==='en'?'en-US':'uk-UA')+' '+cur()};
 const money=n=>'<span class="mny">'+moneyT(n)+'</span>';
 
 /* ---------- storage: Supabase when signed in, otherwise this device ---------- */
@@ -731,7 +751,7 @@ const local={subs:{},
 const CFG=window.WT_CONFIG||{};
 const SB_ON=!!(CFG.url&&CFG.key&&window.supabase&&!/YOUR_/.test(CFG.url+CFG.key));
 let SB=null,UID=null;
-const COLLS=['students','lessons','packs','ideas','settings'],PFX='ts_';
+const COLLS=['students','lessons','packs','ideas','settings','insights'],PFX='ts_';
 const supa={cache:{},subs:{},
   emit(c){this.subs[c]?.(Object.entries(this.cache[c]||{}).map(([id,v])=>({id,...v})))},
   sub(c,cb){this.subs[c]=cb;if(this.cache[c])this.emit(c)},
@@ -749,7 +769,7 @@ const supa={cache:{},subs:{},
 let store=local;
 async function put(c,o){const {id,...rest}=o;try{await store.save(c,id,JSON.parse(JSON.stringify(rest)));return true}catch(e){toast('Не вдалося зберегти'+(e&&e.code?' ('+e.code+')':''));return false}}
 async function drop(c,id){try{await store.del(c,id);return true}catch(e){toast('Не вдалося видалити');return false}}
-let tt;function toast(m){const t=$('#toast');t.textContent=m+(S.packMsg?' · '+S.packMsg:'');S.packMsg='';t.hidden=false;clearTimeout(tt);tt=setTimeout(()=>t.hidden=true,3200)}
+let tt;function toast(m){const t=$('#toast');t.textContent=TR(m+(S.packMsg?' · '+S.packMsg:''));S.packMsg='';t.hidden=false;clearTimeout(tt);tt=setTimeout(()=>t.hidden=true,3200)}
 
 /* ---------- data helpers ---------- */
 const stu=id=>S.students.find(s=>s.id===id);
@@ -836,7 +856,7 @@ function attItems(){
     ...salaries().filter(x=>x.st==='late'||(x.st==='wait'&&addD(today(),5)>=x.due)).map(x=>`<button class="att ${cc(x.k)}" data-act="tab" data-v="fin"><span class="ii badge" style="width:34px;height:34px">${CI[x.k]}</span><span><b>Зарплата ${CATS[x.k].n}: ${money(x.sum-x.got)}</b><small style="color:${x.st==='late'?'var(--bad)':'var(--mut)'}">за ${ymName(x.ym)} · ${x.st==='late'?'прострочено, мала бути до ':'до '}${nice(x.due)}</small></span>${CH}</button>`),
     dSum?`<button class="att" data-act="debts"><span class="ii i-debt">${ic('<path d="M4 7a2 2 0 012-2h11v4"/><rect x="3" y="7" width="18" height="13" rx="2.5"/>',18)}</span><span><b>Борги: ${money(dSum)}</b><small>${debtors.length} ${pl(debtors.length,'учень має','учні мають','учнів мають')} неоплачені заняття</small></span>${CH}</button>`:'',
     ...low.map(x=>`<button class="att" data-act="openS" data-id="${esc(x.s.id)}"><span class="ii i-pack">${ic('<rect x="3" y="6" width="18" height="12" rx="2"/><path d="M8 6v12"/>',18)}</span><span><b>Абонемент: ${esc(x.s.name)}</b><small>${x.left?'Залишилось 1 заняття':'Заняття закінчились — запропонуйте новий'}</small></span>${CH}</button>`),
-    ...due.slice(0,4).map(i=>`<div class="att"><button class="ring" data-act="itog" data-id="${esc(i.id)}" aria-label="Виконано" style="width:30px;height:30px">${TICK}</button><button data-act="editI" data-id="${esc(i.id)}"><b>${esc(i.text)}</b><small style="color:${dueOf(i)<t?'var(--bad)':'var(--mut)'}">${dueOf(i)<t?'Прострочено · '+nice(dueOf(i)):'Сьогодні'}${i.time?' о '+esc(i.time):''} · ${PR[i.prio||'mid'].toLowerCase()} пріоритет</small></button><span></span></div>`)].filter(Boolean);
+    ...due.slice(0,4).map(i=>`<div class="att"><button class="ring" data-act="itog" data-id="${esc(i.id)}" aria-label="Виконано" style="width:30px;height:30px">${TICK}</button><button data-act="editI" data-id="${esc(i.id)}"><b data-raw>${esc(i.text)}</b><small style="color:${dueOf(i)<t?'var(--bad)':'var(--mut)'}">${dueOf(i)<t?'Прострочено · '+nice(dueOf(i)):'Сьогодні'}${i.time?' о '+esc(i.time):''} · ${PR[i.prio||'mid'].toLowerCase()} пріоритет</small></button><span></span></div>`)].filter(Boolean);
   return att;
 }
 function vHome(){
@@ -857,7 +877,7 @@ function vHome(){
   else if(ended){const w=who(ended);hero=`<div class="nowc glass"><div class="nowc-h"><span class="live off">Заняття завершилось</span><b>${range(ended)}</b></div><h2>${esc(w.name)}</h2>
     <div class="nowc-r"><p class="mut" style="margin:0">Заповніть звіт, поки все свіже</p><button class="primary" style="margin:0;width:auto;padding:12px 18px" data-act="report" data-id="${esc(ended.id)}">Заповнити звіт</button></div></div>`}
   else if(next){const w=who(next),d=mins(next.time)-nm;hero=`<button class="nowc glass" data-act="lesson" data-id="${esc(next.id)}"><div class="nowc-h"><span class="live soon">Далі · ${d<60?'через '+d+' хв':'о '+esc(next.time)}</span><b>${range(next)}</b></div><h2>${esc(w.name)}</h2><div class="nowc-m"><span>${altOf(next)?'в учня '+esc(altOf(next)):esc(next.dur)+' хв'}</span><span>${money(next.price)}</span></div></button>`}
-  const kpi=(v,ico,title,sub,val)=>`<button class="kpi glass" data-act="tab" data-v="${v}"><span class="kpi-i">${ic(ico,24)}</span><span class="kpi-t"><b>${title}</b><small>${sub}</small></span><span class="kpi-v">${val}</span></button>`;
+  const kpi=(v,ico,title,sub,val)=>v==='fin'?`<div class="kpi glass" data-v="fin"><span class="kpi-i">${ic(ico,24)}</span><span class="kpi-t"><b>${title}</b><small>${sub}</small></span><span class="kpi-v">${val}</span></div>`:`<button class="kpi glass" data-act="tab" data-v="${v}"><span class="kpi-i">${ic(ico,24)}</span><span class="kpi-t"><b>${title}</b><small>${sub}</small></span><span class="kpi-v">${val}</span></button>`;
   return `<div class="head"><div><h1>teacher's space</h1><p>${niceW(t).replace(', ',', ')} · ${tl.length?tl.length+' '+pl(tl.length,'заняття','заняття','занять'):'занять немає'}<br>${clocks()}</p></div><div class="hb"><button class="ibtn bell" data-act="notif" aria-label="Сповіщення">${ic('<path d="M6 16V11a6 6 0 0112 0v5l2 2H4z"/><path d="M10 21h4"/>',22)}${att.length?'<i></i>':''}</button><button class="ibtn" data-act="settings" aria-label="Налаштування">${GEAR}</button></div></div>
   ${hero}
   <div class="kpis">
@@ -893,6 +913,27 @@ function sList(){
     return `<button class="srow ${cc(s.cat)}" data-act="openS" data-id="${esc(s.id)}"><span class="badge">${CI[s.cat]||CI.brown}</span><span><b>${esc(s.name)}</b><small>${(()=>{const n=lessonsIn(today(),addD(today(),14)).find(l=>l.studentId===s.id&&l.status==='planned'&&!isPast(l)),c=S.lessons.filter(l=>l.studentId===s.id&&l.status==='done').length;return (n?'далі '+nice(n.date)+(n.time?', '+esc(n.time):''):esc(schedText(s)))+' · '+c+' '+pl(c,'заняття','заняття','занять')})()}${p?' · абонемент: '+packLeft(p):''}</small></span><span class="r"><b>${money(s.price)}</b>${debt?`<br><span class="pill p-bad">борг ${money(debt)}</span>`:''}</span></button>`}).join('');
 }
 
+/* ---------- AI lesson ideas (Supabase Edge Function "lesson-ideas" calls Claude; the key never reaches the browser) ---------- */
+const aiList=(t,a)=>a&&a.length?`<p style="margin:10px 0 2px"><b>${t}</b></p><ul style="margin:0;padding-left:18px" data-raw>${a.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:'';
+function aiBlock(s,reps){const ins=(S.insights||{})[s.id],busy=S.aiBusy===s.id,n=reps.length;
+  if(n<3&&!ins)return `<h3>AI-ідеї для занять</h3><div class="empty">Після 3 звітів AI проаналізує прогрес і запропонує ідеї для наступних занять. Зараз звітів: ${n}</div>`;
+  let h='<h3>AI-ідеї для занять</h3>';
+  if(ins)h+=`<div class="box" style="padding:14px 16px"><p style="margin:0" data-raw>${esc(ins.summary)}</p>${aiList('Сильні сторони',ins.strengths)}${aiList('Над чим працювати далі',ins.focus)}<p class="hint" style="margin:10px 0 0">Оновлено ${nice(ds(new Date(ins.at)))} · за ${ins.n} ${pl(ins.n,'звіт','звіти','звітів')}</p></div>`
+    +(ins.ideas||[]).map((x,i)=>`<div class="rep"><div class="rep-h"><b data-raw>${esc(x.title)}</b></div><p data-raw>${esc(x.activity)}</p><p><em>Чому це підходить</em><span data-raw>${esc(x.why)}</span></p><button class="ghost wide" style="margin-top:10px" data-act="aiSave" data-s="${esc(s.id)}" data-i="${i}">Зберегти в мої ідеї</button></div>`).join('');
+  return h+`<button class="primary" data-act="aiRun" data-s="${esc(s.id)}"${busy?' disabled':''}>${busy?'AI аналізує звіти…':ins?(ins.n===n?'Оновити ідеї':'Оновити: є нові звіти'):'Отримати ідеї від AI'}</button>
+  <p class="hint">AI бачить звіти, ціль та інтереси учня. Нові ідеї з'являються самі після кожних 3 звітів.</p>`}
+async function aiRun(sid,auto){const s=stu(sid);if(!s||S.aiBusy)return;
+  if(!SB){if(!auto)toast('AI працює після входу в акаунт');return}
+  const all=S.lessons.filter(l=>l.studentId===sid&&l.report).sort(byDT).reverse();
+  if(all.length<3){if(!auto)toast('Потрібно щонайменше 3 звіти');return}
+  S.aiBusy=sid;render();
+  try{const {data,error}=await SB.functions.invoke('lesson-ideas',{body:{lang:typeof LANG==='string'?LANG:'uk',student:{name:s.name,goal:s.goal||'',interests:s.interests||'',notes:s.notes||'',category:(CATS[s.cat]||CATS.brown).n},
+      reports:all.slice(0,12).map(l=>({date:l.date,minutes:num(l.dur),status:l.status,covered:l.report.covered||'',learned:l.report.learned||'',work:l.report.work||'',homework:l.report.hw||'',rating:l.report.rating||'',notes:l.report.notes||''}))}});
+    if(error)throw error;if(!data||data.error||!Array.isArray(data.ideas))throw new Error(data&&data.error||'empty');
+    await put('insights',{id:sid,summary:String(data.summary||''),strengths:data.strengths||[],focus:data.focus||[],ideas:data.ideas,at:Date.now(),n:all.length});
+    toast(auto?'AI підготував нові ідеї для '+s.name:'Ідеї готові')}
+  catch(e){if(!auto)toast(/not found|404|Failed to send/i.test(String(e&&(e.message||e)))?'AI ще не підключено — див. інструкцію':'AI зараз недоступний, спробуйте пізніше')}
+  finally{S.aiBusy=null;render()}}
 function vStudent(){
   const s=stu(S.stu);if(!s)return `<button class="back" data-act="tab" data-v="students">${CL}Учні</button><div class="empty">Учня не знайдено</div>`;
   const tab=S.ptab||'over',all=S.lessons.filter(l=>l.studentId===s.id).sort(byDT).reverse();
@@ -922,6 +963,7 @@ function vStudent(){
     body=`<div class="figs"><div class="fig"><b>${reps.length}</b><span>звітів</span></div><div class="fig"><b>${avg?avg.toFixed(1):'—'}</b><span>середня оцінка</span></div><div class="fig"><b>${rated.length?STARS(Math.round(avg)):'—'}</b><span>динаміка</span></div></div>
     ${rated.length>1?`<div class="box" style="padding:12px 16px"><div class="spark">${rated.slice(0,12).reverse().map(l=>`<i style="height:${num(l.report.rating)*20}%" title="${esc(nice(l.date))}"></i>`).join('')}</div><p class="hint" style="margin:6px 0 0">Оцінки останніх занять, від старших до нових</p></div>`:''}
     ${last.length?`<h3>Над чим працюємо</h3><div class="box">${last.map(x=>`<div class="row"><span>${esc(x)}</span></div>`).join('')}</div>`:''}
+    ${aiBlock(s,reps)}
     <h3>Звіти за місяць</h3>
     <div class="calbar"><button class="ibtn" data-act="sym" data-n="-1" aria-label="Попередній місяць">${CL}</button><h2>${MN[m-1]} ${y}</h2><button class="ibtn" data-act="sym" data-n="1" aria-label="Наступний місяць">${CR}</button></div>
     ${mr.length?mr.map(repCard).join(''):'<div class="empty">За цей місяць звітів немає</div>'}`}
@@ -943,7 +985,7 @@ function vStudent(){
   ${body}`;
 }
 const STARS=n=>'<span class="stars" aria-label="Оцінка '+n+' з 5">'+[1,2,3,4,5].map(i=>`<i class="${i<=n?'on':''}"></i>`).join('')+'</span>';
-const repCard=l=>{const w=who(l),r=l.report||{};const f=(t,v)=>v?`<p><em>${t}</em>${esc(v)}</p>`:'';return `<div class="rep ${cc(w.cat)}"><div class="rep-h"><b><span class="dot"></span>${esc(w.name)}</b>${r.rating?STARS(num(r.rating)):payPill(l)}</div><span class="mut" style="font-size:14px">${niceW(l.date)}${l.time?', '+esc(l.time):''} · ${esc(l.dur)} хв</span>
+const repCard=l=>{const w=who(l),r=l.report||{};const f=(t,v)=>v?`<p><em>${t}</em><span data-raw>${esc(v)}</span></p>`:'';return `<div class="rep ${cc(w.cat)}"><div class="rep-h"><b><span class="dot"></span>${esc(w.name)}</b>${r.rating?STARS(num(r.rating)):payPill(l)}</div><span class="mut" style="font-size:14px">${niceW(l.date)}${l.time?', '+esc(l.time):''} · ${esc(l.dur)} хв</span>
   ${f('Що проходили',r.covered)}${f('Що вдалося засвоїти',r.learned)}${f('Над чим попрацювати',r.work)}${f('Домашнє завдання',r.hw)}${f('Нотатки',r.notes)}
   <button class="ghost wide" style="margin-top:10px" data-act="report" data-id="${esc(l.id)}">Редагувати звіт</button></div>`};
 
@@ -1068,10 +1110,10 @@ function iList(){
   if(isT){a=a.filter(i=>S.tfil==='done'?i.done:!i.done&&(S.tfil==='open'||(S.tfil==='today'?dueOf(i)===t:dueOf(i)&&dueOf(i)<t)));
     a.sort((x,y)=>S.isort==='prio'?(PRN[x.prio||'mid']-PRN[y.prio||'mid'])||(dueOf(x)||'9').localeCompare(dueOf(y)||'9'):(dueOf(x)||'9').localeCompare(dueOf(y)||'9')||(PRN[x.prio||'mid']-PRN[y.prio||'mid']));
     const w=waiting().length,auto=w&&S.tfil!=='done'&&!q?`<button class="task auto" data-act="tab" data-v="reports"><span class="ring" style="border-color:currentColor"></span><span class="tx2"><b>Заповнити звіти: ${w}</b><small>Створено автоматично з календаря</small></span>${CH}</button>`:'';
-    return auto+(a.length?a.map(i=>{const d=dueOf(i),over=!i.done&&d&&d<t;return `<div class="task${i.done?' done':''}"><button class="ring${i.done?' on':''}" data-act="itog" data-id="${esc(i.id)}" aria-label="Виконано">${TICK}</button><button class="tx2" data-act="editI" data-id="${esc(i.id)}"><b>${esc(i.text)}</b><small>${d?`<span style="color:${over?'var(--bad)':'inherit'}">${over?'прострочено · ':''}${d===t?'сьогодні':niceW(d)}${i.time?' о '+esc(i.time):''}</span>`:'без дедлайну'}${i.remind&&d?' · '+BELL:''}</small></button><span class="pill pr-${i.prio||'mid'}">${PR[i.prio||'mid']}</span></div>`}).join(''):auto?'':`<div class="empty">${S.tfil==='done'?'Виконаних ще немає':'Завдань немає. Натисніть «+», щоб додати.'}</div>`);
+    return auto+(a.length?a.map(i=>{const d=dueOf(i),over=!i.done&&d&&d<t;return `<div class="task${i.done?' done':''}"><button class="ring${i.done?' on':''}" data-act="itog" data-id="${esc(i.id)}" aria-label="Виконано">${TICK}</button><button class="tx2" data-act="editI" data-id="${esc(i.id)}"><b data-raw>${esc(i.text)}</b><small>${d?`<span style="color:${over?'var(--bad)':'inherit'}">${over?'прострочено · ':''}${d===t?'сьогодні':niceW(d)}${i.time?' о '+esc(i.time):''}</span>`:'без дедлайну'}${i.remind&&d?' · '+BELL:''}</small></button><span class="pill pr-${i.prio||'mid'}">${PR[i.prio||'mid']}</span></div>`}).join(''):auto?'':`<div class="empty">${S.tfil==='done'?'Виконаних ще немає':'Завдань немає. Натисніть «+», щоб додати.'}</div>`);
   }
   a=a.filter(i=>S.icat==='done'?i.done:!i.done&&(S.icat==='all'||i.cat===S.icat)).sort((x,y)=>(y.created||0)-(x.created||0));
-  return a.length?a.map(i=>`<div class="task${i.done?' done':''}"><button class="ring${i.done?' on':''}" data-act="itog" data-id="${esc(i.id)}" aria-label="Реалізовано">${TICK}</button><button class="tx2" data-act="editI" data-id="${esc(i.id)}"><b>${esc(i.text)}</b>${i.notes?`<small>${esc(i.notes.slice(0,120))}</small>`:''}</button><span class="pill p-mut" style="max-width:120px;overflow:hidden;text-overflow:ellipsis">${esc(i.cat||'Без категорії')}</span></div>`).join('')
+  return a.length?a.map(i=>`<div class="task${i.done?' done':''}"><button class="ring${i.done?' on':''}" data-act="itog" data-id="${esc(i.id)}" aria-label="Реалізовано">${TICK}</button><button class="tx2" data-act="editI" data-id="${esc(i.id)}"><b data-raw>${esc(i.text)}</b>${i.notes?`<small data-raw>${esc(i.notes.slice(0,120))}</small>`:''}</button><span class="pill p-mut" style="max-width:120px;overflow:hidden;text-overflow:ellipsis">${esc(i.cat||'Без категорії')}</span></div>`).join('')
     :`<div class="empty">${S.icat==='done'?'Реалізованих ідей ще немає':'Тут порожньо — запишіть першу ідею'}</div>`;
 }
 
@@ -1193,7 +1235,8 @@ function shCats(){
 }
 function shSettings(){
   return `<div class="sheet-h"><h2>Налаштування</h2>${X}</div>
-  <label style="margin-top:6px">Тема додатка</label><div class="seg" style="margin:0">${[['std','Стандартна'],['zebra','Зебра'],['carpet','Килим'],['check','Клітинка']].map(([k,n])=>`<button class="${theme()===k?'on':''}" data-act="setTheme" data-v="${k}">${n}</button>`).join('')}</div>
+  <label style="margin-top:6px">Мова</label><div class="seg" style="margin:0"><button class="${LANG==='uk'?'on':''}" data-act="setLang" data-v="uk" data-raw>Українська</button><button class="${LANG==='en'?'on':''}" data-act="setLang" data-v="en">English</button></div>
+  <label>Тема додатка</label><div class="seg" style="margin:0">${[['std','Стандартна'],['zebra','Зебра'],['carpet','Килим'],['check','Клітинка']].map(([k,n])=>`<button class="${theme()===k?'on':''}" data-act="setTheme" data-v="${k}">${n}</button>`).join('')}</div>
   <p class="hint">Стандартна — перша версія, світла або темна, як на телефоні. Зебра — хутро й рожеве скло. Килим — перський килим, гранат, синій і золото. Клітинка — синя тканина з сердечками, картки як полотно.</p>
   <label>Валюта</label><div class="chips" style="margin:0">${['₴','$','€','zł','£'].map(c=>`<button class="chip${cur()===c?' on':''}" data-act="setcur" data-v="${c}" style="${cur()===c?'':'background:var(--field)'}">${c}</button>`).join('')}</div>
   <h3>Правила нарахування доходу</h3><p class="hint" style="margin-top:0">Яку частку від суми заняття ви отримуєте. Наприклад, якщо Golden Staff платить вам 60% від того, що сплачує учень, — вкажіть 60.</p>
@@ -1209,9 +1252,9 @@ function shSettings(){
   <p class="hint" style="text-align:right">Версія ${APPV}</p><h3>На iPhone</h3><p style="margin:0 2px" class="mut">Safari → «Поділитися» → «На початковий екран». Застосунок відкриватиметься як окрема іконка. Нагадування про заняття й завдання видно на головному екрані застосунку.</p>${S.mode==='cloud'?'<button class="ghost wide danger" data-act="logout">Вийти з акаунта</button>':''}`;
 }
 const SH={notif:shNotif,lesson:shLesson,move:shMove,cancel:shCancel,lform:shLForm,report:shReport,sform:shSForm,pack:shPack,iform:shIForm,cats:shCats,settings:shSettings};
-function openSheet(k){S.sh=k;renderSheet();$('#sheet').hidden=false;$('#sheetIn').scrollTop=0}
-function renderSheet(){if(!S.sh)return;const st=$('#sheetIn').scrollTop;$('#sheetIn').innerHTML=SH[S.sh]();$('#sheetIn').scrollTop=st}
-function closeSheet(){$('#sheet').hidden=true;S.sh=null;S.form=null;S.confirm=null}
+function openSheet(k){const was=!$('#sheet').hidden;S.sh=k;renderSheet();$('#sheet').hidden=false;$('#sheet').classList.remove('out');if(!was){$('#sheet').classList.remove('in');void $('#sheet').offsetWidth;$('#sheet').classList.add('in')}$('#sheetIn').scrollTop=0}
+function renderSheet(){if(!S.sh)return;const st=$('#sheetIn').scrollTop;$('#sheetIn').innerHTML=SH[S.sh]();if(LANG==='en'&&window.TS_I18N)TS_I18N.translate($('#sheetIn'));$('#sheetIn').scrollTop=st}
+function closeSheet(){const sh=$('#sheet');S.sh=null;S.form=null;S.confirm=null;if(sh.hidden)return;if(matchMedia('(prefers-reduced-motion: reduce)').matches){sh.hidden=true;return}sh.classList.remove('in');sh.classList.add('out');clearTimeout(window._sc);window._sc=setTimeout(()=>{if(!S.sh){sh.hidden=true;sh.classList.remove('out')}},220)}
 
 /* ---------- render ---------- */
 const theme=()=>{const c=document.documentElement.classList;return c.contains('std')?'std':c.contains('carpet')?'carpet':c.contains('check')?'check':'zebra'};
@@ -1233,9 +1276,10 @@ function render(){
   const v=S.view;document.querySelector('.tabs').hidden=v==='auth';if(v==='auth'){$('#view').innerHTML=vAuth();return}
   document.querySelectorAll('.tab').forEach(b=>b.classList.toggle('on',b.dataset.v===v||(v==='student'&&b.dataset.v==='students')||(v==='ideas'&&b.dataset.v==='home')||(v==='archive'&&b.dataset.v==='reports')));
   $('#view').innerHTML=!S.ready?'<p class="empty">Завантаження…</p>':({home:vHome,students:vStudents,student:vStudent,cal:vCal,fin:vFin,reports:vReports,archive:vArchive,ideas:vIdeas}[v]||vHome)();
+  if(LANG==='en'&&window.TS_I18N){TS_I18N.translate($('#view'));TS_I18N.translate(document.querySelector('.tabs'))}
 }
 function refresh(){const a=document.activeElement;if(a&&a.closest&&a.closest('#view')&&/INPUT|TEXTAREA|SELECT/.test(a.tagName)){S.pending=true;return}render();if(S.sh==='lesson')renderSheet()}
-function go(v){S.view=v;S.confirm=null;S.hist=false;render();window.scrollTo(0,0)}
+function go(v){S.view=v;S.confirm=null;S.hist=false;render();window.scrollTo(0,0);const el=$('#view');el.classList.remove('enter');void el.offsetWidth;el.classList.add('enter')}
 const fv=id=>{const e=document.getElementById(id);return e?e.value:''};
 function syncS(){const f=S.form;if(!f)return;[['name','name'],['goal','goal'],['dur','dur'],['price','price'],['int','interests'],['notes','notes'],['start','start'],['rate','myRate'],['tz','tz']].forEach(([k,p])=>{const e=document.getElementById('sf-'+k);if(e)f[p]=e.value});
   f.slots=f.slots.map((s,i)=>({d:+(fv('sl-d'+i)||s.d),t:fv('sl-t'+i)||s.t}))}
@@ -1305,13 +1349,17 @@ const A={
     const cf=clash(o),ck='c'+o.date+o.time+o.dur;if(cf.length&&S.confirm!==ck){S.confirm=ck;const e=$('#lf-alt');if(e){e.innerHTML='<b style="color:var(--bad)">Цей час уже зайнятий: '+cf.map(x=>esc(who(x).name)+' '+esc(x.time)+'–'+hm(mins(x.time)+num(x.dur))).join(', ')+'.</b> Натисніть «Зберегти» ще раз, щоб усе одно додати.'}toast('Час перетинається з іншим заняттям');return}
     if(await saveL(o)){closeSheet();toast('Заняття збережено');if(S.view==='cal')S.sel=d;render()}},
   report:b=>{S.cur=b.dataset.id;S.form=null;openSheet('report')},
+  aiRun:b=>aiRun(b.dataset.s,false),
+  aiSave:async b=>{const ins=(S.insights||{})[b.dataset.s],x=ins&&ins.ideas[+b.dataset.i];if(!x)return;const cat=icats().includes('Ідеї для уроків')?'Ідеї для уроків':'';
+    if(await put('ideas',{id:uid(),kind:'idea',text:x.title,notes:x.activity+'\n\n'+x.why,cat,done:false,created:Date.now()}))toast('Збережено в мої ідеї')},
   rate:b=>{syncR();S.form.rating=+b.dataset.v;renderSheet()},
   notif:()=>openSheet('notif'),
   ptab:b=>{S.ptab=b.dataset.v;render()},
   saveR:async()=>{const l=findL(S.cur);if(!l)return;const r=document.querySelector('input[name=rp]:checked'),wantPaid=r?r.value==='1':l.paid;
     const usePk=wantPaid&&!l.paid&&!l.pack&&!!activePack(l.studentId);
     const o={...l,paid:usePk?false:wantPaid,status:'done',cancel:null,report:{covered:fv('r-cov').trim(),learned:fv('r-lrn').trim(),work:fv('r-work').trim(),hw:fv('r-hw').trim(),rating:num((S.form||{}).rating)||num((l.report||{}).rating)||'',notes:fv('r-notes').trim(),at:Date.now()}};
-    if(await saveL(o,{pack:usePk})){S.form=null;closeSheet();toast('Звіт збережено');render()}},
+    if(await saveL(o,{pack:usePk})){S.form=null;closeSheet();toast('Звіт збережено');render();
+      const n=S.lessons.filter(x=>x.studentId===l.studentId&&x.report).length,ins=(S.insights||{})[l.studentId];if(!l.report&&n>=3&&n%3===0&&(!ins||ins.n<n))setTimeout(()=>aiRun(l.studentId,true),800)}},
   salGot:async b=>{const k=b.dataset.k,ym=b.dataset.ym,c='s'+k+ym;if(S.confirm!==c){S.confirm=c;render();return}S.confirm=null;
     const x=salaries().find(y=>y.k===k&&y.ym===ym);if(!x)return;let n=0;for(const l of x.un)if(await saveL({...l,paid:true}))n++;toast('Зарплату за '+ymName(ym)+' позначено: '+n+' '+pl(n,'заняття','заняття','занять'));render()},
   markPaid:async b=>{const l=findL(b.dataset.id);if(l&&await saveL({...l,paid:true})){toast('Позначено як оплачене');render()}},
@@ -1341,6 +1389,7 @@ const A={
     if(await put('settings',{...S.settings,id:'main',icats:[...icats(),n]})){S.settings.icats=[...icats(),n];renderSheet();render()}},
   delCat:async b=>{const i=+b.dataset.i,k='c'+i;if(S.confirm!==k){S.confirm=k;renderSheet();return}S.confirm=null;const n=icats().filter((_,j)=>j!==i);
     if(await put('settings',{...S.settings,id:'main',icats:n})){S.settings.icats=n;if(!n.includes(S.icat))S.icat='all';renderSheet();render()}},
+  setLang:async b=>{applyLang(b.dataset.v);renderSheet();render();await put('settings',{...S.settings,id:'main',lang:LANG});S.settings.lang=LANG},
   setTheme:async b=>{applyTheme(b.dataset.v);renderSheet();render();await put('settings',{...S.settings,id:'main',theme:b.dataset.v});S.settings.theme=b.dataset.v},
   setcur:async b=>{if(await put('settings',{...S.settings,id:'main',cur:b.dataset.v})){S.settings.cur=b.dataset.v;renderSheet();render()}},
   saveRules:async()=>{const r={};const pd={};for(const k in CATS){const v=fv('rule-'+k).trim();r[k]=v===''?100:Math.max(0,Math.min(100,num(v)));const d=fv('pd-'+k).trim();pd[k]=d===''?0:Math.max(1,Math.min(31,Math.round(num(d))))}
@@ -1383,8 +1432,15 @@ document.addEventListener('change',e=>{const t=e.target;
 document.addEventListener('focusout',()=>setTimeout(()=>{const a=document.activeElement;if(!(a&&a.closest&&a.closest('#view')&&/INPUT|TEXTAREA|SELECT/.test(a.tagName))&&S.pending){S.pending=false;render()}},50));
 setInterval(()=>{autoDone();if(S.view==='cal'||S.view==='home')refresh()},60000);
 
+const UKA={};
+function applyLang(v){LANG=v==='en'?'en':'uk';try{localStorage.setItem('ts-lang',LANG)}catch(e){}document.documentElement.lang=LANG==='en'?'en':'uk';
+  if(!UKA.MN)Object.assign(UKA,{MN,MG,MS,WD,WDF,brown:CATS.brown.n});const E=window.TS_I18N||{};
+  MN=LANG==='en'&&E.MN?E.MN:UKA.MN;MG=LANG==='en'&&E.MG?E.MG:UKA.MG;MS=LANG==='en'&&E.MS?E.MS:UKA.MS;WD=LANG==='en'&&E.WD?E.WD:UKA.WD;WDF=LANG==='en'&&E.WDF?E.WDF:UKA.WDF;
+  CATS.brown.n=LANG==='en'?'Own students':UKA.brown;
+  document.querySelectorAll('.tab').forEach(b=>{if(!b._uk)b._uk=b.lastChild.nodeValue;b.lastChild.nodeValue=LANG==='en'?TR(b._uk):b._uk})}
+applyLang(LANG);
 /* ---------- self-update: when the app comes back to the screen, load the newest version if one was published ---------- */
-const APPV='2 грудня · 3';
+const APPV='2026-12-02.4';
 async function checkUpdate(){try{const r=await fetch(location.pathname+'?u='+Date.now(),{cache:'no-store'});if(!r.ok)return;const t=await r.text(),m=/const APPV='([^']+)'/.exec(t);
   if(m&&m[1]!==APPV&&!S.sh&&!(document.activeElement&&/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName))){let n=0;try{n=+(sessionStorage.getItem('ts-upd-'+m[1])||0);sessionStorage.setItem('ts-upd-'+m[1],n+1)}catch(e){}if(n<2)location.replace(location.pathname+'?v='+encodeURIComponent(m[1]))}}catch(e){}}
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkUpdate()});
@@ -1393,8 +1449,8 @@ setTimeout(checkUpdate,4000);
 let wired=false;
 function wire(){if(wired)return;wired=true;const got={};const upd=k=>{got[k]=1;if(got.s&&got.l)S.ready=true;refresh()};
   store.sub('students',a=>{S.students=a;upd('s')});store.sub('lessons',a=>{S.lessons=a;upd('l')});
-  store.sub('packs',a=>{S.packs=a;refresh()});store.sub('ideas',a=>{S.ideas=a;refresh()});
-  store.sub('settings',a=>{S.settings=a.find(x=>x.id==='main')||{};if(S.settings.theme&&S.settings.theme!==theme())applyTheme(S.settings.theme);refresh()})}
+  store.sub('packs',a=>{S.packs=a;refresh()});store.sub('ideas',a=>{S.ideas=a;refresh()});store.sub('insights',a=>{S.insights=Object.fromEntries(a.map(x=>[x.id,x]));refresh()});
+  store.sub('settings',a=>{S.settings=a.find(x=>x.id==='main')||{};if(S.settings.theme&&S.settings.theme!==theme())applyTheme(S.settings.theme);if(S.settings.lang&&S.settings.lang!==LANG)applyLang(S.settings.lang);refresh()})}
 async function startUser(user){UID=user.id;S.email=user.email;S.mode='cloud';store=supa;S.auth=null;S.view='home';S.ready=false;wire();render();
   try{await supa.load();S.ready=true;render();supa.live();autoDone()}catch(e){S.ready=true;S.note='Немає доступу до даних ('+(e.message||e.code||'error')+')';render()}}
 (async()=>{
