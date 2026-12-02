@@ -1206,7 +1206,7 @@ function shSettings(){
   <p class="hint">Календар показує ваш час, а поруч — час учня і другий годинник. Новим учням за замовчуванням ставиться другий пояс.</p><button class="ghost wide" data-act="saveTz">Зберегти часові пояси</button>
   <h3>Дані</h3><p style="margin:0 2px">${S.mode==='cloud'?'Дані зберігаються у вашому акаунті ('+esc(S.email||'')+') і синхронізуються між телефоном і компʼютером. Бачите їх тільки ви. Вхід той самий, що в «Моїх тренуваннях».':'Дані зберігаються лише на цьому пристрої.'}</p>
   <button class="ghost wide" data-act="backup">Завантажити резервну копію</button><button class="ghost wide" data-act="imp">Відновити з копії (.json)</button>
-  <p class="hint" style="text-align:right">Версія 2 грудня · 2</p><h3>На iPhone</h3><p style="margin:0 2px" class="mut">Safari → «Поділитися» → «На початковий екран». Застосунок відкриватиметься як окрема іконка. Нагадування про заняття й завдання видно на головному екрані застосунку.</p>${S.mode==='cloud'?'<button class="ghost wide danger" data-act="logout">Вийти з акаунта</button>':''}`;
+  <p class="hint" style="text-align:right">Версія ${APPV}</p><h3>На iPhone</h3><p style="margin:0 2px" class="mut">Safari → «Поділитися» → «На початковий екран». Застосунок відкриватиметься як окрема іконка. Нагадування про заняття й завдання видно на головному екрані застосунку.</p>${S.mode==='cloud'?'<button class="ghost wide danger" data-act="logout">Вийти з акаунта</button>':''}`;
 }
 const SH={notif:shNotif,lesson:shLesson,move:shMove,cancel:shCancel,lform:shLForm,report:shReport,sform:shSForm,pack:shPack,iform:shIForm,cats:shCats,settings:shSettings};
 function openSheet(k){S.sh=k;renderSheet();$('#sheet').hidden=false;$('#sheetIn').scrollTop=0}
@@ -1383,6 +1383,12 @@ document.addEventListener('change',e=>{const t=e.target;
 document.addEventListener('focusout',()=>setTimeout(()=>{const a=document.activeElement;if(!(a&&a.closest&&a.closest('#view')&&/INPUT|TEXTAREA|SELECT/.test(a.tagName))&&S.pending){S.pending=false;render()}},50));
 setInterval(()=>{autoDone();if(S.view==='cal'||S.view==='home')refresh()},60000);
 
+/* ---------- self-update: when the app comes back to the screen, load the newest version if one was published ---------- */
+const APPV='2 грудня · 3';
+async function checkUpdate(){try{const r=await fetch(location.pathname+'?u='+Date.now(),{cache:'no-store'});if(!r.ok)return;const t=await r.text(),m=/const APPV='([^']+)'/.exec(t);
+  if(m&&m[1]!==APPV&&!S.sh&&!(document.activeElement&&/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName))){let n=0;try{n=+(sessionStorage.getItem('ts-upd-'+m[1])||0);sessionStorage.setItem('ts-upd-'+m[1],n+1)}catch(e){}if(n<2)location.replace(location.pathname+'?v='+encodeURIComponent(m[1]))}}catch(e){}}
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkUpdate()});
+setTimeout(checkUpdate,4000);
 /* ---------- boot ---------- */
 let wired=false;
 function wire(){if(wired)return;wired=true;const got={};const upd=k=>{got[k]=1;if(got.s&&got.l)S.ready=true;refresh()};
