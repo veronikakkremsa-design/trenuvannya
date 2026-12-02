@@ -6,7 +6,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" id="sbs">
-<script>try{if((localStorage.getItem('ts-theme')||'zebra')==='std'){document.documentElement.classList.add('std');document.getElementById('sbs').content='default'}}catch(e){}</script>
+<script>try{var tt=localStorage.getItem('ts-theme')||'zebra';if(tt==='std'){document.documentElement.classList.add('std');document.getElementById('sbs').content='default'}if(tt==='carpet')document.documentElement.classList.add('carpet')}catch(e){}</script>
 <meta name="apple-mobile-web-app-title" content="teacher's space">
 <meta name="theme-color" content="#171313">
 <link rel="manifest" href="manifest.webmanifest">
@@ -492,6 +492,35 @@ h1{font-weight:600;letter-spacing:-.02em}
 .p-warn{background:rgba(250,232,170,.9);color:#6b4d00}
 .p-bad{background:rgba(246,200,200,.9);color:#8f2424}
 .p-mut{background:rgba(255,255,255,.55)}
+/* ================= CARPET THEME: html.carpet (built on the glass theme) =================
+   Persian carpet ground · warm cream glass · navy glass for emphasis · garnet for selection · gold and blue accents */
+html.carpet{--card:rgba(242,231,212,.6);--card2:rgba(242,231,212,.86);--ink:#1f1514;--mut:#6a5648;--line:rgba(70,30,20,.14);--mocha:rgba(18,21,38,.76);--rosea:#b3322f;--roseb:#861c1e;--shadow:0 10px 26px -14px rgba(0,0,0,.65)}
+html.carpet body::before{background:#2a0d0d url(img/carpet.jpg) center/cover no-repeat}
+html.carpet body::after{background:linear-gradient(180deg,rgba(14,8,8,.4),rgba(14,8,8,.12) 40%,rgba(14,8,8,.42))}
+html.carpet .sbar{background:rgba(20,10,10,.55)}
+html.carpet :is(.tab.on,.seg button.on,.chip.on,.md.sel,.ychips .chip.on,.rate button.on,.sheet .chip.on){color:#f7ecd8!important;box-shadow:0 0 16px -3px rgba(179,50,47,.65)!important}
+html.carpet .md.sel b,html.carpet .md.sel.today b{color:#f7ecd8!important}
+html.carpet .tab{color:#3a2a24}
+html.carpet .cnt{background:#c9a45a;color:#1f1514}
+html.carpet .live{background:rgba(179,50,47,.16);color:#861c1e}
+html.carpet .live.off{background:rgba(201,164,90,.35);color:#4a3510}
+html.carpet .attn .att .ii{background:rgba(201,164,90,.4)!important;color:#f7ecd8!important}
+html.carpet .attn .att .ii.badge{background:var(--cb)!important;color:var(--ci)!important}
+html.carpet .go{background:#861c1e!important;color:#f7ecd8}
+html.carpet .prog i{background:#861c1e}
+html.carpet .prog.light i{background:#c9a45a}
+html.carpet .qn{background:#861c1e}
+html.carpet .ring{border-color:#b3322f}
+html.carpet .ring.on{background:#861c1e;border-color:#861c1e;color:#f7ecd8}
+html.carpet .bell i{background:#c9a45a;box-shadow:0 0 0 2px #f2e7d4}
+html.carpet .nowl,html.carpet .nowl::before{background:#b3322f}
+html.carpet .md.today b,html.carpet .tg-h div.today b{color:#b3322f}
+html.carpet .stars i.on,html.carpet .spark i{background:#861c1e}
+html.carpet .kpi::after{background:radial-gradient(closest-side,rgba(201,164,90,.45),transparent)}
+html.carpet .c-gold{--c:#b3262b;--bar:rgba(222,160,150,.64)}
+html.carpet .c-pink{--c:#3d6f96;--bar:rgba(168,196,220,.64)}
+html.carpet .c-brown{--c:#c9a45a;--bar:rgba(234,214,165,.68)}
+html.carpet .sheet{background:rgba(242,231,212,.95)}
 /* ================= STANDARD THEME (the first version): html.std ================= */
 html.std{color-scheme:light dark;--bg:light-dark(#f2f2f7,#000);--card:light-dark(#fff,#1c1c1e);--card2:var(--card);--ink:light-dark(#111114,#f5f5f7);--mut:light-dark(#6b6b73,#9a9aa1);--line:light-dark(#e3e3e8,#2e2e33);--field:light-dark(#f2f2f7,#2a2a2e);--acc:light-dark(#1c1c1e,#f5f5f7);--acc-ink:light-dark(#fff,#111);--ok:light-dark(#1f7a44,#5ccf86);--bad:light-dark(#b3372f,#ff8a80);--warn:light-dark(#9a6200,#f5b94a);--now:#e5484d;--shadow:none;
 --gold-bg:light-dark(#fcefb4,#3b3317);--gold-ink:light-dark(#5e4a0c,#f5dc86);--rose-bg:light-dark(#f3d5d5,#3a2121);--rose-ink:light-dark(#8a2a2a,#f4a7a7);--lilac-bg:light-dark(#efd7ee,#33213a);--lilac-ink:light-dark(#6a2d5d,#e8b3e0);--sand-bg:light-dark(#e6d9c8,#30291f);--sand-ink:light-dark(#5b4530,#e0c8a8)}
@@ -1130,8 +1159,8 @@ function shCats(){
 }
 function shSettings(){
   return `<div class="sheet-h"><h2>Налаштування</h2>${X}</div>
-  <label style="margin-top:6px">Тема додатка</label><div class="seg" style="margin:0"><button class="${theme()==='std'?'on':''}" data-act="setTheme" data-v="std">Стандартна</button><button class="${theme()==='zebra'?'on':''}" data-act="setTheme" data-v="zebra">Зебра</button></div>
-  <p class="hint">Стандартна — перша версія: світла або темна, як на телефоні. Зебра — хутро зебри й рожеве скло.</p>
+  <label style="margin-top:6px">Тема додатка</label><div class="seg" style="margin:0">${[['std','Стандартна'],['zebra','Зебра'],['carpet','Килим']].map(([k,n])=>`<button class="${theme()===k?'on':''}" data-act="setTheme" data-v="${k}">${n}</button>`).join('')}</div>
+  <p class="hint">Стандартна — перша версія, світла або темна, як на телефоні. Зебра — хутро й рожеве скло. Килим — перський килим, гранат, синій і золото.</p>
   <label>Валюта</label><div class="chips" style="margin:0">${['₴','$','€','zł','£'].map(c=>`<button class="chip${cur()===c?' on':''}" data-act="setcur" data-v="${c}" style="${cur()===c?'':'background:var(--field)'}">${c}</button>`).join('')}</div>
   <h3>Правила нарахування доходу</h3><p class="hint" style="margin-top:0">Яку частку від суми заняття ви отримуєте. Наприклад, якщо Golden Staff платить вам 60% від того, що сплачує учень, — вкажіть 60.</p>
   <div class="box">${Object.entries(CATS).map(([k,v])=>`<div class="row ${v.c}" style="align-items:center"><span style="display:flex;align-items:center;gap:8px"><span class="dot"></span>${v.n}</span><span style="display:flex;align-items:center;gap:6px;flex:0 0 110px"><input type="number" inputmode="decimal" id="rule-${k}" value="${esc(rule(k))}" style="text-align:right;padding:8px 10px">%</span></div>`).join('')}</div>
@@ -1143,7 +1172,7 @@ function shSettings(){
   <p class="hint">Календар показує ваш час, а поруч — час учня і другий годинник. Новим учням за замовчуванням ставиться другий пояс.</p><button class="ghost wide" data-act="saveTz">Зберегти часові пояси</button>
   <h3>Дані</h3><p style="margin:0 2px">${S.mode==='cloud'?'Дані зберігаються у вашому акаунті ('+esc(S.email||'')+') і синхронізуються між телефоном і компʼютером. Бачите їх тільки ви. Вхід той самий, що в «Моїх тренуваннях».':'Дані зберігаються лише на цьому пристрої.'}</p>
   <button class="ghost wide" data-act="backup">Завантажити резервну копію</button><button class="ghost wide" data-act="imp">Відновити з копії (.json)</button>
-  <p class="hint" style="text-align:right">Версія 1 грудня · 6</p><h3>На iPhone</h3><p style="margin:0 2px" class="mut">Safari → «Поділитися» → «На початковий екран». Застосунок відкриватиметься як окрема іконка. Нагадування про заняття й завдання видно на головному екрані застосунку.</p>${S.mode==='cloud'?'<button class="ghost wide danger" data-act="logout">Вийти з акаунта</button>':''}`;
+  <p class="hint" style="text-align:right">Версія 2 грудня · 1</p><h3>На iPhone</h3><p style="margin:0 2px" class="mut">Safari → «Поділитися» → «На початковий екран». Застосунок відкриватиметься як окрема іконка. Нагадування про заняття й завдання видно на головному екрані застосунку.</p>${S.mode==='cloud'?'<button class="ghost wide danger" data-act="logout">Вийти з акаунта</button>':''}`;
 }
 const SH={notif:shNotif,lesson:shLesson,move:shMove,cancel:shCancel,lform:shLForm,report:shReport,sform:shSForm,pack:shPack,iform:shIForm,cats:shCats,settings:shSettings};
 function openSheet(k){S.sh=k;renderSheet();$('#sheet').hidden=false;$('#sheetIn').scrollTop=0}
@@ -1151,9 +1180,9 @@ function renderSheet(){if(!S.sh)return;const st=$('#sheetIn').scrollTop;$('#shee
 function closeSheet(){$('#sheet').hidden=true;S.sh=null;S.form=null;S.confirm=null}
 
 /* ---------- render ---------- */
-const theme=()=>document.documentElement.classList.contains('std')?'std':'zebra';
-function applyTheme(v){const std=v==='std';document.documentElement.classList.toggle('std',std);try{localStorage.setItem('ts-theme',std?'std':'zebra')}catch(e){}
-  document.querySelectorAll('meta[name=theme-color]').forEach(m=>m.content=std?(matchMedia('(prefers-color-scheme: dark)').matches?'#000000':'#f2f2f7'):'#171313')}
+const theme=()=>{const c=document.documentElement.classList;return c.contains('std')?'std':c.contains('carpet')?'carpet':'zebra'};
+function applyTheme(v){v=['std','carpet'].includes(v)?v:'zebra';const c=document.documentElement.classList;c.toggle('std',v==='std');c.toggle('carpet',v==='carpet');try{localStorage.setItem('ts-theme',v)}catch(e){}
+  document.querySelectorAll('meta[name=theme-color]').forEach(m=>m.content=v==='std'?(matchMedia('(prefers-color-scheme: dark)').matches?'#000000':'#f2f2f7'):v==='carpet'?'#2a0d0d':'#171313')}
 function vAuth(){
   const A=S.auth||{},mode=A.mode||'login',up=mode==='signup';
   const msg=`${A.err?`<p class="err">${esc(A.err)}</p>`:''}${A.ok?`<p class="okmsg">${esc(A.ok)}</p>`:''}`;
