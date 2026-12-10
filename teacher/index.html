@@ -833,7 +833,7 @@ function lessonsIn(a,b){
 const findL=id=>{if(id.startsWith('v:')){const date=id.slice(2).split('_')[1];return lessonsIn(addD(date,-1),addD(date,1)).find(l=>l.id===id)||null}return S.lessons.find(l=>l.id===id)||null};
 /* save a lesson; opt.pack: try to cover it from the student's active subscription */
 async function saveL(l,opt={}){
-  const o={...l};delete o.virtual;if(String(o.id).startsWith('v:'))o.id=uid();const w=who(o);o.name=w.name;o.cat=w.cat;
+  const o={...l};delete o.virtual;if(String(o.id).startsWith('v:'))o.id=o.rk?'r_'+String(o.rk).replace(/[^\w-]/g,'_'):uid();const w=who(o);o.name=w.name;o.cat=w.cat;
   if(o.pack&&(!o.paid||!bill(o))){o.pack=null;o.paid=false;S.packMsg='заняття повернуто в абонемент'}
   if(opt.pack&&bill(o)&&!o.pack&&!o.paid){const p=activePack(o.studentId);if(p){const left=packLeft(p)-1;o.pack=p.id;o.paid=true;o.price=Math.round(num(p.price)/Math.max(num(p.count),1)*100)/100;S.packMsg='списано з абонемента, залишилось '+left}}
   S.cur=o.id;return put('lessons',o);
@@ -843,7 +843,14 @@ const waiting=()=>lessonsIn(addD(today(),-45),today()).filter(l=>!l.report&&(l.s
 const autoSt=l=>isPast(l)?'done':'planned';
 /* a lesson nobody marked as missed or cancelled counts as held once its end time passes */
 let autoBusy=false;
-async function autoDone(){if(autoBusy||!S.ready)return;autoBusy=true;
+/* merge lessons stored twice for the same recurring slot (e.g. phone and computer both saved it) */
+async function dedupe(){const by={};for(const l of S.lessons)if(l.rk)(by[l.rk]=by[l.rk]||[]).push(l);
+  for(const rk in by){const g=by[rk];if(g.length<2)continue;
+    const score=l=>(l.report?8:0)+(l.paid?4:0)+(l.status!=='planned'?2:0)+(String(l.id).startsWith('r_')?1:0);
+    g.sort((a,b)=>score(b)-score(a)||(((b.report||{}).at||0)-((a.report||{}).at||0)));
+    const keep={...g[0]};for(const x of g.slice(1)){if(!keep.report&&x.report)keep.report=x.report;if(!keep.paid&&x.paid){keep.paid=true;if(x.pack&&!keep.pack)keep.pack=x.pack}if(!keep.moved&&x.moved)keep.moved=x.moved}
+    if(await put('lessons',keep))for(const x of g.slice(1))await drop('lessons',x.id)}}
+async function autoDone(){if(autoBusy||!S.ready)return;autoBusy=true;try{await dedupe()}catch(e){}
   try{const due=lessonsIn(addD(today(),-62),today()).filter(l=>l.status==='planned'&&isPast(l));
     for(const l of due)await saveL({...l,status:'done'},{pack:true});S.packMsg=''}finally{autoBusy=false}}
 const payPill=l=>l.pack&&l.paid?'<span class="pill p-ok">абонемент</span>':counts(l)?'<span class="pill p-ok">оплачено</span>':owe(l)&&isSch(l)?'<span class="pill p-warn">у зарплату</span>':owe(l)?'<span class="pill p-bad">не оплачено</span>':'';
@@ -1478,7 +1485,7 @@ function applyLang(v){LANG=v==='en'?'en':'uk';try{localStorage.setItem('ts-lang'
   document.querySelectorAll('.tab').forEach(b=>{if(!b._uk)b._uk=b.lastChild.nodeValue;b.lastChild.nodeValue=LANG==='en'?TR(b._uk):b._uk})}
 applyLang(LANG);
 /* ---------- self-update: when the app comes back to the screen, load the newest version if one was published ---------- */
-const APPV='2026-12-02.5';
+const APPV='2026-12-10.1';
 async function checkUpdate(){try{const r=await fetch(location.pathname+'?u='+Date.now(),{cache:'no-store'});if(!r.ok)return;const t=await r.text(),m=/const APPV='([^']+)'/.exec(t);
   if(m&&m[1]!==APPV&&!S.sh&&!(document.activeElement&&/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName))){let n=0;try{n=+(sessionStorage.getItem('ts-upd-'+m[1])||0);sessionStorage.setItem('ts-upd-'+m[1],n+1)}catch(e){}if(n<2)location.replace(location.pathname+'?v='+encodeURIComponent(m[1]))}}catch(e){}}
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkUpdate()});
