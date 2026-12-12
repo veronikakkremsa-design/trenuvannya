@@ -819,7 +819,7 @@ const dueOf=i=>i.due||i.date||'';
 const icats=()=>S.settings.icats||ICATS;
 function lessonsIn(a,b){
   const out=S.lessons.filter(l=>l.date>=a&&l.date<=b);
-  const rks=new Set(S.lessons.map(l=>l.rk).filter(Boolean));
+  const rks=new Set((S.lessonsAll||S.lessons).map(l=>l.rk).filter(Boolean));
   for(const s of S.students){
     if(s.sched!=='fixed'||s.archived||!(s.slots||[]).length)continue;
     const st=s.start||'0000';
@@ -844,7 +844,7 @@ const autoSt=l=>isPast(l)?'done':'planned';
 /* a lesson nobody marked as missed or cancelled counts as held once its end time passes */
 let autoBusy=false;
 /* merge lessons stored twice for the same recurring slot (e.g. phone and computer both saved it) */
-async function dedupe(){const by={};for(const l of S.lessons)if(l.rk)(by[l.rk]=by[l.rk]||[]).push(l);
+async function dedupe(){const by={};for(const l of (S.lessonsAll||S.lessons))if(l.rk)(by[l.rk]=by[l.rk]||[]).push(l);
   for(const rk in by){const g=by[rk];if(g.length<2)continue;
     const score=l=>(l.report?8:0)+(l.paid?4:0)+(l.status!=='planned'?2:0)+(String(l.id).startsWith('r_')?1:0);
     g.sort((a,b)=>score(b)-score(a)||(((b.report||{}).at||0)-((a.report||{}).at||0)));
@@ -1160,7 +1160,7 @@ function shLesson(){
   ${l.report?`<div class="box" style="padding:10px 14px">${l.report.covered?`<p style="margin:4px 0"><span class="mut">Пройдено:</span> ${esc(l.report.covered)}</p>`:''}${l.report.work?`<p style="margin:4px 0"><span class="mut">Попрацювати:</span> ${esc(l.report.work)}</p>`:''}${l.report.notes?`<p style="margin:4px 0"><span class="mut">Нотатки:</span> ${esc(l.report.notes)}</p>`:''}</div>`:''}
   <button class="primary" data-act="report" data-id="${esc(l.id)}">${l.report?'Редагувати звіт':'Заповнити звіт'}</button>
   <div class="inl" style="margin-top:10px"><button class="ghost" data-act="editL">Змінити</button>${stu(l.studentId)?`<button class="ghost" data-act="openS" data-id="${esc(l.studentId)}">Профіль учня</button>`:''}</div>
-  ${l.virtual?'':`<button class="ghost wide danger" data-act="delL">${S.confirm==='L'?'Натисніть ще раз, щоб видалити':l.rk?'Прибрати з розкладу':'Видалити заняття'}</button>`}`;
+  <button class="ghost wide danger" data-act="delL">${S.confirm==='L'?'Натисніть ще раз, щоб видалити':'Видалити заняття'}</button>`;
 }
 function shMove(){
   const l=findL(S.cur),f=S.form;if(!l)return '';
@@ -1375,7 +1375,7 @@ const A={
     if(await saveL({...l,status:'cancelled',cancel:{by:f.by,charge:!!f.charge,reason:fv('c-reason').trim(),at:today()}},{pack:true})){S.form=null;openSheet('lesson');toast(f.charge?'Скасовано · платне':'Скасовано')}},
   editL:()=>{const l=findL(S.cur);if(!l)return;S.form={...l};openSheet('lform')},
   delL:async()=>{if(S.confirm!=='L'){S.confirm='L';renderSheet();return}const l=findL(S.cur);
-    if(l&&l.rk){if(await saveL({...l,status:'cancelled',cancel:{by:'teacher',charge:false,reason:'прибрано з розкладу',at:today()}})){closeSheet();toast('Заняття прибрано з розкладу');render()}return}
+    if(l&&l.rk){const o={...l,status:'removed',paid:false};delete o.report;if(await saveL(o)){closeSheet();toast('Заняття видалено');render()}return}
     if(l&&await drop('lessons',l.id)){closeSheet();toast('Заняття видалено');render()}},
   saveL:async()=>{const f=S.form,sid=fv('lf-stu'),d=fv('lf-date');if(!sid||!d){toast('Оберіть учня і дату');return}
     const o={...f,studentId:sid,date:d,time:fv('lf-time'),dur:num(fv('lf-dur'))||60,price:num(fv('lf-price')),paid:!!f.paid,status:f.status||'planned'};if(!o.id)o.id=uid();
@@ -1485,7 +1485,7 @@ function applyLang(v){LANG=v==='en'?'en':'uk';try{localStorage.setItem('ts-lang'
   document.querySelectorAll('.tab').forEach(b=>{if(!b._uk)b._uk=b.lastChild.nodeValue;b.lastChild.nodeValue=LANG==='en'?TR(b._uk):b._uk})}
 applyLang(LANG);
 /* ---------- self-update: when the app comes back to the screen, load the newest version if one was published ---------- */
-const APPV='2026-12-10.1';
+const APPV='2026-12-12.1';
 async function checkUpdate(){try{const r=await fetch(location.pathname+'?u='+Date.now(),{cache:'no-store'});if(!r.ok)return;const t=await r.text(),m=/const APPV='([^']+)'/.exec(t);
   if(m&&m[1]!==APPV&&!S.sh&&!(document.activeElement&&/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName))){let n=0;try{n=+(sessionStorage.getItem('ts-upd-'+m[1])||0);sessionStorage.setItem('ts-upd-'+m[1],n+1)}catch(e){}if(n<2)location.replace(location.pathname+'?v='+encodeURIComponent(m[1]))}}catch(e){}}
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkUpdate()});
@@ -1493,7 +1493,7 @@ setTimeout(checkUpdate,4000);
 /* ---------- boot ---------- */
 let wired=false;
 function wire(){if(wired)return;wired=true;const got={};const upd=k=>{got[k]=1;if(got.s&&got.l)S.ready=true;refresh()};
-  store.sub('students',a=>{S.students=a;upd('s')});store.sub('lessons',a=>{S.lessons=a;upd('l')});
+  store.sub('students',a=>{S.students=a;upd('s')});store.sub('lessons',a=>{S.lessonsAll=a;S.lessons=a.filter(l=>l.status!=='removed');upd('l')});
   store.sub('packs',a=>{S.packs=a;refresh()});store.sub('ideas',a=>{S.ideas=a;refresh()});store.sub('insights',a=>{S.insights=Object.fromEntries(a.map(x=>[x.id,x]));refresh()});
   store.sub('settings',a=>{S.settings=a.find(x=>x.id==='main')||{};if(S.settings.theme&&S.settings.theme!==theme())applyTheme(S.settings.theme);if(S.settings.lang&&S.settings.lang!==LANG)applyLang(S.settings.lang);refresh()})}
 async function startUser(user){UID=user.id;S.email=user.email;S.mode='cloud';store=supa;S.auth=null;S.view='home';S.ready=false;wire();render();
