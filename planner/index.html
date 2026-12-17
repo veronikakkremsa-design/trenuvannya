@@ -225,6 +225,9 @@ nav{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(12px + env(sa
 .pn button{width:54px;height:48px;border-radius:24px;color:var(--navink);display:grid;place-items:center;position:relative}
 .pn button.on{color:var(--navon);background:var(--navonbg)}
 .pn svg{width:23px;height:23px}
+.bell{width:50px;height:50px;border-radius:50%;background:var(--nav);color:var(--navink);display:grid;place-items:center;position:relative;box-shadow:0 10px 30px rgba(0,0,0,.22)}.bell svg{width:22px;height:22px}.bell .badge{top:2px;right:2px}.bellsh{max-height:70vh;overflow-y:auto}.bellsh .row{min-height:56px}
+@media(max-width:375px){.pn button{width:48px}nav{gap:7px}}
+.skl .bell{background:rgba(236,241,253,.95);color:#1f2547;border:1.3px solid var(--ol);box-shadow:0 10px 26px rgba(70,85,150,.18)}.skp .bell{background:linear-gradient(160deg,rgba(255,255,255,.3),rgba(255,255,255,.08));color:#fff;border:1.5px solid rgba(255,255,255,.7);-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px)}.skc .bell{color:#fff}
 .badge{position:absolute;top:5px;right:8px;min-width:17px;height:17px;padding:0 4px;border-radius:9px;background:var(--red);color:#fff;font-size:11px;font-weight:700;display:grid;place-items:center}
 .qadd{width:58px;height:58px;border-radius:50%;background:var(--nav);color:var(--navon);display:grid;place-items:center;box-shadow:0 10px 30px rgba(0,0,0,.25)}
 .qadd svg{width:26px;height:26px}
@@ -307,7 +310,7 @@ nav{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(12px + env(sa
 .skl .pk,.skl .ck{width:40px;height:40px;margin:0 4px 0 2px;background:rgba(255,255,255,.75);border-radius:12px}
 .skl .pk{color:#e0708f}
 .skl .ck i{border-color:#7b84ad;background:#fff}
-.skl .mv{color:#4a5078}
+.skl .mv{color:#4a5078}.skl .rt:empty{display:none}
 .skl .addday{border-color:rgba(74,82,128,.35);background:transparent}
 .skl .sec{color:#4a5078;font-size:15px}
 .skl .tabs button,.skl .chip,.skl .lnk,.skl .skin,.skl .fnt,.skl .cat button,.skl .acts3 button{background:rgba(220,228,250,.9)}
@@ -407,6 +410,7 @@ const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
 const src=p=>{const u=p&&(p.sb?SURL[p.sb]||'':p.url||(p.id?'/_blob/'+p.id:''));return /^(\/_blob\/|data:image\/|https:\/\/)/.test(u||'')?u:''};
 const hex=c=>/^#[0-9a-f]{6}$/i.test(c||'')?c:null;
 const I={
+ bell:'<svg viewBox="0 0 24 24"><path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z"/><path d="M10 20.5a2 2 0 0 0 4 0"/></svg>',
  back:'<svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg>',
  fwd:'<svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg>',
  dots:'<svg viewBox="0 0 24 24"><circle cx="12" cy="5" r="1.3" fill="currentColor"/><circle cx="12" cy="12" r="1.3" fill="currentColor"/><circle cx="12" cy="19" r="1.3" fill="currentColor"/></svg>',
@@ -671,7 +675,8 @@ function renderCl(){$('#cl').innerHTML=S.draft.checklist.map((c,i)=>`<div class=
 function renderNav(){
   if(S.screen==='auth'){$('#nav').innerHTML='';return}
   const o=overList().length,s=S.screen,on=x=>s===x?' class="on"':'';
-  $('#nav').innerHTML=`<div class="pn"><button${on('cal')} data-nav="cal" aria-label="${L('Календар','Calendar')}" title="${L('Календар','Calendar')}">${I.cal}</button><button${on('today')} data-nav="today" aria-label="${L('Сьогодні','Today')}" title="${L('Сьогодні','Today')}">${I.sun}</button><button${on('tasks')} data-nav="tasks" aria-label="${L('Завдання','Tasks')}" title="${L('Завдання','Tasks')}">${I.list}${o?`<span class="badge">${o}</span>`:''}</button><button${['notes','stats','settings'].includes(s)?' class="on"':''} data-more aria-label="${L('Ще: нотатки, статистика, налаштування','More: notes, statistics, settings')}" title="${L('Ще','More')}">${I.grid}</button></div><button class="qadd" data-add aria-label="${L('Швидко додати','Quick add')}">${I.plus}</button>`;
+  $('#nav').innerHTML=`<div class="pn"><button${on('cal')} data-nav="cal" aria-label="${L('Календар','Calendar')}" title="${L('Календар','Calendar')}">${I.cal}</button><button${on('today')} data-nav="today" aria-label="${L('Сьогодні','Today')}" title="${L('Сьогодні','Today')}">${I.sun}</button><button${on('tasks')} data-nav="tasks" aria-label="${L('Завдання','Tasks')}" title="${L('Завдання','Tasks')}">${I.list}${o?`<span class="badge">${o}</span>`:''}</button><button${['notes','stats','settings'].includes(s)?' class="on"':''} data-more aria-label="${L('Ще: нотатки, статистика, налаштування','More: notes, statistics, settings')}" title="${L('Ще','More')}">${I.grid}</button></div><button class="qadd" data-add aria-label="${L('Швидко додати','Quick add')}">${I.plus}</button><button class="bell" data-bell aria-label="${L('Нагадування','Reminders')}" title="${L('Нагадування','Reminders')}">${I.bell}${(()=>{const n=bellCount();return n?`<span class="badge">${n>9?'9+':n}</span>`:''})()}</button>`;
+  if($('#sheet .bellsh')&&$('#ov').classList.contains('open'))$('#sheet').innerHTML=bellHtml();
 }
 function render(){
   const f={auth:scrAuth,today:scrToday,cal:scrCal,tasks:scrTasks,notes:scrNotes,stats:scrStats,settings:scrSettings,detail:scrDetail,edit:scrEdit}[S.screen]||scrToday;
@@ -802,6 +807,22 @@ function toggleDone(id){const e=entries.get(id);if(!e||isP(e))return;const d=!e.
 async function moveTo(ids,date){
   try{for(const id of ids){const e=entries.get(id);if(e)await put({...e,date})}toast(date?L('Перенесено: ','Moved to ')+(lang==='en'?dLabel(date):dLabel(date).toLowerCase()):L('Перенесено у «Вхідні»','Moved to Inbox'))}catch{toast(L('Не вдалося перенести','Couldn’t move'))}
 }
+/* ---------- bell ---------- */
+function bellLists(){const t=today(),nm=nowMin();
+  const later=T().filter(e=>e.date===t&&!dOf(e)&&!(e.time&&toMin(endOf(e)||e.time)<nm)).sort(sortT);
+  const tmr=T().filter(e=>e.date===tomorrow()&&!dOf(e)).sort(sortT);
+  return {over:overList(),later,tmr}}
+function bellCount(){const b=bellLists();return b.over.length+b.later.length}
+function bellHtml(){const {over,later,tmr}=bellLists();
+  const sec=(t,l,o)=>l.length?`<div class="sec"><span>${t} <small>${l.length}</small></span></div>${rows(l,o)}`:'';
+  const body=sec(L('Прострочено','Overdue'),over,{move:1,date:1})+sec(L('Далі сьогодні','Later today'),later,{})+sec(L('Завтра','Tomorrow'),tmr,{});
+  return `<div class="bellsh"><h3>${L('Нагадування','Reminders')}</h3>${body||`<p class="empty" style="padding:22px 10px">${L('Все спокійно — нічого не горить','All calm — nothing urgent')}</p>`}<p class="note" style="margin:10px 6px 0">${L('Поки додаток відкритий, я нагадаю за 10 хвилин до початку.','While the app is open, you’ll get a reminder 10 minutes before each start.')}</p></div>`}
+const BELLSEEN=new Set();
+function bellTick(){const t=today(),nm=nowMin();
+  for(const e of T()){if(e.date!==t||!e.time||dOf(e))continue;const d=toMin(e.time)-nm,k=e.id+t+e.time;
+    if(d<=10&&d>=0&&!BELLSEEN.has(k)){BELLSEEN.add(k);toast((d<=0?L('Зараз: ','Now: '):L('За ','In ')+d+L(' хв: ',' min: '))+(e.text||NOTITLE()));try{navigator.vibrate?.(200)}catch{}}}
+  renderNav()}
+setInterval(bellTick,30000);setTimeout(bellTick,3000);
 function openSheet(h){$('#sheet').innerHTML=h;$('#ov').classList.add('open');setTimeout(()=>$('#sheet button')?.focus(),30)}
 function closeSheet(){$('#ov').classList.remove('open')}
 function moveSheet(ids){
@@ -864,7 +885,8 @@ document.addEventListener('click',async ev=>{
   if(b=q('[data-skip]')){moveTo([b.dataset.skip],tomorrow());return}
   if(b=q('[data-done]')){toggleDone(b.dataset.done);return}
   if(b=q('[data-focus]')){startFocus(b.dataset.focus);return}
-  if(b=q('[data-open]')){go('detail',{id:b.dataset.open},true);return}
+  if(q('[data-bell]')){openSheet(bellHtml());return}
+  if(b=q('[data-open]')){closeSheet();go('detail',{id:b.dataset.open},true);return}
   if(b=q('[data-group]')){S.group=b.dataset.group;refresh();return}
   if(b=q('[data-cal]')){S.cal=b.dataset.cal;refresh();return}
   if(b=q('[data-sel]')){S.sel=b.dataset.sel;refresh();return}
@@ -957,7 +979,7 @@ setInterval(()=>{if(['today','cal'].includes(S.screen)&&!$('#ov').classList.cont
  let g='';for(let i=0;i<34;i++){const z=8+rnd()*46;g+=`<i style="left:${(rnd()*100).toFixed(1)}%;top:${(12+rnd()*88).toFixed(1)}%;width:${z.toFixed(0)}px;height:${z.toFixed(0)}px;opacity:${(.35+rnd()*.6).toFixed(2)}"></i>`}$('#glow').innerHTML=g}
 
 /* ---------- self-update: when the app comes back to the screen, load the newest version if one was published ---------- */
-const APPV='2026-12-17.8';
+const APPV='2026-12-17.9';
 async function checkUpdate(){try{const r=await fetch(location.pathname+'?u='+Date.now(),{cache:'no-store'});if(!r.ok)return;const t=await r.text(),m=/const APPV='([^']+)'/.exec(t);
   if(m&&m[1]!==APPV&&S.screen!=='edit'&&!S.focus&&!$('#ov').classList.contains('open')&&!(document.activeElement&&/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName))){let n=0;try{n=+(sessionStorage.getItem('pl-upd-'+m[1])||0);sessionStorage.setItem('pl-upd-'+m[1],n+1)}catch(e){}if(n<2)location.replace(location.pathname+'?v='+encodeURIComponent(m[1]))}}catch(e){}}
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkUpdate()});
