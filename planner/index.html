@@ -635,8 +635,15 @@ function editDraft(e){S.draft={id:e.id,kind:e.kind==='note'?'note':'task',text:e
 
 /* ---------- storage: Supabase (same account as «Мої тренування»), otherwise this device ---------- */
 const CFG=window.WT_CONFIG||{},SB_ON=!!(CFG.url&&CFG.key&&window.supabase&&!/YOUR_/.test(CFG.url+CFG.key));
-let SB=null,UID=null,EMAIL='';const SURL={},PFX='pl_';
-function useLocal(){mode='local';entries=new Map(rd(LK).map(e=>[e.id,e]));if(S.screen==='auth')S.screen='today';refresh()}
+let SB=null,UID=null,EMAIL='',hadSettings=false;const SURL={},PFX='pl_';
+function useLocal(){mode='local';entries=new Map(rd(LK).map(e=>[e.id,e]));if(S.screen==='auth')S.screen='today';refresh();runImport()}
+/* one-time transfer: a link with #import=<base64 JSON {entries,settings}> brings entries from another copy of the planner */
+{const m=/[#&]import=([^&]+)/.exec(location.hash);if(m){try{const j=JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(decodeURIComponent(m[1]).replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0))));sessionStorage.setItem('pl-import',JSON.stringify(j))}catch(e){}history.replaceState(null,'',location.pathname)}}
+async function runImport(){let j;try{j=JSON.parse(sessionStorage.getItem('pl-import')||'null')}catch{}if(!j)return;
+  let n=0;try{for(const e of Array.isArray(j.entries)?j.entries:[]){if(!e||typeof e.id!=='string'||entries.has(e.id))continue;
+    await put({...e,photos:(e.photos||[]).filter(p=>p&&(p.sb||/^data:image\//.test(p.url||'')))});n++}
+  const v=j.settings;if(v&&!hadSettings){applySettings(v);saveCfg();refresh()}
+  sessionStorage.removeItem('pl-import');toast(L('Перенесено записів: ','Entries transferred: ')+n)}catch(e){toast(L('Не вдалося перенести записи','Couldn’t transfer entries'))}}
 async function sbPut(c,id,data){const {error}=await SB.from('docs').upsert({user_id:UID,coll:PFX+c,id,data,updated_at:new Date().toISOString()});if(error)throw error}
 async function sbDel(c,id){const {error}=await SB.from('docs').delete().match({user_id:UID,coll:PFX+c,id});if(error)throw error}
 async function signAll(){const ps=[...new Set([...entries.values()].flatMap(e=>(e.photos||[]).map(p=>p.sb).filter(p=>p&&!SURL[p])))];if(!ps.length)return;
@@ -647,6 +654,7 @@ function applySettings(v){if(!v)return;if(Array.isArray(v.cats)){cfg.cats=v.cats
 async function sbLoad(){
   const {data,error}=await SB.from('docs').select('coll,id,data').in('coll',[PFX+'entries',PFX+'settings']).limit(20000);if(error)throw error;
   const m=new Map();let st=null;for(const r of data){if(r.coll===PFX+'entries')m.set(r.id,{...r.data,id:r.id});else if(r.id==='main')st=r.data}
+  hadSettings=!!st;
   entries=m;applySettings(st);try{await signAll()}catch{}mode='db';wr(CK,[...entries.values()]);refresh();
 }
 function sbLive(){
@@ -679,7 +687,7 @@ function setLang(l,save=true){
 }
 async function startUser(u){UID=u.id;EMAIL=u.email||'';S.auth=null;if(S.screen==='auth')S.screen='today';mode='connecting';
   const c=rd(CK);if(c.length)entries=new Map(c.map(e=>[e.id,e]));render();
-  try{await sbLoad();sbLive()}catch(e){toast(L('Немає доступу до даних','Can’t reach your data')+' ('+(e.message||'error')+')');mode='db';refresh()}}
+  try{await sbLoad();sbLive();runImport()}catch(e){toast(L('Немає доступу до даних','Can’t reach your data')+' ('+(e.message||'error')+')');mode='db';refresh()}}
 function authScreen(a){S.auth=a||{};S.screen='auth';render()}
 
 /* ---------- sign in ---------- */
@@ -886,7 +894,7 @@ setInterval(()=>{if(['today','cal'].includes(S.screen)&&!$('#ov').classList.cont
  let g='';for(let i=0;i<34;i++){const z=8+rnd()*46;g+=`<i style="left:${(rnd()*100).toFixed(1)}%;top:${(12+rnd()*88).toFixed(1)}%;width:${z.toFixed(0)}px;height:${z.toFixed(0)}px;opacity:${(.35+rnd()*.6).toFixed(2)}"></i>`}$('#glow').innerHTML=g}
 
 /* ---------- self-update: when the app comes back to the screen, load the newest version if one was published ---------- */
-const APPV='2026-12-17.1';
+const APPV='2026-12-17.2';
 async function checkUpdate(){try{const r=await fetch(location.pathname+'?u='+Date.now(),{cache:'no-store'});if(!r.ok)return;const t=await r.text(),m=/const APPV='([^']+)'/.exec(t);
   if(m&&m[1]!==APPV&&S.screen!=='edit'&&!S.focus&&!$('#ov').classList.contains('open')&&!(document.activeElement&&/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName))){let n=0;try{n=+(sessionStorage.getItem('pl-upd-'+m[1])||0);sessionStorage.setItem('pl-upd-'+m[1],n+1)}catch(e){}if(n<2)location.replace(location.pathname+'?v='+encodeURIComponent(m[1]))}}catch(e){}}
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkUpdate()});
