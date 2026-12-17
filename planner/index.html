@@ -14,14 +14,14 @@
 <title>Мій щоденник</title>
 <meta name="claude:search" content="A personal planner app, in Ukrainian or English, that joins a Today overview, a week and month calendar, a task manager with inbox, upcoming and overdue lists, notes, weekly statistics and a focus timer into one system. You add tasks with a date, start time, duration, category, photos and a checklist, tick them off, move overdue ones to today and see progress. Similar to a daily planner, to-do list or agenda app, with dark, pink glass and cloud themes and a language switch.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&family=Lora:wght@500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;500;600;700;800&family=Comfortaa:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light;--out:#4a4d53;--appbg:#232428;--tink:#fff;--tmut:#8f919a;--gink:#e9e9ee;--tseg:rgba(255,255,255,.09);--tsel:#6d6f77;--tselink:#fff;
 --pbg:#fff;--ink:#1d1e22;--mut:#85878f;--line:#ececef;--soft:#f2f2f5;--psel:#232428;--pselink:#fff;--btn:#232428;--btnink:#fff;--acc:#6b62e0;--red:#dc4a3e;
---nav:#18191c;--navink:#7d7f88;--navon:#fff;--navonbg:rgba(255,255,255,.14);--nowbg:linear-gradient(135deg,#e6e0f8,#c8bdf0);--nowink:#221d33;--sheet:#fff;--hf:Montserrat,system-ui,sans-serif;--fz:#17181c}
+--nav:#18191c;--navink:#7d7f88;--navon:#fff;--navonbg:rgba(255,255,255,.14);--nowbg:linear-gradient(135deg,#e6e0f8,#c8bdf0);--nowink:#221d33;--sheet:#fff;--hf:var(--ff);--fz:#17181c}
 *{box-sizing:border-box;min-width:0}
 html,body{min-height:100%}
-body{margin:0;background:var(--out);color:var(--ink);font:15px/1.45 Montserrat,system-ui,sans-serif;overflow-x:clip}
+body{margin:0;background:var(--out);color:var(--ink);font:15px/1.45 var(--ff);overflow-x:clip}
 button,input,textarea{font:inherit;color:inherit}
 button{cursor:pointer;border:0;background:none;padding:0}
 :focus-visible{outline:2px solid var(--acc);outline-offset:2px}
@@ -198,6 +198,7 @@ form{display:grid;gap:16px}
 .save:disabled{opacity:.6}
 .del{min-height:48px;color:var(--red);font-weight:600}
 /* settings */
+html{--ff:Nunito,system-ui,sans-serif}html[data-font=comfortaa]{--ff:Comfortaa,system-ui,sans-serif}html[data-font=manrope]{--ff:Manrope,system-ui,sans-serif}html[data-font=montserrat]{--ff:Montserrat,system-ui,sans-serif}.fonts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-bottom:8px}.fnt{text-align:left;border-radius:18px;padding:10px 12px;background:var(--soft);border:2px solid transparent;min-height:64px}.fnt.on{border-color:var(--acc,#f27bb5)}.fnt b{display:block;font-size:20px;font-weight:700;line-height:1.2}.fnt small{color:var(--mut);font-size:12px;font-family:var(--ff)}
 .skins{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-bottom:8px}
 .skin{text-align:left;border-radius:18px;padding:8px;background:var(--soft);border:2px solid transparent}
 .skin.on{border-color:var(--ink)}
@@ -268,7 +269,7 @@ nav{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(12px + env(sa
 .acct{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.acct .note{flex:1}
 .bun{width:160px;height:auto;max-width:56%;display:block;margin:0 auto 6px}
 /* ===== Хмарка ===== */
-.skc{--out:#c3c6ea;--appbg:transparent;--tink:#141418;--tmut:#5d6077;--gink:#141418;--tseg:rgba(255,255,255,.7);--tsel:#141418;--tselink:#fff;--pbg:rgba(255,255,255,.94);--psel:#141418;--btn:#141418;--nav:#141418;--hf:Lora,Georgia,serif;--nowbg:linear-gradient(135deg,#ddd8f5,#b9b0e6);--fz:#2a2b44}
+.skc{--out:#c3c6ea;--appbg:transparent;--tink:#141418;--tmut:#5d6077;--gink:#141418;--tseg:rgba(255,255,255,.7);--tsel:#141418;--tselink:#fff;--pbg:rgba(255,255,255,.94);--psel:#141418;--btn:#141418;--nav:#141418;--nowbg:linear-gradient(135deg,#ddd8f5,#b9b0e6);--fz:#2a2b44}
 .skc body{background:radial-gradient(55% 14% at 18% 88%,rgba(255,255,255,.95),transparent 70%),radial-gradient(50% 12% at 82% 95%,#fff,transparent 70%),radial-gradient(45% 10% at 75% 18%,rgba(255,255,255,.85),transparent 70%),radial-gradient(35% 9% at 12% 34%,rgba(255,255,255,.75),transparent 70%),radial-gradient(40% 10% at 60% 55%,rgba(255,255,255,.6),transparent 70%),linear-gradient(#a9aee2,#cdd0f0 55%,#eceefb) fixed}
 .skc .bgdots{display:none}
 .skc .app{box-shadow:none;margin:0 auto;border-radius:0;overflow:visible}
@@ -317,7 +318,7 @@ nav{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(12px + env(sa
 .skp .sheet{-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px)}
 @media(min-width:620px){.skp .top{margin-top:90px}}
 </style>
-<script>try{var k=localStorage.getItem('planner.skin');if(k==='pink')document.documentElement.classList.add('skp');if(k==='cloud')document.documentElement.classList.add('skc')}catch(e){}</script>
+<script>try{var f=localStorage.getItem('planner.font');if(f&&f!=='nunito')document.documentElement.dataset.font=f;var k=localStorage.getItem('planner.skin');if(k==='pink')document.documentElement.classList.add('skp');if(k==='cloud')document.documentElement.classList.add('skc')}catch(e){}</script>
 </head>
 <body>
 <div class="bgdots" aria-hidden="true"><i style="left:22%;top:6%;background:#f2d67c"></i><i style="left:12%;bottom:8%;background:#f1a9c3"></i><i style="right:18%;bottom:12%;width:10px;height:10px;background:#a3d293"></i></div>
@@ -567,6 +568,7 @@ function scrSettings(){
    <button class="skin${sk==='dark'?' on':''}" data-skin="dark"><span class="pv pv-dark"></span><b>${L('Мінімал','Minimal')}</b><small>${L('Темний верх','Dark header')}</small></button>
    <button class="skin${sk==='pink'?' on':''}" data-skin="pink"><span class="pv pv-pink"></span><b>${L('Рожева мрія','Pink dream')}</b><small>${L('Скло і зайчик','Glass and bunny')}</small></button>
    <button class="skin${sk==='cloud'?' on':''}" data-skin="cloud"><span class="pv pv-cloud"></span><b>${L('Хмарка','Cloud')}</b><small>${L('Небо й білі картки','Sky and white cards')}</small></button></div>
+   <div class="sec"><span>${L('Шрифт','Font')}</span></div><div class="fonts">${FONTS().map(([k,n,d])=>`<button class="fnt${font()===k?' on':''}" data-font="${k}" style="font-family:${n},system-ui"><b>Аа Bb 17</b><small>${n} · ${d}</small></button>`).join('')}</div>
    <div class="sec"><span>${L('Категорії','Categories')}</span></div>
    ${cfg.cats.map((c,i)=>`<div class="cat"><input type="color" value="${esc(hex(c.color)||'#999999')}" data-cc="${i}" aria-label="${L('Колір категорії','Category colour')}"><input type="text" value="${esc(catName(c))}" data-cn="${i}" aria-label="${L('Назва категорії','Category name')}"><button data-cx="${i}" aria-label="${L('Видалити категорію','Delete category')}">×</button></div>`).join('')}
    <button class="lnk" data-addcat>＋ ${L('Нова категорія','New category')}</button>
@@ -660,6 +662,7 @@ async function signAll(){const ps=[...new Set([...entries.values()].flatMap(e=>(
   const {data}=await SB.storage.from('media').createSignedUrls(ps,60*60*24*7);(data||[]).forEach(d=>{if(d.signedUrl)SURL[d.path]=d.signedUrl})}
 function applySettings(v){if(!v)return;if(Array.isArray(v.cats)){cfg.cats=v.cats.map(x=>({...x}));wr('planner.cfg',cfg)}
   if(v.lang&&v.lang!==lang){lang=v.lang==='en'?'en':'uk';try{localStorage.setItem('planner.lang',lang)}catch{}mkFmt()}
+  if(v.font&&v.font!==font())setFont(v.font,false);
   if(v.skin&&v.skin!==skin()){const r=document.documentElement.classList;r.toggle('skp',v.skin==='pink');r.toggle('skc',v.skin==='cloud');try{localStorage.setItem('planner.skin',v.skin)}catch{}}}
 async function sbLoad(){
   const {data,error}=await SB.from('docs').select('coll,id,data').in('coll',[PFX+'entries',PFX+'settings']).limit(20000);if(error)throw error;
@@ -685,7 +688,10 @@ async function drop(e){
   if(mode==='db'){await sbDel('entries',e.id);const ps=(e.photos||[]).map(p=>p.sb).filter(Boolean);if(ps.length)SB.storage.from('media').remove(ps).catch(()=>{})}
   else wr(LK,[...entries.values()]);
 }
-function saveCfg(){wr('planner.cfg',cfg);if(mode==='db')sbPut('settings','main',{skin:skin(),lang,cats:cfg.cats}).catch(()=>toast(L('Налаштування збережено лише тут','Settings saved on this device only')))}
+function saveCfg(){wr('planner.cfg',cfg);if(mode==='db')sbPut('settings','main',{skin:skin(),lang,font:font(),cats:cfg.cats}).catch(()=>toast(L('Налаштування збережено лише тут','Settings saved on this device only')))}
+const FONTS=()=>[['nunito','Nunito',L('М’який','Soft')],['comfortaa','Comfortaa',L('Круглий','Rounded')],['manrope','Manrope',L('Чіткий','Crisp')],['montserrat','Montserrat',L('Як було','Original')]];
+const font=()=>document.documentElement.dataset.font||'nunito';
+function setFont(f,save=true){if(!FONTS().some(x=>x[0]===f))f='nunito';if(f==='nunito')delete document.documentElement.dataset.font;else document.documentElement.dataset.font=f;try{localStorage.setItem('planner.font',f)}catch{}if(save)saveCfg();refresh()}
 function setSkin(s,save=true){
   const r=document.documentElement.classList;r.toggle('skp',s==='pink');r.toggle('skc',s==='cloud');
   try{localStorage.setItem('planner.skin',s)}catch{}
@@ -823,6 +829,7 @@ document.addEventListener('click',async ev=>{
   if(q('[data-showdone]')){S.showDone=!S.showDone;refresh();return}
   if(b=q('[data-sw]')){S.sw=Math.min(0,S.sw+ +b.dataset.sw);refresh();return}
   if(b=q('[data-skin]')){setSkin(b.dataset.skin);return}
+  if(b=q('button[data-font]')){setFont(b.dataset.font);return}
   if(b=q('[data-lang]')){setLang(b.dataset.lang);return}
   if(q('[data-addcat]')){cfg.cats.push({id:uid(),name:L('Нова категорія','New category'),color:'#8fa0ff'});saveCfg();refresh();return}
   if(b=q('[data-cx]')){cfg.cats.splice(+b.dataset.cx,1);saveCfg();refresh();return}
@@ -904,7 +911,7 @@ setInterval(()=>{if(['today','cal'].includes(S.screen)&&!$('#ov').classList.cont
  let g='';for(let i=0;i<34;i++){const z=8+rnd()*46;g+=`<i style="left:${(rnd()*100).toFixed(1)}%;top:${(12+rnd()*88).toFixed(1)}%;width:${z.toFixed(0)}px;height:${z.toFixed(0)}px;opacity:${(.35+rnd()*.6).toFixed(2)}"></i>`}$('#glow').innerHTML=g}
 
 /* ---------- self-update: when the app comes back to the screen, load the newest version if one was published ---------- */
-const APPV='2026-12-17.3';
+const APPV='2026-12-17.4';
 async function checkUpdate(){try{const r=await fetch(location.pathname+'?u='+Date.now(),{cache:'no-store'});if(!r.ok)return;const t=await r.text(),m=/const APPV='([^']+)'/.exec(t);
   if(m&&m[1]!==APPV&&S.screen!=='edit'&&!S.focus&&!$('#ov').classList.contains('open')&&!(document.activeElement&&/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName))){let n=0;try{n=+(sessionStorage.getItem('pl-upd-'+m[1])||0);sessionStorage.setItem('pl-upd-'+m[1],n+1)}catch(e){}if(n<2)location.replace(location.pathname+'?v='+encodeURIComponent(m[1]))}}catch(e){}}
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkUpdate()});
