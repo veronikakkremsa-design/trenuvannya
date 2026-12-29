@@ -852,7 +852,11 @@ async function dedupe(){const by={};for(const l of (S.lessonsAll||S.lessons))if(
     if(await put('lessons',keep))for(const x of g.slice(1))await drop('lessons',x.id)}}
 async function autoDone(){if(autoBusy||!S.ready)return;autoBusy=true;try{await dedupe()}catch(e){}
   try{const due=lessonsIn(addD(today(),-62),today()).filter(l=>l.status==='planned'&&isPast(l));
-    for(const l of due)await saveL({...l,status:'done'},{pack:true});S.packMsg=''}finally{autoBusy=false}}
+    for(const l of due)await saveL({...l,status:'done'},{pack:true});
+    /* a package bought after lessons were already held covers those unpaid lessons too, oldest first */
+    for(const st of S.students){if(!activePack(st.id))continue;const owed=S.lessons.filter(l=>l.studentId===st.id&&ownDebt(l)).sort(byDT);
+      for(const l of owed){if(!activePack(st.id))break;await saveL({...l,paid:false},{pack:true})}}
+    S.packMsg=''}finally{autoBusy=false}}
 const payPill=l=>l.pack&&l.paid?'<span class="pill p-ok">абонемент</span>':counts(l)?'<span class="pill p-ok">оплачено</span>':owe(l)&&isSch(l)?'<span class="pill p-warn">у зарплату</span>':owe(l)?'<span class="pill p-bad">не оплачено</span>':'';
 const stPill=l=>l.status==='done'?'<span class="pill p-ok">проведено</span>':l.status==='cancelled'?`<span class="pill ${l.cancel&&l.cancel.charge?'p-warn':'p-mut'}">скасовано${l.cancel&&l.cancel.charge?' · платне':''}</span>`:l.status==='missed'?'<span class="pill p-warn">пропуск</span>':isPast(l)?'<span class="pill p-ok">проведено</span>':l.moved?'<span class="pill p-mut">перенесено</span>':'';
 const nextWd=d=>{let x=today();while(wday(x)!==+d)x=addD(x,1);return x};
@@ -1369,7 +1373,7 @@ const A={
   delS:async()=>{if(S.confirm!=='S'){S.confirm='S';renderSheet();return}const id=S.form.id;if(await drop('students',id)){closeSheet();toast('Учня видалено. Історія занять збережена.');go('students')}},
   newPack:()=>{const s=stu(S.stu);S.form={count:8,price:s?num(s.price)*8:'',date:today()};openSheet('pack')},
   savePack:async()=>{const n=num(fv('pk-n'));if(n<1){toast('Вкажіть кількість занять');return}
-    if(await put('packs',{id:uid(),studentId:S.stu,count:n,price:num(fv('pk-p')),date:fv('pk-d')||today(),created:Date.now()})){closeSheet();toast('Абонемент додано');render()}},
+    if(await put('packs',{id:uid(),studentId:S.stu,count:n,price:num(fv('pk-p')),date:fv('pk-d')||today(),created:Date.now()})){closeSheet();toast('Абонемент додано');render();setTimeout(autoDone,200)}},
   delPack:async b=>{const k='p'+b.dataset.id;if(S.confirm!==k){S.confirm=k;render();return}S.confirm=null;if(await drop('packs',b.dataset.id))toast('Абонемент видалено')},
   sym:b=>{S.sym=shiftYM(S.sym,+b.dataset.n);render()},
   cv:b=>{S.cv=b.dataset.v;render()},
@@ -1518,7 +1522,7 @@ function applyLang(v){LANG=v==='en'?'en':'uk';try{localStorage.setItem('ts-lang'
   document.querySelectorAll('.tab').forEach(b=>{if(!b._uk)b._uk=b.lastChild.nodeValue;b.lastChild.nodeValue=LANG==='en'?TR(b._uk):b._uk})}
 applyLang(LANG);
 /* ---------- self-update: when the app comes back to the screen, load the newest version if one was published ---------- */
-const APPV='2026-12-29.5';
+const APPV='2026-12-29.6';
 async function checkUpdate(){try{const r=await fetch(location.pathname+'?u='+Date.now(),{cache:'no-store'});if(!r.ok)return;const t=await r.text(),m=/const APPV='([^']+)'/.exec(t);
   if(m&&m[1]!==APPV&&!S.sh&&!(document.activeElement&&/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName))){let n=0;try{n=+(sessionStorage.getItem('ts-upd-'+m[1])||0);sessionStorage.setItem('ts-upd-'+m[1],n+1)}catch(e){}if(n<2)location.replace(location.pathname+'?v='+encodeURIComponent(m[1]))}}catch(e){}}
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkUpdate()});
