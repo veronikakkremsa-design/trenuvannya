@@ -1159,7 +1159,7 @@ function shLesson(){
   ${l.status==='cancelled'?`<button class="ghost wide" data-act="restore">Повернути заняття</button>`:''}${l.status==='missed'?'<p class="hint">Щоб зняти пропуск, натисніть «Пропуск» ще раз.</p>':''}
   ${l.report?`<div class="box" style="padding:10px 14px">${l.report.covered?`<p style="margin:4px 0"><span class="mut">Пройдено:</span> ${esc(l.report.covered)}</p>`:''}${l.report.work?`<p style="margin:4px 0"><span class="mut">Попрацювати:</span> ${esc(l.report.work)}</p>`:''}${l.report.notes?`<p style="margin:4px 0"><span class="mut">Нотатки:</span> ${esc(l.report.notes)}</p>`:''}</div>`:''}
   <button class="primary" data-act="report" data-id="${esc(l.id)}">${l.report?'Редагувати звіт':'Заповнити звіт'}</button>
-  <div class="inl" style="margin-top:10px"><button class="ghost" data-act="editL">Змінити</button>${stu(l.studentId)?`<button class="ghost" data-act="openS" data-id="${esc(l.studentId)}">Профіль учня</button>`:''}</div>
+  <div class="inl" style="margin-top:10px"><button class="ghost" data-act="editL">Змінити</button>${stu(l.studentId)?`<button class="ghost" data-act="openS" data-id="${esc(l.studentId)}">Профіль учня</button>`:''}</div>${l.studentId&&!stu(l.studentId)?`<p class="hint" style="margin-top:12px">Профілю цього учня немає в списку — схоже, його видалили. Заняття та звіти збереглися.</p><button class="primary" data-act="restoreStu" data-id="${esc(l.studentId)}">Відновити учня</button>`:''}<div></div>
   <button class="ghost wide danger" data-act="delL">${S.confirm==='L'?'Натисніть ще раз, щоб видалити':'Видалити заняття'}</button>`;
 }
 function shMove(){
@@ -1238,7 +1238,7 @@ function shSForm(){
   <label for="sf-int">Інтереси</label><textarea id="sf-int" placeholder="Хобі, теми, що подобаються">${esc(f.interests)}</textarea>
   <label for="sf-notes">Нотатки</label><textarea id="sf-notes" placeholder="Рівень, підручник, контакти батьків…">${esc(f.notes)}</textarea>
   <button class="primary" data-act="saveS">Зберегти</button>
-  ${f.id?`<div class="inl" style="margin-top:10px"><button class="ghost" data-act="archS">${f.archived?'Повернути з архіву':'В архів'}</button><button class="ghost danger" data-act="delS">${S.confirm==='S'?'Точно видалити?':'Видалити учня'}</button></div>`:''}`;
+  ${f.id?`<div class="inl" style="margin-top:10px"><button class="ghost" data-act="archS">${f.archived?'Повернути з архіву':'В архів'}</button><button class="ghost danger" data-act="delS">${S.confirm==='S'?'Видалити назавжди? Натисніть ще раз':'Видалити учня'}</button></div>`:''}`;
 }
 function shPack(){
   const s=stu(S.stu),f=S.form;
@@ -1343,6 +1343,12 @@ const A={
     if(o.sched==='fixed'&&!o.slots.length){toast('Додайте день і час занять');return}
     if(await put('students',o)){closeSheet();toast(f.id?'Збережено':'Учня додано');S.stu=o.id;go('student');setTimeout(autoDone,300)}},
   archS:async()=>{const s=stu(S.form.id);if(s&&await put('students',{...s,archived:!s.archived})){closeSheet();toast(s.archived?'Повернуто':'Перенесено в архів');render()}},
+  restoreStu:async b=>{const sid=b.dataset.id;if(stu(sid))return;const ls=(S.lessonsAll||S.lessons).filter(l=>l.studentId===sid).sort(byDT);if(!ls.length)return;const last=ls[ls.length-1];
+    /* rebuild the weekly schedule from the recurring lessons: rk = studentId_slotDate_slotTime (slot in the student's zone when it differs from the stored time) */
+    const slots={};let stuZone=false;for(const l of ls.filter(x=>x.rk&&x.status!=='removed').slice(-12)){const m=/_(\d{4}-\d{2}-\d{2})_(\d{2}:\d{2})$/.exec(l.rk);if(!m)continue;const d=wday(m[1]);if(m[2]!==l.time&&!l.moved)stuZone=true;slots[d+'_'+m[2]]={d,t:m[2]}}
+    const sl=Object.values(slots),first=ls.find(x=>x.rk);
+    const o={id:sid,name:last.name||'Учень',goal:'',cat:CATS[last.cat]?last.cat:(Object.keys(CATS)[0]||'brown'),sched:sl.length?'fixed':'flex',slots:sl.map(x=>({...x,z:stuZone?'stu':'me'})),tz:tz2(),start:first?(/_(\d{4}-\d{2}-\d{2})_/.exec(first.rk)||[])[1]||first.date:today(),dur:num(last.dur)||60,price:num(last.price),interests:'',notes:'',archived:false,created:Date.now()};
+    if(await put('students',o)){closeSheet();toast('Учня відновлено. Перевірте графік і ціну в профілі.');S.stu=sid;S.ptab='over';go('student')}},
   delS:async()=>{if(S.confirm!=='S'){S.confirm='S';renderSheet();return}const id=S.form.id;if(await drop('students',id)){closeSheet();toast('Учня видалено. Історія занять збережена.');go('students')}},
   newPack:()=>{const s=stu(S.stu);S.form={count:8,price:s?num(s.price)*8:'',date:today()};openSheet('pack')},
   savePack:async()=>{const n=num(fv('pk-n'));if(n<1){toast('Вкажіть кількість занять');return}
@@ -1485,7 +1491,7 @@ function applyLang(v){LANG=v==='en'?'en':'uk';try{localStorage.setItem('ts-lang'
   document.querySelectorAll('.tab').forEach(b=>{if(!b._uk)b._uk=b.lastChild.nodeValue;b.lastChild.nodeValue=LANG==='en'?TR(b._uk):b._uk})}
 applyLang(LANG);
 /* ---------- self-update: when the app comes back to the screen, load the newest version if one was published ---------- */
-const APPV='2026-12-12.1';
+const APPV='2026-12-29.1';
 async function checkUpdate(){try{const r=await fetch(location.pathname+'?u='+Date.now(),{cache:'no-store'});if(!r.ok)return;const t=await r.text(),m=/const APPV='([^']+)'/.exec(t);
   if(m&&m[1]!==APPV&&!S.sh&&!(document.activeElement&&/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName))){let n=0;try{n=+(sessionStorage.getItem('ts-upd-'+m[1])||0);sessionStorage.setItem('ts-upd-'+m[1],n+1)}catch(e){}if(n<2)location.replace(location.pathname+'?v='+encodeURIComponent(m[1]))}}catch(e){}}
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkUpdate()});
