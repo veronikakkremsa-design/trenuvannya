@@ -934,7 +934,7 @@ function sList(){
   if(!a.length)return S.fcat==='debt'?`<div class="empty">Боргів немає — усі заняття оплачені</div>`:S.students.length?`<div class="empty">Нікого не знайдено</div>`:`<div class="empty">Учнів ще немає.<br>Натисніть «+», щоб додати першого.</div>`;
   const tot=S.fcat==='debt'?`<p class="mut" style="margin:0 2px 10px">Разом борг: <b style="color:var(--bad)">${money(a.reduce((t,s)=>t+debtOf(s.id),0))}</b></p>`:'';
   return tot+a.map(s=>{const debt=debtOf(s.id),p=activePack(s.id);
-    return `<button class="srow ${cc(s.cat)}" data-act="openS" data-id="${esc(s.id)}"><span class="badge">${ci(s.cat)}</span><span><b>${esc(s.name)}</b><small>${(()=>{const n=lessonsIn(today(),addD(today(),14)).find(l=>l.studentId===s.id&&l.status==='planned'&&!isPast(l)),c=S.lessons.filter(l=>l.studentId===s.id&&l.status==='done').length;return (n?'далі '+nice(n.date)+(n.time?', '+esc(n.time):''):esc(schedText(s)))+' · '+c+' '+pl(c,'заняття','заняття','занять')})()}${p?' · абонемент: '+packLeft(p):''}</small></span><span class="r"><b>${money(s.price)}</b>${debt?`<br><span class="pill p-bad">борг ${money(debt)}</span>`:''}</span></button>`}).join('');
+    return `<button class="srow ${cc(s.cat)}" data-act="${S.fcat==='debt'?'debtSheet':'openS'}" data-id="${esc(s.id)}"><span class="badge">${ci(s.cat)}</span><span><b>${esc(s.name)}</b><small>${(()=>{const n=lessonsIn(today(),addD(today(),14)).find(l=>l.studentId===s.id&&l.status==='planned'&&!isPast(l)),c=S.lessons.filter(l=>l.studentId===s.id&&l.status==='done').length;return (n?'далі '+nice(n.date)+(n.time?', '+esc(n.time):''):esc(schedText(s)))+' · '+c+' '+pl(c,'заняття','заняття','занять')})()}${p?' · абонемент: '+packLeft(p):''}</small></span><span class="r"><b>${money(s.price)}</b>${debt?`<br><span class="pill p-bad">борг ${money(debt)}</span>`:''}</span></button>`}).join('');
 }
 
 /* ---------- AI lesson ideas (Supabase Edge Function "lesson-ideas" calls Claude; the key never reaches the browser) ---------- */
@@ -1090,7 +1090,7 @@ function vFin(){
   <h3>Останні 6 місяців</h3>
   <div class="bars">${months.map(m=>`<div class="bar${m.k===ck?' cur':''}">${m.t?`<em class="mny">${m.t>=1000?Math.round(m.t/100)/10+'k':Math.round(m.t)}</em>`:''}<div class="stk" style="height:${Math.max(m.t/bm*100,4)}%">${m.c.map((v,i)=>v?`<i class="${CATS[Object.keys(CATS)[i]].c}" style="height:${v/m.t*100}%"></i>`:'').join('')}</div>${MS[m.m]}</div>`).join('')}</div>
   <h3>Борги учнів${debtors.length?' · '+money(debtors.reduce((t,x)=>t+x.d,0)):''}</h3>
-  ${debtors.length?`<div class="box">${debtors.map(x=>`<button class="debt ${cc(x.s.cat)}" data-act="openS" data-id="${esc(x.s.id)}"><span class="badge">${ci(x.s.cat)}</span><span><b>${esc(x.s.name)}</b><small>${x.n} ${pl(x.n,'неоплачене заняття','неоплачені заняття','неоплачених занять')}</small></span><span class="s">${money(x.d)}</span></button>`).join('')}</div>`:`<div class="empty">Боргів немає</div>`}
+  ${debtors.length?`<div class="box">${debtors.map(x=>`<button class="debt ${cc(x.s.cat)}" data-act="debtSheet" data-id="${esc(x.s.id)}"><span class="badge">${ci(x.s.cat)}</span><span><b>${esc(x.s.name)}</b><small>${x.n} ${pl(x.n,'неоплачене заняття','неоплачені заняття','неоплачених занять')}</small></span><span class="s">${money(x.d)}</span></button>`).join('')}</div>`:`<div class="empty">Боргів немає</div>`}
   <h3>Історія занять та оплат</h3>
   ${tx.length?`<div class="box">${tx.map(l=>{const w=who(l);return `<button class="tx ${cc(w.cat)}" data-act="lesson" data-id="${esc(l.id)}"><span class="dot"></span><span><b>${esc(w.name)}</b><small>${nice(l.date)}${l.time?', '+esc(l.time):''} · ${l.pack?'абонемент':l.paid?(isSch(l)?'зарплату отримано':'оплачено'):(isSch(l)?'у зарплату':'не оплачено')}${l.status==='cancelled'?' · платне скасування':''}</small></span><span class="s" style="color:${counts(l)?'var(--ok)':'var(--mut)'}">${counts(l)?'+':''}${money(earn(l))}</span></button>`}).join('')}</div>`:`<div class="empty">За цей період записів немає</div>`}
   <button class="ghost wide" data-act="expFin">Експорт фінансів за період (CSV)</button>`;
@@ -1170,6 +1170,14 @@ function shMove(){
   <button class="primary" data-act="saveMove">Перенести</button>
   <button class="lnk" data-act="toCancel">Заняття не відбудеться — скасувати</button>`;
 }
+/* quick sheet: one student's unpaid lessons, each marked paid with one tap */
+function shDebt(){const s=stu(S.form&&S.form.sid);if(!s)return '<p class="empty">Учня не знайдено</p>';
+  const ls=S.lessons.filter(l=>l.studentId===s.id&&ownDebt(l)).sort(byDT),tot=ls.reduce((t,l)=>t+num(l.price),0),pk=activePack(s.id);
+  return `<div class="sheet-h"><h2>${esc(s.name)}</h2>${X}</div>
+  <p class="mut" style="margin:4px 0 0">${ls.length?'Не оплачено: '+ls.length+' '+pl(ls.length,'заняття','заняття','занять')+' · '+money(tot):'Боргів немає — усі заняття оплачені'}</p>
+  ${ls.length?`<div class="box">${ls.map(l=>`<div class="tx ${cc(s.cat)}"><span class="dot"></span><span><b>${niceW(l.date)}</b><small>${esc(l.time||'')}${l.status==='missed'?' · пропуск':l.status==='cancelled'?' · платне скасування':''} · ${money(l.price)}</small></span><button class="pill p-ok" style="padding:9px 13px;font-size:14px" data-act="payOne" data-id="${esc(l.id)}">Оплачено</button></div>`).join('')}</div>
+  <button class="primary" data-act="payAll">Оплачено все · ${money(tot)}</button>${pk?`<p class="hint">Є абонемент: залишилось ${packLeft(pk)}. Окреме заняття можна списати з нього в картці заняття.</p>`:''}`:''}
+  <button class="ghost wide" data-act="openS" data-id="${esc(s.id)}">Профіль учня</button>`}
 function shNotif(){const a=attItems();return `<div class="sheet-h"><h2>Сповіщення</h2>${X}</div>${a.length?`<div class="box">${a.join('')}</div>`:'<div class="empty">Усе зроблено — нових сповіщень немає</div>'}<p class="hint">Тут збираються звіти, борги, виплати шкіл, абонементи й завдання з дедлайном.</p>`}
 function shSrc(){const f=S.form,isNew=!f.k;
   return `<div class="sheet-h"><h2>${isNew?'Нове джерело':'Джерело учнів'}</h2>${X}</div>
@@ -1283,7 +1291,7 @@ function shSettings(){
   <button class="ghost wide" data-act="backup">Завантажити резервну копію</button><button class="ghost wide" data-act="imp">Відновити з копії (.json)</button>
   <p class="hint" style="text-align:right">Версія ${APPV}</p><h3>На iPhone</h3><p style="margin:0 2px" class="mut">Safari → «Поділитися» → «На початковий екран». Застосунок відкриватиметься як окрема іконка. Нагадування про заняття й завдання видно на головному екрані застосунку.</p>${S.mode==='cloud'?'<button class="ghost wide danger" data-act="logout">Вийти з акаунта</button>':''}`;
 }
-const SH={src:shSrc,notif:shNotif,lesson:shLesson,move:shMove,cancel:shCancel,lform:shLForm,report:shReport,sform:shSForm,pack:shPack,iform:shIForm,cats:shCats,settings:shSettings};
+const SH={debt:shDebt,src:shSrc,notif:shNotif,lesson:shLesson,move:shMove,cancel:shCancel,lform:shLForm,report:shReport,sform:shSForm,pack:shPack,iform:shIForm,cats:shCats,settings:shSettings};
 function openSheet(k){const was=!$('#sheet').hidden;S.sh=k;renderSheet();$('#sheet').hidden=false;$('#sheet').classList.remove('out');if(!was){$('#sheet').classList.remove('in');void $('#sheet').offsetWidth;$('#sheet').classList.add('in')}$('#sheetIn').scrollTop=0}
 function renderSheet(){if(!S.sh)return;rebuildCats();const st=$('#sheetIn').scrollTop;$('#sheetIn').innerHTML=SH[S.sh]();if(LANG==='en'&&window.TS_I18N)TS_I18N.translate($('#sheetIn'));$('#sheetIn').scrollTop=st}
 function closeSheet(){const sh=$('#sheet');S.sh=null;S.form=null;S.confirm=null;if(sh.hidden)return;if(matchMedia('(prefers-reduced-motion: reduce)').matches){sh.hidden=true;return}sh.classList.remove('in');sh.classList.add('out');clearTimeout(window._sc);window._sc=setTimeout(()=>{if(!S.sh){sh.hidden=true;sh.classList.remove('out')}},220)}
@@ -1400,6 +1408,10 @@ const A={
       const n=S.lessons.filter(x=>x.studentId===l.studentId&&x.report).length,ins=(S.insights||{})[l.studentId];if(!l.report&&n>=3&&n%3===0&&(!ins||ins.n<n))setTimeout(()=>aiRun(l.studentId,true),800)}},
   salGot:async b=>{const k=b.dataset.k,ym=b.dataset.ym,c='s'+k+ym;if(S.confirm!==c){S.confirm=c;render();return}S.confirm=null;
     const x=salaries().find(y=>y.k===k&&y.ym===ym);if(!x)return;let n=0;for(const l of x.un)if(await saveL({...l,paid:true}))n++;toast('Зарплату за '+ymName(ym)+' позначено: '+n+' '+pl(n,'заняття','заняття','занять'));render()},
+  debtSheet:b=>{S.form={sid:b.dataset.id};S.confirm=null;openSheet('debt')},
+  payOne:async b=>{const l=findL(b.dataset.id);if(l&&await saveL({...l,paid:true})){toast('Позначено як оплачене');render();renderSheet()}},
+  payAll:async()=>{const sid=S.form&&S.form.sid,ls=S.lessons.filter(l=>l.studentId===sid&&ownDebt(l));let n=0;for(const l of ls)if(await saveL({...l,paid:true}))n++;
+    toast('Оплачено: '+n+' '+pl(n,'заняття','заняття','занять'));render();renderSheet()},
   markPaid:async b=>{const l=findL(b.dataset.id);if(l&&await saveL({...l,paid:true})){toast('Позначено як оплачене');render()}},
   fp:b=>{S.fp=b.dataset.v;render()},
   fnav:b=>{S.fref=shift(S.fref,S.fp,+b.dataset.n);render()},
@@ -1490,7 +1502,7 @@ function applyLang(v){LANG=v==='en'?'en':'uk';try{localStorage.setItem('ts-lang'
   document.querySelectorAll('.tab').forEach(b=>{if(!b._uk)b._uk=b.lastChild.nodeValue;b.lastChild.nodeValue=LANG==='en'?TR(b._uk):b._uk})}
 applyLang(LANG);
 /* ---------- self-update: when the app comes back to the screen, load the newest version if one was published ---------- */
-const APPV='2026-12-29.2';
+const APPV='2026-12-29.3';
 async function checkUpdate(){try{const r=await fetch(location.pathname+'?u='+Date.now(),{cache:'no-store'});if(!r.ok)return;const t=await r.text(),m=/const APPV='([^']+)'/.exec(t);
   if(m&&m[1]!==APPV&&!S.sh&&!(document.activeElement&&/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName))){let n=0;try{n=+(sessionStorage.getItem('ts-upd-'+m[1])||0);sessionStorage.setItem('ts-upd-'+m[1],n+1)}catch(e){}if(n<2)location.replace(location.pathname+'?v='+encodeURIComponent(m[1]))}}catch(e){}}
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkUpdate()});
