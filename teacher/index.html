@@ -877,7 +877,6 @@ function attItems(){
   const tToday=openTasks().filter(i=>dueOf(i)===t).length;
   let nx='';if(next){const d=mins(next.time)-nm,w=who(next);nx=`<button class="next" data-act="lesson" data-id="${esc(next.id)}"><span><small>${d<=0?'Заняття йде зараз':'Наступне заняття'}</small><b>${esc(w.name)}</b></span><span class="in">${d<=0?'зараз':d<60?'через '+d+' хв':esc(next.time)}</span></button>`}
   const att=[
-    wt?`<button class="att" data-act="tab" data-v="reports"><span class="ii i-rep">${ic('<rect x="5" y="4" width="14" height="17" rx="2.5"/><path d="M9 10h6M9 14h6"/>',18)}</span><span><b>${wt} ${pl(wt,'заняття чекає','заняття чекають','занять чекають')} звіту</b><small>Заповніть, щоб оновилась статистика</small></span>${CH}</button>`:'',
     ...salaries().filter(x=>x.st==='late'||(x.st==='wait'&&addD(today(),5)>=x.due)).map(x=>`<button class="att ${cc(x.k)}" data-act="tab" data-v="fin"><span class="ii badge" style="width:34px;height:34px">${ci(x.k)}</span><span><b>Зарплата ${CATS[x.k].n}: ${money(x.sum-x.got)}</b><small style="color:${x.st==='late'?'var(--bad)':'var(--mut)'}">за ${ymName(x.ym)} · ${x.st==='late'?'прострочено, мала бути до ':'до '}${nice(x.due)}</small></span>${CH}</button>`),
     dSum?`<button class="att" data-act="debts"><span class="ii i-debt">${ic('<path d="M4 7a2 2 0 012-2h11v4"/><rect x="3" y="7" width="18" height="13" rx="2.5"/>',18)}</span><span><b>Борги: ${money(dSum)}</b><small>${debtors.length} ${pl(debtors.length,'учень має','учні мають','учнів мають')} неоплачені заняття</small></span>${CH}</button>`:'',
     ...low.map(x=>`<button class="att" data-act="openS" data-id="${esc(x.s.id)}"><span class="ii i-pack">${ic('<rect x="3" y="6" width="18" height="12" rx="2"/><path d="M8 6v12"/>',18)}</span><span><b>Абонемент: ${esc(x.s.name)}</b><small>${x.left?'Залишилось 1 заняття':'Заняття закінчились — запропонуйте новий'}</small></span>${CH}</button>`),
@@ -900,7 +899,7 @@ function vHome(){
     hero=`<div class="nowc glass"><div class="nowc-h"><span class="live">● Зараз · Триває</span><b>${range(cur)}</b></div><h2>${esc(w.name)}</h2>
     <div class="nowc-r"><div><div class="nowc-m"><span>${done} хв із ${esc(cur.dur)}</span><span>${money(cur.price)}</span></div><div class="prog"><i style="width:${pc}%"></i></div></div><button class="go dmk" data-act="lesson" data-id="${esc(cur.id)}" aria-label="Відкрити заняття">${CR}</button></div></div>`}
   else if(ended){const w=who(ended);hero=`<div class="nowc glass"><div class="nowc-h"><span class="live off">Заняття завершилось</span><b>${range(ended)}</b></div><h2>${esc(w.name)}</h2>
-    <div class="nowc-r"><p class="mut" style="margin:0">Заповніть звіт, поки все свіже</p><button class="primary" style="margin:0;width:auto;padding:12px 18px" data-act="report" data-id="${esc(ended.id)}">Заповнити звіт</button></div></div>`}
+    <div class="nowc-r"><p class="mut" style="margin:0">Можна додати короткий звіт</p><button class="primary" style="margin:0;width:auto;padding:12px 18px" data-act="report" data-id="${esc(ended.id)}">Додати звіт</button></div></div>`}
   else if(next){const w=who(next),d=mins(next.time)-nm;hero=`<button class="nowc glass" data-act="lesson" data-id="${esc(next.id)}"><div class="nowc-h"><span class="live soon">Далі · ${d<60?'через '+d+' хв':'о '+esc(next.time)}</span><b>${range(next)}</b></div><h2>${esc(w.name)}</h2><div class="nowc-m"><span>${altOf(next)?'в учня '+esc(altOf(next)):esc(next.dur)+' хв'}</span><span>${money(next.price)}</span></div></button>`}
   const kpi=(v,ico,title,sub,val)=>v==='fin'?`<div class="kpi glass" data-v="fin"><span class="kpi-i">${ic(ico,24)}</span><span class="kpi-t"><b>${title}</b><small>${sub}</small></span><span class="kpi-v">${val}</span></div>`:`<button class="kpi glass" data-act="tab" data-v="${v}"><span class="kpi-i">${ic(ico,24)}</span><span class="kpi-t"><b>${title}</b><small>${sub}</small></span><span class="kpi-v">${val}</span></button>`;
   return `<div class="head"><div><h1>teacher's space</h1><p>${niceW(t).replace(', ',', ')} · ${tl.length?tl.length+' '+pl(tl.length,'заняття','заняття','занять'):'занять немає'}<br>${clocks()}</p></div><div class="hb"><button class="ibtn bell" data-act="notif" aria-label="Сповіщення">${ic('<path d="M6 16V11a6 6 0 0112 0v5l2 2H4z"/><path d="M10 21h4"/>',22)}${att.length?'<i></i>':''}</button><button class="ibtn" data-act="settings" aria-label="Налаштування">${GEAR}</button></div></div>
@@ -909,11 +908,11 @@ function vHome(){
     ${kpi('students','<circle cx="12" cy="8" r="4"/><path d="M4 21c.8-4 4-6 8-6s7.2 2 8 6"/>','Учні','Активні учні',act)}
     ${kpi('cal','<rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/>','Заняття','Сьогодні в розкладі',tl.length)}
     ${kpi('fin','<path d="M4 7a2 2 0 012-2h11v4"/><rect x="3" y="7" width="18" height="13" rx="2.5"/><path d="M16 13.5h2"/>','Фінанси','Дохід за '+MN[D(t).getMonth()].toLowerCase(),money(inc))}
-    ${kpi('reports','<path d="M5 20V12M10 20V6M15 20V9M20 20V14"/>','Звіти','Очікують заповнення',wt)}
+    ${kpi('reports','<path d="M5 20V12M10 20V6M15 20V9M20 20V14"/>','Звіти','За '+MN[D(t).getMonth()].toLowerCase(),S.lessons.filter(l=>l.report&&l.date.startsWith(t.slice(0,7))).length)}
   </div>
   <button class="ideas glass" data-act="tab" data-v="ideas">${BULB}<span><b>my ideas & tasks</b><small>${tToday?'Сьогодні '+tToday+' '+pl(tToday,'завдання','завдання','завдань'):'Особистий простір для ідей, завдань та нагадувань'}</small></span><span>${CH}</span></button>
   ${att.length?`<section class="attn dmk"><div class="attn-h"><h2>Потребує уваги</h2><span class="cnt">${att.length} ${pl(att.length,'пункт','пункти','пунктів')}</span></div>${att.join('')}
-    ${heldToday.length?`<div class="attn-p"><div><span>Звіти за сьогодні</span><span>${repToday} / ${heldToday.length}</span></div><div class="prog light"><i style="width:${repToday/heldToday.length*100}%"></i></div></div>`:''}</section>`:''}
+    </section>`:''}
   <section class="today glass"><div class="today-h"><h2>Сьогодні</h2><button data-act="tab" data-v="cal">Дивитись календар →</button></div>
     ${tl.length?tl.map(l=>{const w=who(l);return `<button class="trow ${cc(w.cat)}${l.status==='cancelled'?' x':''}" data-act="lesson" data-id="${esc(l.id)}"><span class="bar"></span><span class="tt"><b>${esc(l.time||'—')}</b><small>${esc(l.dur)} хв</small></span><span class="tn"><b>${esc(w.name)}</b><small>${altOf(l)?esc(altOf(l))+' · ':''}${money(l.price)}</small></span><span class="tp">${stPill(l)}${payPill(l)}</span></button>`}).join(''):'<p class="mut" style="margin:6px 0 10px">На сьогодні занять немає</p>'}
     <button class="ghost wide" data-act="newL" data-d="${t}">+ Додати заняття</button></section>
@@ -1100,10 +1099,10 @@ function vFin(){
 /* reports */
 function repList(){return S.lessons.filter(l=>l.report&&l.date.startsWith(S.rym)&&(S.rstu==='all'||l.studentId===S.rstu)).sort(byDT).reverse()}
 function vReports(){
-  const w=waiting();
-  return `<div class="head"><div><h1>звіти</h1><p>Після кожного заняття — короткий звіт</p></div>${HB}</div>
-  <div class="secbar dmk"><h2>Чекають звіту · ${w.length}</h2></div>
-  ${w.length?w.slice().reverse().map(l=>{const s=who(l);return `<div class="rrow glass ${cc(s.cat)}"><span class="bar"></span><button class="rd" data-act="lesson" data-id="${esc(l.id)}"><b>${D(l.date).getDate()}</b><small>${MG[D(l.date).getMonth()]}</small></button><button class="rn" data-act="lesson" data-id="${esc(l.id)}"><b>${esc(s.name)}</b><small>${esc(l.time||'')} · ${esc(l.dur)} хв${l.status==='missed'?' · пропуск':''}</small></button><button class="fill dmk" data-act="report" data-id="${esc(l.id)}">заповнити</button></div>`}).join(''):`<div class="empty">Усі проведені заняття мають звіти</div>`}
+  const w=waiting().filter(l=>l.date>=addD(today(),-7));
+  return `<div class="head"><div><h1>звіти</h1><p>Звіти необовʼязкові — заповнюйте, коли є що записати</p></div>${HB}</div>
+  <div class="secbar dmk"><h2>Без звіту за 7 днів · ${w.length}</h2></div>
+  ${w.length?w.slice().reverse().map(l=>{const s=who(l);return `<div class="rrow glass ${cc(s.cat)}"><span class="bar"></span><button class="rd" data-act="lesson" data-id="${esc(l.id)}"><b>${D(l.date).getDate()}</b><small>${MG[D(l.date).getMonth()]}</small></button><button class="rn" data-act="lesson" data-id="${esc(l.id)}"><b>${esc(s.name)}</b><small>${esc(l.time||'')} · ${esc(l.dur)} хв${l.status==='missed'?' · пропуск':''}</small></button><button class="fill dmk" data-act="report" data-id="${esc(l.id)}">додати</button></div>`}).join(''):`<div class="empty">За останні 7 днів усі заняття мають звіти</div>`}
   <button class="secbar dmk" data-act="tab" data-v="archive"><h2>Архів звітів</h2>${CR}</button>`;
 }
 function vArchive(){
@@ -1134,7 +1133,7 @@ function iList(){
   let a=S.ideas.filter(i=>kindOf(i)===(isT?'task':'idea')&&(!q||((i.text||'')+' '+(i.notes||'')).toLowerCase().includes(q)));
   if(isT){a=a.filter(i=>S.tfil==='done'?i.done:!i.done&&(S.tfil==='open'||(S.tfil==='today'?dueOf(i)===t:dueOf(i)&&dueOf(i)<t)));
     a.sort((x,y)=>S.isort==='prio'?(PRN[x.prio||'mid']-PRN[y.prio||'mid'])||(dueOf(x)||'9').localeCompare(dueOf(y)||'9'):(dueOf(x)||'9').localeCompare(dueOf(y)||'9')||(PRN[x.prio||'mid']-PRN[y.prio||'mid']));
-    const w=waiting().length,auto=w&&S.tfil!=='done'&&!q?`<button class="task auto" data-act="tab" data-v="reports"><span class="ring" style="border-color:currentColor"></span><span class="tx2"><b>Заповнити звіти: ${w}</b><small>Створено автоматично з календаря</small></span>${CH}</button>`:'';
+    const w=0,auto=w&&S.tfil!=='done'&&!q?`<button class="task auto" data-act="tab" data-v="reports"><span class="ring" style="border-color:currentColor"></span><span class="tx2"><b>Заповнити звіти: ${w}</b><small>Створено автоматично з календаря</small></span>${CH}</button>`:'';
     return auto+(a.length?a.map(i=>{const d=dueOf(i),over=!i.done&&d&&d<t;return `<div class="task${i.done?' done':''}"><button class="ring${i.done?' on':''}" data-act="itog" data-id="${esc(i.id)}" aria-label="Виконано">${TICK}</button><button class="tx2" data-act="editI" data-id="${esc(i.id)}"><b data-raw>${esc(i.text)}</b><small>${d?`<span style="color:${over?'var(--bad)':'inherit'}">${over?'прострочено · ':''}${d===t?'сьогодні':niceW(d)}${i.time?' о '+esc(i.time):''}</span>`:'без дедлайну'}${i.remind&&d?' · '+BELL:''}</small></button><span class="pill pr-${i.prio||'mid'}">${PR[i.prio||'mid']}</span></div>`}).join(''):auto?'':`<div class="empty">${S.tfil==='done'?'Виконаних ще немає':'Завдань немає. Натисніть «+», щоб додати.'}</div>`);
   }
   a=a.filter(i=>S.icat==='done'?i.done:!i.done&&(S.icat==='all'||i.cat===S.icat)).sort((x,y)=>(y.created||0)-(x.created||0));
@@ -1491,7 +1490,7 @@ function applyLang(v){LANG=v==='en'?'en':'uk';try{localStorage.setItem('ts-lang'
   document.querySelectorAll('.tab').forEach(b=>{if(!b._uk)b._uk=b.lastChild.nodeValue;b.lastChild.nodeValue=LANG==='en'?TR(b._uk):b._uk})}
 applyLang(LANG);
 /* ---------- self-update: when the app comes back to the screen, load the newest version if one was published ---------- */
-const APPV='2026-12-29.1';
+const APPV='2026-12-29.2';
 async function checkUpdate(){try{const r=await fetch(location.pathname+'?u='+Date.now(),{cache:'no-store'});if(!r.ok)return;const t=await r.text(),m=/const APPV='([^']+)'/.exec(t);
   if(m&&m[1]!==APPV&&!S.sh&&!(document.activeElement&&/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName))){let n=0;try{n=+(sessionStorage.getItem('ts-upd-'+m[1])||0);sessionStorage.setItem('ts-upd-'+m[1],n+1)}catch(e){}if(n<2)location.replace(location.pathname+'?v='+encodeURIComponent(m[1]))}}catch(e){}}
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkUpdate()});
